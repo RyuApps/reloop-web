@@ -1,4 +1,17 @@
+:root {
+  --reloop-ink: #1b3325;
+  --reloop-muted: #4e6156;
+  --reloop-green: #246b45;
+  --reloop-green-hover: #1c5436;
+}
+
 body {
-  background-color: #f6f8f5;
-  color: #203229;
+  background: #fafbf8;
+  color: var(--reloop-ink);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--reloop-green);
+  outline-offset: 3px;
 }
