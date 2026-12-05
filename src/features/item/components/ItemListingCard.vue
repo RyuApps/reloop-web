@@ -1,23 +1,19 @@
 <script setup>
-import defaultPhoto from '../../../assets/images/sample-items.jpg';
-import additionalPhoto from '../../../assets/images/sample-items-additional.jpg';
-import thirdPhoto from '../../../assets/images/sample-items-third.jpg';
+import ItemFavoriteIcon from './ItemFavoriteIcon.vue';
+import SellerAvatar from './SellerAvatar.vue';
+import ItemPhoto from './ItemPhoto.vue';
 
 defineProps({
   item: { type: Object, required: true },
   favorite: { type: Boolean, default: false },
 });
 defineEmits(['favorite']);
-const photos = { additional: additionalPhoto, third: thirdPhoto };
 </script>
 
 <template>
   <article class="listing">
     <div class="listing-media">
-      <div
-        class="listing-photo"
-        :style="{ backgroundImage: 'url(' + (photos[item.photoSet] || defaultPhoto) + ')', backgroundPosition: item.position }"
-      />
+      <ItemPhoto :item="item"/>
       <span class="listing-type" :class="{ exchange: item.type === 'exchange' }">
         {{ item.type === 'exchange' ? '交換' : '無償譲渡' }}
       </span>
@@ -28,29 +24,26 @@ const photos = { additional: additionalPhoto, third: thirdPhoto };
         :aria-pressed="favorite"
         @click="$emit('favorite', item.id)"
       >
-        <svg viewBox="0 0 24 24" width="20" height="20" :fill="favorite ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-          <path d="M12 20S4 15 4 9.5a4.5 4.5 0 0 1 8-2.8 4.5 4.5 0 0 1 8 2.8C20 15 12 20 12 20Z"/>
-        </svg>
+        <ItemFavoriteIcon :selected="favorite"/>
       </button>
     </div>
     <div class="listing-copy">
       <div>
-        <h3>{{ item.name }}</h3>
+        <h3>
+          <RouterLink class="listing-link" :to="{ name: 'item-detail', params: { id: item.id } }">
+            {{ item.name }}
+          </RouterLink>
+        </h3>
         <p>{{ item.area }}</p>
       </div>
-      <span
-        v-if="item.seller"
-        class="seller-avatar"
-        role="img"
-        :aria-label="'出品者：' + item.seller"
-        :title="item.seller"
-      >{{ item.seller.charAt(0) }}</span>
+      <SellerAvatar v-if="item.seller" :name="item.seller"/>
     </div>
   </article>
 </template>
 
 <style scoped>
 .listing {
+  position: relative;
   min-width: 0;
   overflow: hidden;
   padding: 6px;
@@ -67,13 +60,6 @@ const photos = { additional: additionalPhoto, third: thirdPhoto };
   aspect-ratio: 4 / 3;
   border-radius: 8px;
   background: #e9e2d8;
-}
-
-.listing-photo {
-  width: 100%;
-  aspect-ratio: 1;
-  background-size: 300% 200%;
-  background-repeat: no-repeat;
 }
 
 .listing-type,
@@ -98,6 +84,7 @@ const photos = { additional: additionalPhoto, third: thirdPhoto };
 }
 
 .favorite-button {
+  z-index: 2;
   right: 8px;
   display: grid;
   width: 36px;
@@ -118,17 +105,16 @@ const photos = { additional: additionalPhoto, third: thirdPhoto };
   padding: 10px 8px 8px;
 }
 
-.seller-avatar {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 50%;
-  background: #e3f1e4;
-  color: #24563a;
-  font-size: 1rem;
-  font-weight: 650;
+.listing-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.listing-link::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: '';
 }
 
 h3 {

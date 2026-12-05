@@ -7,7 +7,7 @@ import MemberSidebar from './MemberSidebar.vue';
 const route = useRoute();
 const router = useRouter();
 const activeMenu = computed(() => {
-  if (route.name === 'item-search') return 'search';
+  if (route.name === 'item-search' || route.name === 'item-detail') return 'search';
   return route.query.view === 'favorites' ? 'favorites' : 'home';
 });
 

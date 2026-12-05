@@ -1,6 +1,8 @@
 <script setup>
 import { computed } from 'vue';
 
+import ItemPhoto from './ItemPhoto.vue';
+
 const props = defineProps({
   selected: { type: Boolean, default: false },
   item: {
@@ -22,12 +24,7 @@ const status = computed(() => isExchange.value ? '交換' : '無償');
     :aria-pressed="selected"
   >
     <span class="item-status" aria-hidden="true">{{ status }}</span>
-    <span
-      class="item-photo"
-      :class="item.photoSet ? 'item-photo-' + item.photoSet : null"
-      :style="{ backgroundPosition: item.position }"
-      aria-hidden="true"
-    />
+    <ItemPhoto class="map-item-photo" :item="item"/>
     <span class="item-name">{{ item.name }}</span>
   </button>
 </template>
@@ -96,30 +93,10 @@ const status = computed(() => isExchange.value ? '交換' : '無償');
   color: #674820;
 }
 
-.item-photo {
+.item-card .map-item-photo {
   width: 36px;
-  aspect-ratio: 1;
   border-radius: 6px;
-  background: #ecebe3 url('../../../assets/images/sample-items.jpg') no-repeat;
-  background-size: 300% 200%;
-}
-
-.item-photo-additional {
-  background-image: url('../../../assets/images/sample-items-additional.jpg');
-}
-
-.item-photo-third {
-  background-image: url('../../../assets/images/sample-items-third.jpg');
-}
-
-.item-photo-mug {
-  background-image: url('../../../assets/images/sample-mug.webp');
-  background-size: cover;
-}
-
-.item-photo-backpack {
-  background-image: url('../../../assets/images/sample-backpack.webp');
-  background-size: cover;
+  background-color: #ecebe3;
 }
 
 .item-name {
@@ -138,7 +115,7 @@ const status = computed(() => isExchange.value ? '交換' : '無償');
     width: 51px;
   }
 
-  .item-photo {
+  .item-card .map-item-photo {
     width: 29px;
   }
 }
