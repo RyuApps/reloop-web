@@ -11,7 +11,7 @@ const navigation = [
       { id: 'home', label: 'ホーム', icon: 'M3 11l9-8 9 8M5 10v10h14V10', available: true },
       { id: 'search', label: 'アイテムを探す', icon: 'M15 15l5 5M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z', available: true },
       { id: 'favorites', label: 'お気に入り', icon: 'M12 20S4 15 4 9a4.5 4.5 0 0 1 8-2 4.5 4.5 0 0 1 8 2c0 6-8 11-8 11Z', available: true },
-      { id: 'publish', label: 'アイテムを出品', icon: 'M12 5v14M5 12h14' },
+      { id: 'publish', label: 'アイテムを出品', icon: 'M12 5v14M5 12h14', available: true },
       { id: 'listings', label: '出品したアイテム', icon: 'M4 6h16v14H4zM8 6V3h8v3M9 11h6' },
     ],
   },
@@ -56,7 +56,7 @@ const navigation = [
         </button>
       </div>
     </nav>
-    <button class="publish-button" type="button" disabled>
+    <button class="publish-button" type="button" @click="$emit('select', 'publish')">
       <span aria-hidden="true">＋</span> アイテムを出品
     </button>
     <div class="member-profile">
