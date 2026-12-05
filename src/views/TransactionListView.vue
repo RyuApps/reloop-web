@@ -1,30 +1,36 @@
 <script setup>
 import { computed, ref } from 'vue';
+import { useRoute } from 'vue-router';
+import { useStore } from 'vuex';
 
 import { listingSamples } from '../features/item/listingSamples';
 import TransactionListCard from '../features/transaction/components/TransactionListCard.vue';
-import { transactionSamples, transactionStatuses } from '../features/transaction/transactionSamples';
+import { transactionSection } from '../features/transaction/transactionWorkflow';
 
 const sections = [
-  { id: 'incoming', label: '受け取った申請' },
+  { id: 'all', label: 'すべて' },
+  { id: 'incoming', label: '届いた申請' },
   { id: 'outgoing', label: '送った申請' },
   { id: 'history', label: '取引履歴' },
 ];
-const activeSection = ref('incoming');
-const closedStatuses = ['completed', 'declined', 'cancelled'];
+const route = useRoute();
+const store = useStore();
+const activeSection = ref(sections.some(({ id }) => id === route.query.view) ? route.query.view : 'all');
 const itemsById = new Map(listingSamples.map((item) => [item.id, item]));
-const transactions = transactionSamples
+const transactions = computed(() => store.state.transactions.entries
   .filter(({ itemId }) => itemsById.has(itemId))
   .map((transaction) => ({
     ...transaction,
     item: itemsById.get(transaction.itemId),
-    statusInfo: transactionStatuses[transaction.status],
-    section: closedStatuses.includes(transaction.status) ? 'history' : transaction.direction,
+    section: transactionSection(transaction),
   }))
-  .sort((left, right) => right.date.localeCompare(left.date));
+  .sort((left, right) => right.date.localeCompare(left.date)));
 
 const selectedSection = computed(() => sections.find(({ id }) => id === activeSection.value));
-const visibleTransactions = computed(() => transactions.filter(({ section }) => section === activeSection.value));
+const visibleTransactions = computed(() => {
+  if (activeSection.value === 'all') return transactions.value;
+  return transactions.value.filter(({ section }) => section === activeSection.value);
+});
 </script>
 
 <template>
@@ -45,7 +51,6 @@ const visibleTransactions = computed(() => transactions.filter(({ section }) => 
           :key="transaction.id"
           :transaction="transaction"
           :item="transaction.item"
-          :status="transaction.statusInfo"
         />
       </div>
       <p v-else class="empty-transactions">該当する取引はありません。</p>

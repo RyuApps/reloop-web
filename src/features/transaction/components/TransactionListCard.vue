@@ -1,10 +1,10 @@
 <script setup>
+import TransactionStatusBadge from './TransactionStatusBadge.vue';
 import ItemPhoto from '../../item/components/ItemPhoto.vue';
 
 defineProps({
   transaction: { type: Object, required: true },
   item: { type: Object, required: true },
-  status: { type: Object, required: true },
 });
 </script>
 
@@ -12,27 +12,32 @@ defineProps({
   <article class="transaction-card">
     <div class="transaction-photo"><ItemPhoto :item="item"/></div>
     <div class="transaction-copy">
-      <div class="transaction-tags">
-        <span class="trade-tag" :class="{ exchange: item.type === 'exchange' }">
-          {{ item.type === 'exchange' ? '物々交換' : '無償譲渡' }}
-        </span>
-        <span class="status-tag" :data-tone="status.tone">{{ status.label }}</span>
-      </div>
+      <TransactionStatusBadge :status="transaction.status" show-dot/>
       <h3>{{ item.name }}</h3>
       <p>
-        {{ transaction.direction === 'incoming' ? '申請者' : '出品者' }}：{{ transaction.person }}
+        {{ item.type === 'exchange' ? '物々交換' : '無償譲渡' }}
+        <span aria-hidden="true"> ・ </span>
+        {{ transaction.person }}さん{{ transaction.direction === 'incoming' ? 'からの申請' : 'への申請' }}
         <span aria-hidden="true"> ・ </span>
         <time :datetime="transaction.date">{{ transaction.date.replace(/-/g, '/') }}</time>
       </p>
     </div>
-    <RouterLink class="transaction-link" :to="{ name: 'item-detail', params: { id: item.id } }">
-      アイテムを見る <span aria-hidden="true">›</span>
+    <RouterLink
+      class="transaction-link"
+      :to="{ name: 'transaction-detail', params: { id: transaction.id } }"
+      :aria-label="item.name + 'の取引詳細'"
+    >
+      取引の詳細
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m8 5 5 5-5 5"/>
+      </svg>
     </RouterLink>
   </article>
 </template>
 
 <style scoped>
 .transaction-card {
+  position: relative;
   display: grid;
   grid-template-columns: 88px minmax(0, 1fr) auto;
   align-items: center;
@@ -45,44 +50,6 @@ defineProps({
 .transaction-photo {
   overflow: hidden;
   border-radius: 9px;
-}
-
-.transaction-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.trade-tag,
-.status-tag {
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-size: .73rem;
-}
-
-.trade-tag {
-  background: #e3f1e4;
-  color: #24563a;
-}
-
-.trade-tag.exchange {
-  background: #f6ecd5;
-  color: #63461d;
-}
-
-.status-tag {
-  background: #edf0ed;
-  color: var(--reloop-muted);
-}
-
-.status-tag[data-tone='pending'] {
-  background: #fff2d9;
-  color: #734d14;
-}
-
-.status-tag[data-tone='active'] {
-  background: #e6eff7;
-  color: #2a5475;
 }
 
 h3 {
@@ -99,19 +66,34 @@ p {
 }
 
 .transaction-link {
+  display: inline-flex;
+  align-items: center;
   justify-self: end;
-  padding: 8px 11px;
-  border: 1px solid var(--reloop-control-border);
-  border-radius: 8px;
+  gap: 4px;
   color: var(--reloop-green);
   font-size: .82rem;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.transaction-link:hover {
-  background: #edf5eb;
-  color: var(--reloop-green);
+.transaction-link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  content: '';
+}
+
+.transaction-card:hover {
+  background: #e6f0e6;
+}
+
+.transaction-link:focus-visible {
+  outline: 0;
+}
+
+.transaction-link:focus-visible::after {
+  outline: 2px solid var(--reloop-green);
+  outline-offset: 2px;
 }
 
 @media (max-width: 600px) {

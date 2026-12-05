@@ -1,5 +1,7 @@
 import { createStore } from 'vuex';
 
+import transactions from '../features/transaction/transactionStore';
+
 const previewStatusTransitions = {
   active: 'withdrawn',
   withdrawn: 'active',
@@ -25,5 +27,6 @@ export default createStore({
       else state.favoriteIds.splice(index, 1);
     },
   },
+  modules: { transactions },
   strict: process.env.NODE_ENV !== 'production',
 });

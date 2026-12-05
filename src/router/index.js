@@ -8,6 +8,7 @@ import ItemSearchView from '../views/ItemSearchView.vue';
 import ListingEditorView from '../views/ListingEditorView.vue';
 import MyListingsView from '../views/MyListingsView.vue';
 import MemberHomeView from '../views/MemberHomeView.vue';
+import TransactionDetailView from '../views/TransactionDetailView.vue';
 import TransactionListView from '../views/TransactionListView.vue';
 
 export default createRouter({
@@ -23,6 +24,7 @@ export default createRouter({
           component: MemberLayout,
           children: [
             { path: 'transactions', name: 'transaction-list', component: TransactionListView },
+            { path: 'transactions/:id', name: 'transaction-detail', component: TransactionDetailView },
             { path: 'home', name: 'member-home', component: MemberHomeView },
             { path: 'items', name: 'item-search', component: ItemSearchView },
             { path: 'items/mine', name: 'my-listings', component: MyListingsView },

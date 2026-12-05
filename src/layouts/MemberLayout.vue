@@ -7,7 +7,7 @@ import MemberSidebar from './MemberSidebar.vue';
 const route = useRoute();
 const router = useRouter();
 const activeMenu = computed(() => {
-  if (route.name === 'transaction-list') return 'transactions';
+  if (route.name === 'transaction-list' || route.name === 'transaction-detail') return 'transactions';
   if (route.name === 'my-listings' || route.name === 'item-edit') return 'listings';
   if (route.name === 'item-publish') return 'publish';
   if (route.name === 'item-search' || route.name === 'item-detail') return 'search';
