@@ -18,7 +18,7 @@ const navigation = [
   {
     label: '取引・連絡',
     entries: [
-      { id: 'transactions', label: '取引管理', icon: 'M3 8h17l-4-4M21 16H4l4 4' },
+      { id: 'transactions', label: '取引管理', icon: 'M3 8h17l-4-4M21 16H4l4 4', available: true },
       { id: 'messages', label: 'メッセージ', icon: 'M4 5h16v11H9l-5 4V5ZM8 9h8M8 12h5' },
       { id: 'notifications', label: 'お知らせ', icon: 'M5 17h14l-2-3V9a5 5 0 0 0-10 0v5l-2 3Zm5 3h4' },
     ],
