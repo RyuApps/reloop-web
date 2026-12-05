@@ -1,12 +1,23 @@
 import { createStore } from 'vuex';
 
+const previewStatusTransitions = {
+  active: 'withdrawn',
+  withdrawn: 'active',
+};
+
 export default createStore({
   state: () => ({ favoriteIds: [], previewListings: [] }),
   mutations: {
     savePreviewListing(state, listing) {
       const index = state.previewListings.findIndex(({ id }) => id === listing.id);
-      if (index === -1) state.previewListings.push(listing);
-      else state.previewListings.splice(index, 1, listing);
+      if (index === -1) state.previewListings.push({ ...listing, status: 'active' });
+      else state.previewListings.splice(index, 1, { ...listing, status: state.previewListings[index].status });
+    },
+    setPreviewListingStatus(state, { id, status }) {
+      const listing = state.previewListings.find((entry) => entry.id === id);
+      if (listing && previewStatusTransitions[listing.status] === status) {
+        listing.status = status;
+      }
     },
     toggleFavorite(state, id) {
       const index = state.favoriteIds.indexOf(id);

@@ -6,6 +6,7 @@ import HomeView from '../views/HomeView.vue';
 import ItemDetailView from '../views/ItemDetailView.vue';
 import ItemSearchView from '../views/ItemSearchView.vue';
 import ListingEditorView from '../views/ListingEditorView.vue';
+import MyListingsView from '../views/MyListingsView.vue';
 import MemberHomeView from '../views/MemberHomeView.vue';
 
 export default createRouter({
@@ -22,6 +23,7 @@ export default createRouter({
           children: [
             { path: 'home', name: 'member-home', component: MemberHomeView },
             { path: 'items', name: 'item-search', component: ItemSearchView },
+            { path: 'items/mine', name: 'my-listings', component: MyListingsView },
             { path: 'items/new', name: 'item-publish', component: ListingEditorView },
             { path: 'items/:id/edit', name: 'item-edit', component: ListingEditorView },
             { path: 'items/:id', name: 'item-detail', component: ItemDetailView },

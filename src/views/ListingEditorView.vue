@@ -75,7 +75,7 @@ async function saveListing() {
       <p>プレビュー環境で保存しました。他のユーザーには公開されません。</p>
       <RouterLink v-if="!isEditing" class="save-button" :to="{ name: 'item-edit', params: { id: savedId } }">出品内容を編集</RouterLink>
       <button v-else class="save-button" type="button" @click="savedId = ''">編集に戻る</button>
-      <RouterLink class="cancel-link" :to="{ name: 'member-home' }">ホームへ戻る</RouterLink>
+      <RouterLink class="cancel-link" :to="{ name: 'my-listings' }">出品したアイテムへ</RouterLink>
     </section>
 
     <form v-else class="editor-form" novalidate @submit.prevent="saveListing">
@@ -124,7 +124,7 @@ async function saveListing() {
       </div>
 
       <div class="editor-actions">
-        <RouterLink class="cancel-link" :to="{ name: 'member-home' }">キャンセル</RouterLink>
+        <RouterLink class="cancel-link" :to="{ name: 'my-listings' }">キャンセル</RouterLink>
         <button class="save-button" type="submit">{{ isEditing ? '変更を保存する' : '出品する' }}</button>
       </div>
     </form>

@@ -7,12 +7,14 @@ import MemberSidebar from './MemberSidebar.vue';
 const route = useRoute();
 const router = useRouter();
 const activeMenu = computed(() => {
-  if (route.name === 'item-publish' || route.name === 'item-edit') return 'publish';
+  if (route.name === 'my-listings' || route.name === 'item-edit') return 'listings';
+  if (route.name === 'item-publish') return 'publish';
   if (route.name === 'item-search' || route.name === 'item-detail') return 'search';
   return route.query.view === 'favorites' ? 'favorites' : 'home';
 });
 
 function selectNavigation(id) {
+  if (id === 'listings') return router.push({ name: 'my-listings' });
   if (id === 'publish') return router.push({ name: 'item-publish' });
   if (id === 'search') return router.push({ name: 'item-search' });
 

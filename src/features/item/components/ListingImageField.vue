@@ -1,28 +1,15 @@
 <script setup>
-import { onBeforeUnmount, ref, watch } from 'vue';
+import { ref } from 'vue';
+
+import { useListingImagePreviews } from '../useListingImagePreviews';
 
 const props = defineProps({ modelValue: { type: Array, required: true } });
 const emit = defineEmits(['update:modelValue']);
 const maxImages = 6;
 const maxBytes = 5 * 1024 * 1024;
 const supportedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-const urls = new Map();
 const notice = ref('');
-
-const previews = ref([]);
-
-watch(() => props.modelValue, (files) => {
-  for (const [file, url] of urls) {
-    if (!files.includes(file)) {
-      URL.revokeObjectURL(url);
-      urls.delete(file);
-    }
-  }
-  previews.value = files.map((file) => {
-    if (!urls.has(file)) urls.set(file, URL.createObjectURL(file));
-    return { url: urls.get(file) };
-  });
-}, { immediate: true });
+const previews = useListingImagePreviews(() => props.modelValue);
 
 function addImages(event) {
   const files = [...event.target.files];
@@ -46,14 +33,10 @@ function setCover(index) {
   const [cover] = files.splice(index, 1);
   emit('update:modelValue', [cover, ...files]);
 }
-
-onBeforeUnmount(() => {
-  urls.forEach((url) => URL.revokeObjectURL(url));
-});
 </script>
 
 <template>
-  <section class="images" aria-labelledby="listing-images">
+  <section aria-labelledby="listing-images">
     <div class="image-heading">
       <h2 id="listing-images">商品画像</h2>
       <span>{{ modelValue.length }} / {{ maxImages }}</span>
