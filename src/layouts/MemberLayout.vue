@@ -1,0 +1,55 @@
+<script setup>
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
+import MemberSidebar from './MemberSidebar.vue';
+
+const route = useRoute();
+const router = useRouter();
+const activeMenu = computed(() => {
+  if (route.name === 'item-search') return 'search';
+  return route.query.view === 'favorites' ? 'favorites' : 'home';
+});
+
+function selectNavigation(id) {
+  if (id === 'search') return router.push({ name: 'item-search' });
+
+  const query = id === 'favorites' && activeMenu.value !== 'favorites' ? { view: 'favorites' } : {};
+  return router.push({ name: 'member-home', query });
+}
+</script>
+
+<template>
+  <div class="member-layout">
+    <MemberSidebar :active-menu="activeMenu" @select="selectNavigation"/>
+    <div :key="$route.fullPath" class="member-panel">
+      <RouterView/>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.member-layout {
+  display: grid;
+  grid-template-columns: clamp(200px, 18vw, 254px) minmax(0, 1fr);
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #f5f7f3;
+}
+
+.member-panel {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: clamp(16px, 3vw, 36px);
+}
+
+@media (max-width: 760px) {
+  .member-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+</style>

@@ -3,6 +3,8 @@
   --reloop-muted: #4e6156;
   --reloop-green: #246b45;
   --reloop-green-hover: #1c5436;
+  --reloop-control-border: #dedede;
+  --reloop-control-focus: #246b4526;
 }
 
 body {

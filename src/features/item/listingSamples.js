@@ -14,9 +14,3 @@ export const listingSamples = Object.entries(listingDetails).map(([id, details])
   ...sampleItems.find((item) => item.id === id),
   ...details,
 }));
-export const listingFilters = [
-  { id: 'all', label: 'すべて' },
-  { id: 'gift', label: '無償譲渡' },
-  { id: 'exchange', label: '物々交換' },
-  ...['家具', '家電', '生活雑貨', 'その他'].map((label) => ({ id: label, label })),
-];

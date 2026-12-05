@@ -1,7 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
 import DefaultLayout from '../layouts/DefaultLayout.vue';
+import MemberLayout from '../layouts/MemberLayout.vue';
 import HomeView from '../views/HomeView.vue';
+import ItemSearchView from '../views/ItemSearchView.vue';
 import MemberHomeView from '../views/MemberHomeView.vue';
 
 export default createRouter({
@@ -12,7 +14,14 @@ export default createRouter({
       component: DefaultLayout,
       children: [
         { path: '', name: 'home', component: HomeView },
-        { path: 'home', name: 'member-home', component: MemberHomeView },
+        {
+          path: '',
+          component: MemberLayout,
+          children: [
+            { path: 'home', name: 'member-home', component: MemberHomeView },
+            { path: 'items', name: 'item-search', component: ItemSearchView },
+          ],
+        },
       ],
     },
   ],

@@ -1,7 +1,6 @@
 <script setup>
 defineProps({
   activeMenu: { type: String, required: true },
-  searchOpen: { type: Boolean, default: false },
 });
 defineEmits(['select']);
 
@@ -48,7 +47,6 @@ const navigation = [
           :class="{ active: activeMenu === entry.id }"
           :disabled="!entry.available"
           :aria-current="activeMenu === entry.id ? 'page' : undefined"
-          :aria-expanded="entry.id === 'search' ? searchOpen : undefined"
           @click="$emit('select', entry.id)"
         >
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
