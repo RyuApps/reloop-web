@@ -1,0 +1,217 @@
+<script setup>
+defineProps({
+  activeMenu: { type: String, required: true },
+  searchOpen: { type: Boolean, default: false },
+});
+defineEmits(['select']);
+
+const navigation = [
+  {
+    label: 'アイテム',
+    entries: [
+      { id: 'home', label: 'ホーム', icon: 'M3 11l9-8 9 8M5 10v10h14V10', available: true },
+      { id: 'search', label: 'アイテムを探す', icon: 'M15 15l5 5M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z', available: true },
+      { id: 'favorites', label: 'お気に入り', icon: 'M12 20S4 15 4 9a4.5 4.5 0 0 1 8-2 4.5 4.5 0 0 1 8 2c0 6-8 11-8 11Z', available: true },
+      { id: 'publish', label: 'アイテムを出品', icon: 'M12 5v14M5 12h14' },
+      { id: 'listings', label: '出品したアイテム', icon: 'M4 6h16v14H4zM8 6V3h8v3M9 11h6' },
+    ],
+  },
+  {
+    label: '取引・連絡',
+    entries: [
+      { id: 'transactions', label: '取引管理', icon: 'M3 8h17l-4-4M21 16H4l4 4' },
+      { id: 'messages', label: 'メッセージ', icon: 'M4 5h16v11H9l-5 4V5ZM8 9h8M8 12h5' },
+      { id: 'notifications', label: 'お知らせ', icon: 'M5 17h14l-2-3V9a5 5 0 0 0-10 0v5l-2 3Zm5 3h4' },
+    ],
+  },
+  {
+    label: 'アカウント',
+    entries: [
+      { id: 'settings', label: '設定', icon: 'M10 3h4l.6 2.2 1.5.9 2.2-.6 2 3.5-1.6 1.6v1.8l1.6 1.6-2 3.5-2.2-.6-1.5.9L14 20h-4l-.6-2.2-1.5-.9-2.2.6-2-3.5 1.6-1.6v-1.8L3.7 9l2-3.5 2.2.6 1.5-.9L10 3Z M15 11.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z' },
+    ],
+  },
+];
+</script>
+
+<template>
+  <aside class="member-sidebar">
+    <RouterLink class="member-brand" :to="{ name: 'member-home' }" aria-label="ReLoop ホーム">
+      <img src="../assets/images/reloop-logo.webp" alt="ReLoop" width="720" height="240">
+    </RouterLink>
+    <nav class="member-nav" aria-label="メインナビゲーション">
+      <div v-for="group in navigation" :key="group.label" class="nav-group" role="group" :aria-label="group.label">
+        <p class="nav-heading">{{ group.label }}</p>
+        <button
+          v-for="entry in group.entries"
+          :key="entry.id"
+          type="button"
+          :class="{ active: activeMenu === entry.id }"
+          :disabled="!entry.available"
+          :aria-current="activeMenu === entry.id ? 'page' : undefined"
+          :aria-expanded="entry.id === 'search' ? searchOpen : undefined"
+          @click="$emit('select', entry.id)"
+        >
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path :d="entry.icon"/>
+          </svg>
+          {{ entry.label }}
+        </button>
+      </div>
+    </nav>
+    <button class="publish-button" type="button" disabled>
+      <span aria-hidden="true">＋</span> アイテムを出品
+    </button>
+    <div class="member-profile">
+      <span class="profile-avatar" aria-hidden="true">R</span>
+      マイプロフィール
+    </div>
+  </aside>
+</template>
+
+<style scoped>
+.member-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 16px;
+  border-right: 1px solid #ebefe8;
+  background: #fff;
+}
+
+.member-brand {
+  display: block;
+  width: 168px;
+  max-width: 100%;
+}
+
+.member-brand img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.member-nav {
+  display: grid;
+  gap: 14px;
+}
+
+.nav-group {
+  display: grid;
+  gap: 3px;
+}
+
+.nav-heading {
+  margin: 0;
+  padding: 0 12px 3px;
+  color: var(--reloop-muted);
+  font-size: .74rem;
+  font-weight: 650;
+}
+
+.member-nav button,
+.publish-button {
+  min-height: 46px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+}
+
+.member-nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  color: var(--reloop-muted);
+  text-align: left;
+}
+
+.member-nav svg {
+  flex-shrink: 0;
+}
+
+.member-nav button:disabled {
+  opacity: .66;
+}
+
+.publish-button {
+  width: 100%;
+  background: var(--reloop-green);
+  color: #fff;
+  white-space: nowrap;
+}
+
+.member-nav .active,
+.member-nav button:enabled:hover {
+  background: #e8f0e3;
+  color: var(--reloop-green);
+}
+
+.member-nav .active {
+  font-weight: 700;
+}
+
+.member-profile {
+  display: flex;
+  margin-top: auto;
+  align-items: center;
+  gap: 9px;
+  color: var(--reloop-muted);
+  font-size: .87rem;
+}
+
+.profile-avatar {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #e0ebd8;
+  color: #42633d;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .member-sidebar {
+    gap: 8px;
+    padding: 8px 16px;
+    border-right: 0;
+  }
+
+  .member-brand {
+    width: 124px;
+  }
+
+  .member-nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .nav-group {
+    display: contents;
+  }
+
+  .nav-heading,
+  .member-profile,
+  .member-nav button:disabled {
+    display: none;
+  }
+
+  .member-nav button {
+    gap: 5px;
+    min-height: 38px;
+    padding: 6px 9px;
+    font-size: .78rem;
+  }
+
+  .publish-button {
+    align-self: flex-start;
+    width: auto;
+    min-height: 36px;
+    font-size: .78rem;
+  }
+}
+</style>

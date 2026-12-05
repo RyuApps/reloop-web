@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 const modes = {
   login: {
@@ -16,6 +17,7 @@ const modes = {
   },
 };
 
+const router = useRouter();
 const mode = ref('login');
 const email = ref('');
 const password = ref('');
@@ -36,6 +38,10 @@ async function open(nextMode) {
 function submit() {
   password.value = '';
   showPassword.value = false;
+  if (mode.value === 'login') {
+    return router.push({ name: 'member-home' });
+  }
+
   status.value = '認証機能は準備中です。入力した情報は送信されていません。';
 }
 
