@@ -5,6 +5,10 @@ defineProps({
 });
 
 const paths = {
+  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',
+  fee: 'M3 6h18v12H3zM9 9l3 3 3-3m-5 3h4m-4 3h4m-2-3v4',
+  seller: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM5 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2',
+
   condition: 'M9 5H6a1 1 0 0 0-1 1v14h14V6a1 1 0 0 0-1-1h-3M9 4h6v3H9zM9 13l2 2 4-4',
   area: 'M19 10.5c0 4.5-7 9.5-7 9.5s-7-5-7-9.5a7 7 0 1 1 14 0Z',
   handover: 'M3 8h16m-4-4 4 4-4 4m6 4H5m4-4-4 4 4 4',

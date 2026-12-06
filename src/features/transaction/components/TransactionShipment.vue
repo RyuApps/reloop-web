@@ -1,0 +1,158 @@
+<script setup>
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { useStore } from 'vuex';
+
+import { itemTransactionsApi } from '../../../api/itemTransactions';
+
+const props = defineProps({ transaction: { type: Object, required: true } });
+const emit = defineEmits(['updated', 'shipments']);
+const store = useStore();
+const shipments = ref([]);
+const status = ref('loading');
+const pending = ref('');
+const actionError = ref('');
+let version = 0;
+let mounted = true;
+const isExchange = computed(() => props.transaction.item.type === 'exchange');
+const directions = computed(() => isExchange.value ? [true, false] : [props.transaction.direction === 'incoming']);
+
+function shipmentFor(outgoing) {
+  return shipments.value.find((shipment) => shipment.outgoing === outgoing);
+}
+
+function shipmentLabel(outgoing) {
+  const shipment = shipmentFor(outgoing);
+  if (shipment && shipment.receivedAt) return '受取確認済み';
+  if (shipment && shipment.shippedAt) return '発送済み';
+  return '発送待ち';
+}
+
+async function loadShipments() {
+  const current = ++version;
+  const uid = store.state.auth.firebaseUid;
+  status.value = 'loading';
+  try {
+    const result = await itemTransactionsApi.listShipments(props.transaction.id, uid);
+    if (current !== version || uid !== store.state.auth.firebaseUid) return;
+    if (!Array.isArray(result)) throw new Error('配送状況の応答形式が不正です。');
+    shipments.value = result;
+    status.value = 'ready';
+    emit('shipments', result);
+  } catch {
+    if (current === version && uid === store.state.auth.firebaseUid) status.value = 'error';
+  }
+}
+
+async function updateShipment(action) {
+  if (pending.value || status.value !== 'ready' || props.transaction.status !== 'approved') return;
+
+  const id = props.transaction.id;
+  const uid = store.state.auth.firebaseUid;
+  const isCurrent = () => mounted && id === props.transaction.id && uid === store.state.auth.firebaseUid;
+  pending.value = action;
+  actionError.value = '';
+  try {
+    const update = action === 'dispatch' ? itemTransactionsApi.markShipped : itemTransactionsApi.markReceived;
+    const result = await update(id, uid);
+    if (!isCurrent()) return;
+    if (!result || result.uid !== id) throw new Error('配送更新の応答形式が不正です。');
+    emit('updated', result);
+    await loadShipments();
+  } catch (error) {
+    if (isCurrent()) {
+      actionError.value = (error.status && error.status < 500 && error.message)
+        || '配送状況を更新できませんでした。';
+    }
+  } finally {
+    pending.value = '';
+  }
+}
+
+onMounted(loadShipments);
+onBeforeUnmount(() => { mounted = false; version++; });
+</script>
+
+<template>
+  <section aria-labelledby="shipment-title">
+    <h2 id="shipment-title">配送状況</h2>
+    <p v-if="status === 'loading'" role="status">配送状況を読み込み中…</p>
+    <div v-else-if="status === 'error'">
+      <p role="alert">配送状況を読み込めませんでした。</p>
+      <button type="button" class="retry" @click="loadShipments">再読み込み</button>
+    </div>
+    <ul v-else>
+      <li v-for="outgoing in directions" :key="String(outgoing)">
+        <div>
+          <strong>{{ outgoing ? '自分が送る荷物' : '相手から届く荷物' }}</strong>
+          <p role="status">{{ shipmentLabel(outgoing) }}</p>
+        </div>
+        <template v-if="transaction.status === 'approved'">
+          <button v-if="outgoing && (!shipmentFor(true) || !shipmentFor(true).shippedAt)"
+                  type="button" :disabled="Boolean(pending)" @click="updateShipment('dispatch')">
+            {{ pending === 'dispatch' ? '更新中…' : '発送しました' }}
+          </button>
+          <button v-if="!outgoing && shipmentFor(false) && shipmentFor(false).shippedAt && !shipmentFor(false).receivedAt"
+                  type="button" :disabled="Boolean(pending)" @click="updateShipment('receipt')">
+            {{ pending === 'receipt' ? '更新中…' : '受け取りました' }}
+          </button>
+        </template>
+      </li>
+    </ul>
+    <p v-if="actionError" class="shipment-error" role="alert">{{ actionError }}</p>
+  </section>
+</template>
+
+<style scoped>
+h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+p {
+  margin: 5px 0 0;
+  color: var(--reloop-muted);
+  font-size: .85rem;
+}
+
+ul {
+  display: grid;
+  gap: 9px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #f5f8f3;
+}
+
+button {
+  min-height: 40px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--reloop-green);
+  color: #fff;
+  font-weight: 650;
+}
+
+button:disabled {
+  opacity: .55;
+}
+
+.retry {
+  margin-top: 8px;
+}
+
+.shipment-error {
+  color: #983e39;
+}
+</style>

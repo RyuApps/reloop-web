@@ -60,7 +60,8 @@ async function shareItem() {
     </div>
     <h1 id="item-title">{{ item.name }}</h1>
     <p v-if="publishedAt" class="published-at">
-      <time :datetime="item.publishedAt">{{ publishedAt }}</time>に出品
+      <ItemFactIcon name="clock"/>
+      <span><time :datetime="item.publishedAt">{{ publishedAt }}</time>に出品</span>
     </p>
 
     <dl class="item-facts">
@@ -76,7 +77,10 @@ async function shareItem() {
         <dt><ItemFactIcon :name="item.isShipping ? 'shipping' : 'handover'"/><span>受け渡し方法</span></dt>
         <dd>{{ item.handoverLabel || '直接引き取り' }}</dd>
       </div>
-      <div v-if="item.shippingFeeLabel"><dt>送料の負担</dt><dd>{{ item.shippingFeeLabel }}</dd></div>
+      <div v-if="item.shippingFeeLabel">
+        <dt><ItemFactIcon name="fee"/><span>送料の負担</span></dt>
+        <dd>{{ item.shippingFeeLabel }}</dd>
+      </div>
       <div>
         <dt><ItemFactIcon name="category"/><span>カテゴリー</span></dt>
         <dd>{{ item.category }}</dd>
@@ -120,7 +124,7 @@ async function shareItem() {
     <p v-if="shareNotice" class="action-notice" role="status">{{ shareNotice }}</p>
 
     <section class="seller" aria-labelledby="seller-title">
-      <h2 id="seller-title">出品者</h2>
+      <h2 id="seller-title"><ItemFactIcon name="seller"/><span>出品者</span></h2>
       <div class="seller-details">
         <SellerAvatar class="seller-initial" :name="item.seller" :src="item.sellerAvatarUrl || ''" decorative/>
         <div>
@@ -183,6 +187,13 @@ h1 {
   font-size: clamp(1.3rem, 1.85vw, 1.75rem);
   font-weight: 650;
   overflow-wrap: anywhere;
+}
+
+.published-at,
+.seller h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .published-at {

@@ -6,9 +6,21 @@ export const itemTransactionsApi = {
     return request(`/api/transactions?${query}`, { authenticated: true, expectedUid });
   },
 
-  updateStatus(uid, status, expectedUid) {
+  updateStatus(uid, data, expectedUid) {
     return request(`/api/transactions/${encodeURIComponent(uid)}/status`, {
-      method: 'PUT', data: { status }, authenticated: true, expectedUid,
+      method: 'PUT', data, authenticated: true, expectedUid,
+    });
+  },
+
+  listMeetingCandidates(uid, expectedUid) {
+    return request(`/api/transactions/${encodeURIComponent(uid)}/meeting-candidates`, {
+      authenticated: true, expectedUid,
+    });
+  },
+
+  selectMeeting(uid, candidateUid, expectedUid) {
+    return request(`/api/transactions/${encodeURIComponent(uid)}/meeting-selection`, {
+      method: 'PUT', data: { candidateUid }, authenticated: true, expectedUid,
     });
   },
 
@@ -20,6 +32,22 @@ export const itemTransactionsApi = {
 
   completeHandover(uid, expectedUid) {
     return request(`/api/transactions/${encodeURIComponent(uid)}/handover-completion`, {
+      method: 'PUT', authenticated: true, expectedUid,
+    });
+  },
+
+  listShipments(uid, expectedUid) {
+    return request(`/api/transactions/${encodeURIComponent(uid)}/shipments`, { authenticated: true, expectedUid });
+  },
+
+  markShipped(uid, expectedUid) {
+    return request(`/api/transactions/${encodeURIComponent(uid)}/shipment-dispatch`, {
+      method: 'PUT', authenticated: true, expectedUid,
+    });
+  },
+
+  markReceived(uid, expectedUid) {
+    return request(`/api/transactions/${encodeURIComponent(uid)}/shipment-receipt`, {
       method: 'PUT', authenticated: true, expectedUid,
     });
   },

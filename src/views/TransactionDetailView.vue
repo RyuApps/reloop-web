@@ -5,11 +5,12 @@ import { useStore } from 'vuex';
 
 import { itemTransactionsApi } from '../api/itemTransactions';
 import { useListingCategories } from '../features/item/useListingCategories';
-import { itemTransactionView } from '../features/transaction/itemTransactionView';
+import { handoverView, itemTransactionView } from '../features/transaction/itemTransactionView';
 import ItemPhoto from '../features/item/components/ItemPhoto.vue';
 import { listingSamples } from '../features/item/listingSamples';
 import SellerAvatar from '../features/item/components/SellerAvatar.vue';
 import TransactionHandover from '../features/transaction/components/TransactionHandover.vue';
+import TransactionShipment from '../features/transaction/components/TransactionShipment.vue';
 import TransactionProgress from '../features/transaction/components/TransactionProgress.vue';
 import TransactionStatusBadge from '../features/transaction/components/TransactionStatusBadge.vue';
 import { allowedTransactionStatuses, transactionSection } from '../features/transaction/transactionWorkflow';
@@ -51,6 +52,7 @@ const store = useStore();
 const { categories } = useListingCategories();
 const preview = computed(() => store.state.transactions.entries.find(({ id }) => id === route.params.id));
 const serverTransaction = ref(null);
+const shipments = ref([]);
 const status = ref('loading');
 let version = 0;
 const transaction = computed(() => preview.value || serverTransaction.value);
@@ -81,6 +83,7 @@ async function loadTransaction() {
   const uid = store.state.auth.firebaseUid;
   const isCurrent = () => current === version && id === route.params.id && uid === store.state.auth.firebaseUid;
   serverTransaction.value = null;
+  shipments.value = [];
   status.value = 'loading';
   if (preview.value || !uid) return;
   try {
@@ -115,6 +118,18 @@ const notice = ref('');
 const actionError = ref('');
 const updating = ref(false);
 const savingMeeting = ref(false);
+const draftDates = ref(['']);
+const draftPlace = ref('');
+const meetingCandidates = ref([]);
+const candidateStatus = ref('idle');
+const proposedCandidate = ref(null);
+const meetingConfirmation = ref(null);
+const requiresCandidates = computed(() => !preview.value && pendingStatus.value === 'approved'
+  && transaction.value && transaction.value.handoverMethod === 'in-person');
+const canApprove = computed(() => !requiresCandidates.value || (
+  draftPlace.value.trim() && draftDates.value.every(Boolean)
+  && new Set(draftDates.value).size === draftDates.value.length
+));
 const meetingNotice = ref('');
 const meetingError = ref('');
 const pendingStatus = ref('');
@@ -124,12 +139,14 @@ const actionsHeading = ref(null);
 
 function askToChangeStatus(nextStatus) {
   actionError.value = '';
+  draftDates.value = [''];
+  draftPlace.value = '';
   pendingStatus.value = nextStatus;
   confirmation.value.showModal();
 }
 
 async function confirmStatus() {
-  if (updating.value || !actions.value.includes(pendingStatus.value)) return;
+  if (updating.value || !canApprove.value || !actions.value.includes(pendingStatus.value)) return;
 
   const nextStatus = pendingStatus.value;
   const id = transaction.value.id;
@@ -143,9 +160,14 @@ async function confirmStatus() {
     if (preview.value) {
       store.commit('transactions/changeStatus', { id, status: nextStatus });
     } else {
+      const data = { status: nextStatus };
+      if (requiresCandidates.value) {
+        data.meetingCandidates = draftDates.value.map((date) => `${date}+09:00`);
+        data.meetingPlace = draftPlace.value.trim();
+      }
       const result = nextStatus === 'completed'
         ? await itemTransactionsApi.completeHandover(id, uid)
-        : await itemTransactionsApi.updateStatus(id, nextStatus, uid);
+        : await itemTransactionsApi.updateStatus(id, data, uid);
       if (!isCurrent()) return;
       if (!result || result.uid !== id || result.status !== nextStatus) {
         throw new Error('取引更新の応答形式が不正です。');
@@ -200,6 +222,65 @@ async function saveMeeting({ dateTime, place }) {
     savingMeeting.value = false;
   }
 }
+
+async function loadMeetingCandidates() {
+  const entry = serverTransaction.value;
+  const uid = store.state.auth.firebaseUid;
+  meetingCandidates.value = [];
+  candidateStatus.value = 'idle';
+  if (!entry || entry.status !== 'approved' || entry.handoverMethod !== 'in-person') return;
+
+  candidateStatus.value = 'loading';
+  try {
+    const result = await itemTransactionsApi.listMeetingCandidates(entry.id, uid);
+    if (entry !== serverTransaction.value || uid !== store.state.auth.firebaseUid) return;
+    if (!Array.isArray(result)) throw new Error('候補日時の応答形式が不正です。');
+    meetingCandidates.value = result.map(({ uid: candidateUid, meetingAt, meetingPlace }) => ({
+      ...handoverView(meetingAt, meetingPlace), uid: candidateUid,
+    }));
+    candidateStatus.value = 'ready';
+  } catch {
+    if (entry === serverTransaction.value && uid === store.state.auth.firebaseUid) candidateStatus.value = 'error';
+  }
+}
+
+watch(serverTransaction, loadMeetingCandidates);
+
+function askToSelectMeeting(candidate) {
+  proposedCandidate.value = candidate;
+  meetingError.value = '';
+  meetingConfirmation.value.showModal();
+}
+
+async function selectMeeting() {
+  const candidate = proposedCandidate.value;
+  if (!candidate || savingMeeting.value) return;
+
+  const id = transaction.value.id;
+  const uid = store.state.auth.firebaseUid;
+  const isCurrent = () => id === route.params.id && uid === store.state.auth.firebaseUid;
+  savingMeeting.value = true;
+  meetingError.value = '';
+  try {
+    const result = await itemTransactionsApi.selectMeeting(id, candidate.uid, uid);
+    if (!isCurrent()) return;
+    if (!result || result.uid !== id || !result.meetingAt) throw new Error('予定の応答形式が不正です。');
+    serverTransaction.value = itemTransactionView(result);
+    meetingNotice.value = '受け渡しの予定が確定しました。';
+    meetingConfirmation.value.close();
+  } catch (error) {
+    if (!isCurrent()) return;
+    if (error.type === 'ITEM_TRANSACTION_MEETING_CONFIRMED') {
+      meetingConfirmation.value.close();
+      await loadTransaction();
+    } else {
+      meetingError.value = error.status && error.status < 500
+        ? error.message : '受け渡しの予定を確定できませんでした。';
+    }
+  } finally {
+    savingMeeting.value = false;
+  }
+}
 </script>
 
 <template>
@@ -239,22 +320,79 @@ async function saveMeeting({ dateTime, place }) {
             </dl>
           </section>
 
-          <TransactionHandover
-            v-if="preview || transaction.handoverMethod === 'in-person'"
-            class="detail-card"
-            :transaction="transaction"
-            :saving="savingMeeting || updating"
-            :notice="meetingNotice"
-            :error="meetingError"
-            @save="saveMeeting"
-          />
+          <template v-if="preview || transaction.handoverMethod === 'in-person'">
+            <section v-if="!preview && transaction.status === 'approved' && !transaction.handover
+                && (candidateStatus !== 'ready' || meetingCandidates.length)" class="detail-card" aria-labelledby="meeting-candidates">
+              <h2 id="meeting-candidates">受け渡しの候補日時</h2>
+              <p v-if="candidateStatus === 'loading'" class="notice" role="status">候補日時を読み込み中…</p>
+              <div v-else-if="candidateStatus === 'error'">
+                <p class="notice" role="alert">候補日時を読み込めませんでした。</p>
+                <button class="secondary-button" type="button" @click="loadMeetingCandidates">再読み込み</button>
+              </div>
+              <template v-else-if="meetingCandidates.length">
+                <p class="notice">待ち合わせ場所：{{ meetingCandidates[0].place }}</p>
+                <template v-if="transaction.direction === 'outgoing'">
+                  <ul class="candidate-times candidate-options">
+                    <li v-for="candidate in meetingCandidates" :key="candidate.uid">
+                      <time :datetime="candidate.timestamp">{{ candidate.dateLabel }}</time>
+                      <button class="primary-button" type="button"
+                              :disabled="savingMeeting || Date.parse(candidate.timestamp) <= Date.now()"
+                              @click="askToSelectMeeting(candidate)">
+                        この日時を選ぶ
+                      </button>
+                    </li>
+                  </ul>
+                  <p v-if="meetingError" class="notice action-error" role="alert">{{ meetingError }}</p>
+                </template>
+                <template v-else>
+                  <ul class="candidate-times">
+                    <li v-for="candidate in meetingCandidates" :key="candidate.uid">
+                      <time :datetime="candidate.timestamp">{{ candidate.dateLabel }}</time>
+                    </li>
+                  </ul>
+                  <p class="notice">申請者が日時を選ぶと、受け渡しの予定が確定します。</p>
+                </template>
+              </template>
+            </section>
+            <TransactionHandover
+              v-else
+              class="detail-card"
+              :transaction="transaction"
+              :editable="Boolean(preview) || (candidateStatus === 'ready' && !meetingCandidates.length)"
+              :saving="savingMeeting || updating"
+              :notice="meetingNotice"
+              :error="meetingError"
+              @save="saveMeeting"
+            />
+          </template>
           <section v-else class="detail-card" aria-labelledby="transaction-handover">
             <h2 id="transaction-handover">受け渡し方法</h2>
             <dl class="transaction-facts">
               <div><dt>方法</dt><dd>{{ transaction.handoverMethod === 'shipping' ? '配送' : '直接手渡し' }}</dd></div>
               <div v-if="transaction.shippingFeeLabel"><dt>送料の負担</dt><dd>{{ transaction.shippingFeeLabel }}</dd></div>
+              <div v-if="transaction.handoverMethod === 'shipping'">
+                <dt>{{ transaction.item.type === 'exchange' ? '申請者の配送先' : '配送先の住所' }}</dt>
+                <dd v-if="transaction.applicantShippingAddress" class="shipping-address">
+                  {{ transaction.applicantShippingAddress }}
+                </dd>
+                <dd v-else-if="transaction.direction === 'incoming' && transaction.status === 'pending'">
+                  承認後に表示されます
+                </dd>
+                <dd v-else-if="transaction.direction === 'outgoing' || ['approved', 'completed'].includes(transaction.status)">
+                  未登録
+                </dd>
+                <dd v-else>非公開</dd>
+              </div>
             </dl>
           </section>
+          <TransactionShipment
+            v-if="!preview && transaction.handoverMethod === 'shipping' && ['approved', 'completed'].includes(transaction.status)"
+            :key="transaction.id"
+            class="detail-card"
+            :transaction="transaction"
+            @shipments="shipments = $event"
+            @updated="serverTransaction = itemTransactionView($event)"
+          />
           <section v-if="transaction.applicationMessage" class="detail-card" aria-labelledby="application-message">
             <h2 id="application-message">申し込みメッセージ</h2>
             <p class="application-message">{{ transaction.applicationMessage }}</p>
@@ -262,7 +400,7 @@ async function saveMeeting({ dateTime, place }) {
         </div>
 
         <div class="detail-column">
-          <TransactionProgress :transaction="transaction"/>
+          <TransactionProgress :transaction="transaction" :shipments="shipments"/>
 
           <section class="detail-card" aria-labelledby="partner-title">
             <h2 id="partner-title">取引相手</h2>
@@ -297,12 +435,48 @@ async function saveMeeting({ dateTime, place }) {
       <dialog ref="confirmation" class="confirmation" aria-labelledby="confirmation-title"
               aria-describedby="confirmation-description" @cancel.prevent="!updating && confirmation.close()" @close="pendingStatus = ''">
         <h2 id="confirmation-title">{{ pendingAction && pendingAction.title }}</h2>
-        <p id="confirmation-description">{{ pendingAction && pendingAction.description }}</p>
+        <p id="confirmation-description">
+          {{ requiresCandidates ? '受け渡しの候補を提示します。申請者が日時を一つ選ぶと、予定が確定します。'
+            : pendingAction && pendingAction.description }}
+        </p>
+        <div v-if="requiresCandidates" class="candidate-form">
+          <label>
+            待ち合わせ場所
+            <input v-model="draftPlace" maxlength="256" required :disabled="updating" placeholder="例：駅の改札前">
+          </label>
+          <div v-for="(_, index) in draftDates" :key="index" class="candidate-date">
+            <label>
+              候補{{ index + 1 }}
+              <input v-model="draftDates[index]" type="datetime-local" required :disabled="updating">
+            </label>
+            <button v-if="draftDates.length > 1" class="secondary-button" type="button" :disabled="updating"
+                    @click="draftDates.splice(index, 1)">削除</button>
+          </div>
+          <button v-if="draftDates.length < 3" class="secondary-button add-candidate" type="button"
+                  :disabled="updating" @click="draftDates.push('')">候補日時を追加</button>
+        </div>
         <p v-if="actionError" class="action-error" role="alert">{{ actionError }}</p>
         <div class="action-row">
           <button class="secondary-button" type="button" autofocus :disabled="updating" @click="confirmation.close()">戻る</button>
-          <button class="primary-button" type="button" :disabled="updating" @click="confirmStatus">
+          <button class="primary-button" type="button" :disabled="updating || !canApprove" @click="confirmStatus">
             {{ updating ? '更新中…' : pendingAction && pendingAction.confirm }}
+          </button>
+        </div>
+      </dialog>
+
+      <dialog ref="meetingConfirmation" class="confirmation" aria-labelledby="meeting-confirmation-title"
+              @cancel.prevent="!savingMeeting && meetingConfirmation.close()" @close="proposedCandidate = null">
+        <h2 id="meeting-confirmation-title">受け渡し日時を確定しますか？</h2>
+        <dl v-if="proposedCandidate" class="transaction-facts">
+          <div><dt>日時</dt><dd><time :datetime="proposedCandidate.timestamp">{{ proposedCandidate.dateLabel }}</time></dd></div>
+          <div><dt>待ち合わせ場所</dt><dd>{{ proposedCandidate.place }}</dd></div>
+        </dl>
+        <p v-if="meetingError" class="action-error" role="alert">{{ meetingError }}</p>
+        <div class="action-row">
+          <button class="secondary-button" type="button" autofocus :disabled="savingMeeting"
+                  @click="meetingConfirmation.close()">戻る</button>
+          <button class="primary-button" type="button" :disabled="savingMeeting || !proposedCandidate" @click="selectMeeting">
+            {{ savingMeeting ? '確定中…' : '受け渡し日時を確定する' }}
           </button>
         </div>
       </dialog>
@@ -513,6 +687,10 @@ h2 {
 dt { color: var(--reloop-muted); }
 dd { margin: 0; overflow-wrap: anywhere; }
 
+.shipping-address {
+  white-space: pre-wrap;
+}
+
 .action-row { margin-top: 12px; }
 
 .primary-button,
@@ -550,6 +728,61 @@ dd { margin: 0; overflow-wrap: anywhere; }
 
 .confirmation .action-error {
   color: #983e39;
+}
+
+.candidate-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.candidate-form label {
+  display: grid;
+  gap: 4px;
+}
+
+.candidate-date {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+
+.candidate-date label {
+  flex: 1;
+  min-width: 0;
+}
+
+.candidate-form input {
+  width: 100%;
+  min-height: 41px;
+  padding: 8px;
+  border: 1px solid var(--reloop-control-border);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.candidate-options {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.candidate-options li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.candidate-options button:disabled {
+  opacity: .55;
+}
+
+.add-candidate {
+  justify-self: start;
 }
 
 .confirmation::backdrop { background: #1b332573; }

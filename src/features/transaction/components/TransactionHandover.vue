@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue';
 const props = defineProps({
   transaction: { type: Object, required: true },
   saving: { type: Boolean, default: false },
+  editable: { type: Boolean, default: true },
   notice: { type: String, default: '' },
   error: { type: String, default: '' },
 });
@@ -34,7 +35,7 @@ function saveHandover() {
       <div><dt>場所</dt><dd>{{ transaction.handover.place }}</dd></div>
     </dl>
     <p v-else class="handover-empty">{{ handoverMessage }}</p>
-    <form v-if="transaction.status === 'approved'" class="handover-form" @submit.prevent="saveHandover">
+    <form v-if="transaction.status === 'approved' && editable" class="handover-form" @submit.prevent="saveHandover">
       <label>
         日時（日本時間）
         <input v-model="dateTime" type="datetime-local" :disabled="saving" required>

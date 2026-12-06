@@ -14,9 +14,10 @@ const offers = ref([]);
 const offerStatus = ref(exchange ? 'loading' : 'ready');
 const offeredItemUid = ref('');
 const message = ref('');
+const shippingAddress = ref('');
 const submitting = ref(false);
 const error = ref('');
-const canSubmit = computed(() => !submitting.value && (!exchange || (
+const canSubmit = computed(() => !submitting.value && (!props.item.isShipping || shippingAddress.value.trim()) && (!exchange || (
   offerStatus.value === 'ready' && offers.value.some(({ uid }) => uid === offeredItemUid.value)
 )));
 
@@ -38,6 +39,7 @@ async function submit() {
     await itemApplicationsApi.apply(props.item.id, {
       offeredItemUid: exchange ? offeredItemUid.value : null,
       message: message.value.trim() || null,
+      shippingAddress: props.item.isShipping ? shippingAddress.value.trim() : null,
     }, expectedUid);
     emit('submitted', false);
   } catch (failure) {
@@ -80,6 +82,14 @@ onMounted(() => {
           <option value="" disabled>アイテムを選択</option>
           <option v-for="offer in offers" :key="offer.uid" :value="offer.uid">{{ offer.title }}</option>
         </select>
+      </template>
+
+      <template v-if="item.isShipping">
+        <label for="application-shipping-address">配送先の住所</label>
+        <textarea id="application-shipping-address" v-model="shippingAddress" rows="3" maxlength="512"
+                  required :disabled="submitting" aria-describedby="shipping-address-help"
+                  placeholder="郵便番号、都道府県、市区町村、番地、建物名・部屋番号"/>
+        <p id="shipping-address-help">申請が承認された後に、出品者に共有されます。</p>
       </template>
 
       <label for="application-message">出品者へのメッセージ（任意）</label>

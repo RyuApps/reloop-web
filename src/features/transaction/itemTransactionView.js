@@ -10,7 +10,7 @@ const dateTimeFormat = new Intl.DateTimeFormat('ja-JP', {
   hourCycle: 'h23',
 });
 
-function handoverView(meetingAt, meetingPlace) {
+export function handoverView(meetingAt, meetingPlace) {
   if (!meetingAt) return null;
   const date = new Date(meetingAt);
   const parts = Object.fromEntries(dateTimeFormat.formatToParts(date).map(({ type, value }) => [type, value]));
@@ -39,6 +39,7 @@ export function itemTransactionView(entry) {
     exchangeItem: entry.offeredItemTitle,
     applicationMessage: entry.applicationMessage,
     handoverMethod: entry.handoverMethod,
+    applicantShippingAddress: entry.applicantShippingAddress,
     handover: handoverView(entry.meetingAt, entry.meetingPlace),
     shippingFeeLabel: fee ? fee.label : '',
     item: {

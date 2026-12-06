@@ -1,7 +1,10 @@
 <script setup>
 import { computed } from 'vue';
 
-const props = defineProps({ transaction: { type: Object, required: true } });
+const props = defineProps({
+  transaction: { type: Object, required: true },
+  shipments: { type: Array, default: () => [] },
+});
 
 const steps = computed(() => {
   const { status, direction, handover, handoverMethod } = props.transaction;
@@ -18,15 +21,26 @@ const steps = computed(() => {
     return [application, approval, { label: '取引をキャンセルしました', state: 'closed' }];
   }
 
+  if (handoverMethod === 'shipping') {
+    const expectedCount = props.transaction.item.type === 'exchange' ? 2 : 1;
+    const dispatched = props.shipments.filter((shipment) => shipment.shippedAt).length >= expectedCount;
+    return [
+      application,
+      approval,
+      { label: '配送の準備', state: status === 'completed' || dispatched ? 'done' : status === 'approved' ? 'current' : 'upcoming' },
+      { label: '受取確認', state: status === 'completed' ? 'done' : dispatched ? 'current' : 'upcoming' },
+    ];
+  }
+
   return [
     application,
     approval,
     {
-      label: handoverMethod === 'shipping' ? '配送の準備' : '日時・場所の調整',
+      label: '日時・場所の調整',
       state: status === 'completed' || handover ? 'done' : status === 'approved' ? 'current' : 'upcoming',
     },
     {
-      label: handoverMethod === 'shipping' ? '受取確認' : '受け渡し完了',
+      label: '受け渡し完了',
       state: status === 'completed' ? 'done' : handover ? 'current' : 'upcoming',
     },
   ];
