@@ -1,54 +1,108 @@
 <script setup>
-import { computed, nextTick, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useStore } from 'vuex';
 
+import { itemsApi } from '../api/items';
+import { metadataApi } from '../api/metadata';
 import OwnedListingCard from '../features/item/components/OwnedListingCard.vue';
+import { useListingCategories } from '../features/item/useListingCategories';
 
 const store = useStore();
-const statuses = [
-  { id: 'all', label: 'すべて' },
-  { id: 'active', label: '出品中' },
-  { id: 'in-progress', label: '取引中' },
-  { id: 'completed', label: '取引完了' },
-  { id: 'withdrawn', label: '取り消し済み' },
-];
+const statusFilters = ref([]);
+const statusFiltersFailed = ref(false);
 const selectedStatus = ref('all');
-const notice = ref('');
-const pendingListing = ref(null);
-const confirmation = ref(null);
-const resultsHeading = ref(null);
+const page = ref(1);
+const listings = ref([]);
+const totalPages = ref(0);
+const totalElements = ref(0);
+const loading = ref(false);
+const loadFailed = ref(false);
+const { categories } = useListingCategories();
+let requestVersion = 0;
 
-const listings = computed(() => store.state.previewListings);
-const visibleListings = computed(() => listings.value
-  .filter(({ status }) => selectedStatus.value === 'all' || status === selectedStatus.value)
-  .reverse());
+const categoryLabels = computed(() => new Map(categories.value.map(({ id, label }) => [id, label])));
+const visibleListings = computed(() => listings.value.map((listing) => ({
+  id: listing.uid,
+  name: listing.title,
+  type: listing.tradeType,
+  category: categoryLabels.value.get(listing.category),
+  area: listing.area,
+  status: listing.status,
+  coverUrl: listing.coverUrl,
+})));
+
+async function loadStatusFilters() {
+  statusFiltersFailed.value = false;
+  try {
+    const options = await metadataApi.listListingStatuses();
+    if (!Array.isArray(options)) throw new Error('出品状態一覧の形式が正しくありません。');
+    statusFilters.value = options;
+  } catch {
+    statusFiltersFailed.value = true;
+  }
+}
+
+onMounted(loadStatusFilters);
+
+async function loadListings() {
+  const version = ++requestVersion;
+  const expectedUid = store.state.auth.firebaseUid;
+  const requestedPage = page.value;
+  const requestedStatus = selectedStatus.value;
+  const isCurrentRequest = () => version === requestVersion
+    && expectedUid === store.state.auth.firebaseUid
+    && requestedPage === page.value
+    && requestedStatus === selectedStatus.value;
+  loadFailed.value = false;
+  loading.value = Boolean(expectedUid);
+  if (!expectedUid) return;
+
+  try {
+    const result = await itemsApi.listMine(expectedUid, { status: requestedStatus, page: requestedPage });
+    if (!isCurrentRequest()) return;
+    if (!result || !Array.isArray(result.items)
+      || !Number.isSafeInteger(result.totalPages) || result.totalPages < 0
+      || !Number.isSafeInteger(result.totalElements) || result.totalElements < 0) {
+      throw new Error('出品一覧の形式が正しくありません。');
+    }
+    if (page.value > Math.max(1, result.totalPages)) {
+      page.value = Math.max(1, result.totalPages);
+      return;
+    }
+    listings.value = result.items;
+    totalPages.value = result.totalPages;
+    totalElements.value = result.totalElements;
+  } catch {
+    if (isCurrentRequest()) loadFailed.value = true;
+  } finally {
+    if (isCurrentRequest()) loading.value = false;
+  }
+}
+
+watch([() => store.state.auth.firebaseUid, selectedStatus, page], ([uid, status], [previousUid, previousStatus]) => {
+  if (uid !== previousUid || status !== previousStatus) {
+    listings.value = [];
+    totalPages.value = 0;
+    totalElements.value = 0;
+  }
+  if (previousUid && uid !== previousUid && page.value !== 1) {
+    requestVersion++;
+    page.value = 1;
+  } else {
+    loadListings();
+  }
+}, { immediate: true });
+
+function selectStatus(status) {
+  if (selectedStatus.value === status) return;
+
+  selectedStatus.value = status;
+  page.value = 1;
+}
 
 function statusLabel(status) {
-  const option = statuses.find(({ id }) => id === status);
+  const option = statusFilters.value.find(({ id }) => id === status);
   return option ? option.label : '';
-}
-
-function askToWithdraw(listing) {
-  pendingListing.value = listing;
-  confirmation.value.showModal();
-}
-
-async function updateStatus(listing, status) {
-  if (listing.status === status) return;
-
-  store.commit('setPreviewListingStatus', { id: listing.id, status });
-  if (listing.status !== status) return;
-
-  notice.value = status === 'withdrawn' ? '出品を取り消しました。' : '再出品しました。';
-  await nextTick();
-  if (resultsHeading.value) resultsHeading.value.focus();
-}
-
-function withdrawListing() {
-  const listing = pendingListing.value;
-  pendingListing.value = null;
-  confirmation.value.close();
-  if (listing) updateStatus(listing, 'withdrawn');
 }
 </script>
 
@@ -60,41 +114,57 @@ function withdrawListing() {
     </header>
 
     <div class="status-filters" role="group" aria-label="出品状況で絞り込み">
-      <button v-for="status in statuses" :key="status.id" type="button" :aria-pressed="selectedStatus === status.id" @click="selectedStatus = status.id">
+      <button v-for="status in statusFilters" :key="status.id" type="button" :aria-pressed="selectedStatus === status.id" @click="selectStatus(status.id)">
         {{ status.label }}
       </button>
+      <p v-if="statusFiltersFailed" class="filter-error" role="status">
+        出品状態を読み込めませんでした。
+        <button class="retry-button" type="button" @click="loadStatusFilters">再読み込み</button>
+      </p>
     </div>
 
-    <section aria-labelledby="my-listings-results">
-      <h2 id="my-listings-results" ref="resultsHeading" class="results-heading" tabindex="-1">アイテム <span>{{ visibleListings.length }}件</span></h2>
-      <p v-if="notice" class="listing-notice" role="status">{{ notice }}</p>
+    <section aria-labelledby="my-listings-results" :aria-busy="loading">
+      <h2 id="my-listings-results" class="results-heading" tabindex="-1">アイテム <span v-if="!loadFailed && (!loading || totalElements)">{{ totalElements }}件</span></h2>
 
-      <div v-if="visibleListings.length" class="listing-results">
+      <span v-if="loading" class="visually-hidden" role="status">出品を読み込み中…</span>
+      <template v-if="loading && !visibleListings.length">
+        <div class="listing-results" aria-hidden="true">
+          <div v-for="row in 3" :key="row" class="listing-skeleton">
+            <span class="skeleton-cover"/>
+            <div class="skeleton-text">
+              <span class="skeleton-status"/>
+              <span class="skeleton-title"/>
+              <span class="skeleton-details"/>
+            </div>
+          </div>
+        </div>
+      </template>
+      <div v-if="loadFailed" class="empty-listings">
+        <p role="status">出品一覧を読み込めませんでした。</p>
+        <button class="retry-button" type="button" @click="loadListings">再読み込み</button>
+      </div>
+
+      <div v-if="visibleListings.length" class="listing-results" :class="{ 'paginated-results': totalPages > 1 }">
         <OwnedListingCard
           v-for="listing in visibleListings"
           :key="listing.id"
           :listing="listing"
           :status-label="statusLabel(listing.status)"
-          @withdraw="askToWithdraw"
-          @relist="updateStatus($event, 'active')"
+          :can-manage="false"
         />
       </div>
-      <div v-else class="empty-listings">
+      <div v-else-if="!loading && !loadFailed" class="empty-listings">
         <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 7h16v14H4zM8 7V4h8v3m-7 5h6"/>
         </svg>
-        <p>{{ listings.length ? 'この状態の出品はありません。' : 'まだ出品したアイテムはありません。' }}</p>
+        <p>{{ selectedStatus !== 'all' ? 'この状態の出品はありません。' : 'まだ出品したアイテムはありません。' }}</p>
       </div>
+      <nav v-if="totalPages > 1 && !loadFailed" class="listing-pagination" aria-label="出品一覧のページ">
+        <button type="button" :disabled="loading || page <= 1" @click="page--">前へ</button>
+        <span aria-live="polite">{{ page }} / {{ totalPages }}ページ</span>
+        <button type="button" :disabled="loading || page >= totalPages" @click="page++">次へ</button>
+      </nav>
     </section>
-
-    <dialog ref="confirmation" class="withdraw-dialog" aria-labelledby="withdraw-title" @close="pendingListing = null">
-      <h2 id="withdraw-title">出品を取り消しますか？</h2>
-      <p v-if="pendingListing">「{{ pendingListing.name }}」の出品を取り消します。</p>
-      <div class="dialog-actions">
-        <button type="button" autofocus @click="confirmation.close()">戻る</button>
-        <button type="button" class="confirm-withdraw" @click="withdrawListing">取り消す</button>
-      </div>
-    </dialog>
   </div>
 </template>
 
@@ -105,8 +175,7 @@ function withdrawListing() {
 }
 
 .page-heading,
-.status-filters,
-.dialog-actions {
+.status-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -119,8 +188,7 @@ function withdrawListing() {
 }
 
 h1,
-.results-heading,
-.withdraw-dialog h2 {
+.results-heading {
   margin: 0;
   font-weight: 750;
 }
@@ -142,16 +210,65 @@ h1 {
   text-decoration: none;
 }
 
+.listing-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 20px;
+  color: var(--reloop-muted);
+  font-size: .85rem;
+}
+
+.listing-pagination span {
+  min-width: 9ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.listing-pagination button {
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid var(--reloop-control-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--reloop-green);
+}
+
+.listing-pagination button:hover:not(:disabled) {
+  background: #eaf2e8;
+}
+
+.listing-pagination button:disabled {
+  opacity: .5;
+}
+
+.retry-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--reloop-green);
+  text-decoration: underline;
+}
+
 .primary-button:hover {
   background: var(--reloop-green-hover);
   color: #fff;
 }
 
 .status-filters {
+  min-height: 38px;
   margin-bottom: 20px;
 }
 
-.status-filters button {
+.filter-error {
+  margin: 0;
+  align-self: center;
+  color: var(--reloop-muted);
+  font-size: .85rem;
+}
+
+.status-filters > button {
   min-height: 38px;
   padding: 6px 12px;
   border: 1px solid var(--reloop-control-border);
@@ -161,7 +278,7 @@ h1 {
   font-size: .85rem;
 }
 
-.status-filters button[aria-pressed='true'] {
+.status-filters > button[aria-pressed='true'] {
   border-color: #c9ddc9;
   background: #e5f0e2;
   color: var(--reloop-green);
@@ -187,16 +304,82 @@ h1 {
   gap: 10px;
 }
 
-.listing-notice,
+.paginated-results {
+  min-height: calc(10 * (92px + 24px) + 9 * 10px);
+  align-content: start;
+  overflow-anchor: none;
+}
+
+.listing-skeleton {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.skeleton-cover,
+.skeleton-text span {
+  display: block;
+  border-radius: 6px;
+  background: #eaf0e9;
+  animation: skeleton-pulse 1.6s ease-in-out infinite alternate;
+}
+
+.skeleton-cover {
+  aspect-ratio: 1;
+  border-radius: 9px;
+}
+
+.skeleton-text {
+  display: grid;
+  gap: 8px;
+}
+
+.skeleton-status {
+  width: 52px;
+  height: 16px;
+}
+
+.skeleton-title {
+  width: min(62%, 220px);
+  height: 15px;
+}
+
+.skeleton-details {
+  width: min(75%, 280px);
+  height: 10px;
+}
+
+@keyframes skeleton-pulse {
+  to { opacity: .52; }
+}
+
+@media (max-width: 620px) {
+  .paginated-results {
+    min-height: calc(10 * (70px + 24px) + 9 * 10px);
+  }
+
+  .listing-skeleton {
+    grid-template-columns: 70px minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-cover,
+  .skeleton-text span {
+    animation: none;
+  }
+}
+
 .empty-listings {
   padding: 14px;
   border-radius: 12px;
   background: #fff;
   color: var(--reloop-muted);
-}
-
-.listing-notice {
-  font-size: .85rem;
 }
 
 .empty-listings {
@@ -208,45 +391,8 @@ h1 {
   text-align: center;
 }
 
-.empty-listings p,
-.withdraw-dialog p {
+.empty-listings p {
   margin: 0;
 }
 
-.withdraw-dialog {
-  width: min(calc(100% - 32px), 420px);
-  padding: 22px;
-  border: 0;
-  border-radius: 14px;
-  color: var(--reloop-ink);
-}
-
-.withdraw-dialog::backdrop {
-  background: #1b332573;
-}
-
-.withdraw-dialog h2 {
-  margin-bottom: 8px;
-  font-size: 1.15rem;
-}
-
-.dialog-actions {
-  justify-content: flex-end;
-  margin-top: 18px;
-}
-
-.dialog-actions button {
-  min-height: 40px;
-  padding: 6px 12px;
-  border: 1px solid var(--reloop-control-border);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--reloop-ink);
-}
-
-.dialog-actions .confirm-withdraw {
-  border-color: #983e39;
-  background: #983e39;
-  color: #fff;
-}
 </style>

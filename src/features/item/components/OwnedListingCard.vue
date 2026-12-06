@@ -7,10 +7,12 @@ import { useListingImagePreviews } from '../useListingImagePreviews';
 const props = defineProps({
   listing: { type: Object, required: true },
   statusLabel: { type: String, required: true },
+  canManage: { type: Boolean, default: true },
 });
 defineEmits(['withdraw', 'relist']);
 
-const cover = useListingImagePreviews(() => props.listing.images.slice(0, 1));
+const cover = useListingImagePreviews(() => (props.listing.images || []).slice(0, 1));
+const coverUrl = computed(() => props.listing.coverUrl || (cover.value.length ? cover.value[0].url : ''));
 const tradeLabel = computed(() => {
   const type = listingTypes.find(({ id }) => id === props.listing.type);
   return type ? type.label : '';
@@ -20,15 +22,15 @@ const tradeLabel = computed(() => {
 <template>
   <article class="owned-listing">
     <div class="listing-cover">
-      <img v-if="cover.length" :src="cover[0].url" alt="">
+      <img v-if="coverUrl" :src="coverUrl" alt="">
       <span v-else>画像なし</span>
     </div>
     <div class="listing-meta">
-      <span class="status-tag" :class="{ active: listing.status === 'active' }">{{ statusLabel }}</span>
+      <span class="status-tag" :class="{ active: listing.status === 'active' || listing.status === 'published' }">{{ statusLabel }}</span>
       <h2>{{ listing.name }}</h2>
       <p>{{ [tradeLabel, listing.category, listing.area].filter(Boolean).join(' ・ ') }}</p>
     </div>
-    <div class="listing-actions">
+    <div v-if="canManage" class="listing-actions">
       <RouterLink class="listing-action" :to="{ name: 'item-edit', params: { id: listing.id } }">編集</RouterLink>
       <button v-if="listing.status === 'active'" type="button" class="listing-action withdraw" @click="$emit('withdraw', listing)">
         出品を取り消す

@@ -1,6 +1,6 @@
 import { onMounted, readonly, ref } from 'vue';
 
-import { itemsApi } from '../../api/items';
+import { metadataApi } from '../../api/metadata';
 
 const categories = ref([]);
 const categoryStatus = ref('idle');
@@ -10,7 +10,7 @@ async function loadCategories() {
 
   categoryStatus.value = 'loading';
   try {
-    const options = await itemsApi.listCategories();
+    const options = await metadataApi.listItemCategories();
     const validOptions = Array.isArray(options) && options.every((option) =>
       option && typeof option.id === 'string' && option.id.trim()
       && typeof option.label === 'string' && option.label.trim(),

@@ -8,7 +8,8 @@ export const itemsApi = {
     return request('/api/items', { method: 'POST', data, authenticated: true, expectedUid, timeout: 65000 });
   },
 
-  listCategories() {
-    return request('/api/items/categories');
+  listMine(expectedUid, { status, page }) {
+    const query = new URLSearchParams({ status, page: String(page) });
+    return request(`/api/items/mine?${query}`, { authenticated: true, expectedUid });
   },
 };
