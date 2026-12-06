@@ -7,3 +7,11 @@ export const listingSortOptions = [
   { id: 'newest', label: '新着順' },
   { id: 'oldest', label: '古い順' },
 ];
+
+export const listingConditions = [
+  { id: 'new', label: '新品・未使用' },
+  { id: 'like-new', label: '未使用に近い' },
+  { id: 'good', label: '目立った傷や汚れなし' },
+  { id: 'fair', label: 'やや傷や汚れあり' },
+  { id: 'poor', label: '傷や汚れあり' },
+];

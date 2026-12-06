@@ -33,7 +33,8 @@ async function shareItem() {
     <dl class="item-facts">
       <div><dt>アイテムの状態</dt><dd>{{ item.condition }}</dd></div>
       <div><dt>受け渡しエリア</dt><dd>{{ item.area }}</dd></div>
-      <div><dt>受け渡し方法</dt><dd>直接引き取り</dd></div>
+      <div><dt>受け渡し方法</dt><dd>{{ item.handoverLabel || '直接引き取り' }}</dd></div>
+      <div v-if="item.shippingFeeLabel"><dt>送料の負担</dt><dd>{{ item.shippingFeeLabel }}</dd></div>
       <div><dt>カテゴリー</dt><dd>{{ item.category }}</dd></div>
     </dl>
 
@@ -59,7 +60,7 @@ async function shareItem() {
     <section class="seller" aria-labelledby="seller-title">
       <h2 id="seller-title">出品者</h2>
       <div class="seller-details">
-        <SellerAvatar class="seller-initial" :name="item.seller" decorative/>
+        <SellerAvatar class="seller-initial" :name="item.seller" :src="item.sellerAvatarUrl || ''" decorative/>
         <div>
           <p class="seller-name">{{ item.seller }}</p>
           <p class="seller-area">{{ item.area }}</p>

@@ -28,15 +28,31 @@ defineEmits(['favorite']);
       </button>
     </div>
     <div class="listing-copy">
-      <div>
+      <div class="listing-text">
         <h3>
           <RouterLink class="listing-link" :to="{ name: 'item-detail', params: { id: item.id } }">
             {{ item.name }}
           </RouterLink>
         </h3>
-        <p>{{ item.area }}</p>
+        <p v-if="item.category || item.area" class="listing-details">
+          <span v-if="item.category" class="listing-detail">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3.5 4h7.2l9.4 9.4a1.6 1.6 0 0 1 0 2.3l-4.4 4.4a1.6 1.6 0 0 1-2.3 0L4 10.7V4Z"/>
+              <circle cx="8" cy="8" r="1"/>
+            </svg>
+            <span>{{ item.category }}</span>
+          </span>
+          <span v-if="item.category && item.area" class="listing-detail-divider" aria-hidden="true"/>
+          <span v-if="item.area" class="listing-detail listing-detail-area">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 10.5c0 4.5-7 9.5-7 9.5s-7-5-7-9.5a7 7 0 1 1 14 0Z"/>
+              <circle cx="12" cy="10" r="2.3"/>
+            </svg>
+            <span>{{ item.area }}</span>
+          </span>
+        </p>
       </div>
-      <SellerAvatar v-if="item.seller" :name="item.seller"/>
+      <SellerAvatar v-if="item.seller" :name="item.seller" :src="item.sellerAvatarUrl || ''"/>
     </div>
   </article>
 </template>
@@ -105,6 +121,10 @@ defineEmits(['favorite']);
   padding: 10px 8px 8px;
 }
 
+.listing-text {
+  min-width: 0;
+}
+
 .listing-link {
   color: inherit;
   text-decoration: none;
@@ -121,11 +141,44 @@ h3 {
   margin: 0 0 4px;
   font-size: 1rem;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
-p {
+.listing-details {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   margin: 0;
   color: var(--reloop-muted);
   font-size: .83rem;
+}
+
+.listing-detail {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.listing-detail svg {
+  flex: 0 0 auto;
+}
+
+.listing-detail > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.listing-detail-area {
+  flex: 0 1 auto;
+}
+
+.listing-detail-divider {
+  width: 1px;
+  height: .9em;
+  flex: 0 0 auto;
+  background: var(--reloop-control-border);
 }
 </style>

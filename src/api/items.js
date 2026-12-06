@@ -8,6 +8,15 @@ function listingForm(part, listing, images) {
 }
 
 export const itemsApi = {
+  searchPublished(filters, expectedUid) {
+    const query = new URLSearchParams(filters);
+    return request(`/api/items?${query}`, { authenticated: true, expectedUid });
+  },
+
+  getPublished(uid, expectedUid) {
+    return request(`/api/items/${encodeURIComponent(uid)}`, { authenticated: true, expectedUid });
+  },
+
   publish(listing, images, expectedUid) {
     const data = listingForm('listing', listing, images);
     return request('/api/items', { method: 'POST', data, authenticated: true, expectedUid, timeout: 65000 });

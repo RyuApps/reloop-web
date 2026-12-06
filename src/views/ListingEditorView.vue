@@ -10,7 +10,7 @@ import ListingImageField from '../features/item/components/ListingImageField.vue
 import ListingSuccessView from '../features/item/components/ListingSuccessView.vue';
 import { createListingHandover, normalizeListingHandover, validateListingHandover } from '../features/item/listingHandover';
 import ListingCategoryStatus from '../features/item/components/ListingCategoryStatus.vue';
-import { listingTypes } from '../features/item/listingOptions';
+import { listingConditions, listingTypes } from '../features/item/listingOptions';
 import { prepareListingImage } from '../features/item/prepareListingImage';
 import { useListingImagePreviews } from '../features/item/useListingImagePreviews';
 import { useListingCategories } from '../features/item/useListingCategories';
@@ -45,14 +45,7 @@ watch(categories, (options) => {
 }, { immediate: true });
 
 const categoryOptions = computed(() => [{ id: '', label: 'カテゴリーを選択' }, ...categories.value]);
-const conditionOptions = [
-  { id: '', label: '状態を選択' },
-  { id: 'new', label: '新品・未使用' },
-  { id: 'like-new', label: '未使用に近い' },
-  { id: 'good', label: '目立った傷や汚れなし' },
-  { id: 'fair', label: 'やや傷や汚れあり' },
-  { id: 'poor', label: '傷や汚れあり' },
-];
+const conditionOptions = [{ id: '', label: '状態を選択' }, ...listingConditions];
 const editReady = ref(false);
 const editUpdatedAt = ref(null);
 const editListingTitle = ref('');

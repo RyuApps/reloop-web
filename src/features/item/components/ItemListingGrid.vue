@@ -4,7 +4,10 @@ import { useStore } from 'vuex';
 
 import ItemListingCard from './ItemListingCard.vue';
 
-defineProps({ items: { type: Array, required: true } });
+defineProps({
+  items: { type: Array, required: true },
+  loading: { type: Boolean, default: false },
+});
 
 const store = useStore();
 const favoriteIds = computed(() => store.state.favoriteIds);
@@ -20,6 +23,16 @@ const favoriteIds = computed(() => store.state.favoriteIds);
       @favorite="store.commit('toggleFavorite', $event)"
     />
   </div>
+  <template v-else-if="loading">
+    <span class="visually-hidden" role="status">アイテムを読み込み中…</span>
+    <div class="listing-grid" aria-hidden="true">
+      <div v-for="card in 4" :key="card" class="listing-placeholder">
+        <span class="placeholder-image"/>
+        <span class="placeholder-title"/>
+        <span class="placeholder-area"/>
+      </div>
+    </div>
+  </template>
   <p v-else class="empty-list">該当するアイテムがありません。</p>
 </template>
 
@@ -28,6 +41,35 @@ const favoriteIds = computed(() => store.state.favoriteIds);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
+}
+
+.listing-placeholder {
+  padding: 6px 6px 12px;
+  border: 1px solid #dfe6dc;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.listing-placeholder span {
+  display: block;
+  border-radius: 8px;
+  background: #eaf0e9;
+}
+
+.placeholder-image {
+  aspect-ratio: 4 / 3;
+}
+
+.placeholder-title {
+  width: 62%;
+  height: 15px;
+  margin: 12px 8px 6px;
+}
+
+.placeholder-area {
+  width: 35%;
+  height: 11px;
+  margin-inline: 8px;
 }
 
 .empty-list {

@@ -1,11 +1,11 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import ItemPhoto from './ItemPhoto.vue';
 
-defineProps({ item: { type: Object, required: true } });
+const props = defineProps({ item: { type: Object, required: true } });
 
-const views = [
+const previewViews = [
   { label: '全体', scale: 1, origin: 'center' },
   { label: '中央の拡大', scale: 1.5, origin: 'center' },
   { label: '上部の拡大', scale: 1.65, origin: 'center 20%' },
@@ -13,11 +13,19 @@ const views = [
   { label: '左側の拡大', scale: 1.55, origin: '24% center' },
   { label: '右側の拡大', scale: 1.55, origin: '76% center' },
 ];
+const views = computed(() => {
+  if (!Array.isArray(props.item.images)) return previewViews;
+  if (!props.item.images.length) return [{ label: '画像なし', photo: {}, scale: 1, origin: 'center' }];
+  return props.item.images.map(({ url }, index) => ({
+    label: `${index + 1}枚目`, photo: { imageUrl: url }, scale: 1, origin: 'center',
+  }));
+});
 const selectedIndex = ref(0);
+watch(() => props.item.id, () => { selectedIndex.value = 0; });
 const selectedView = computed(() => views[selectedIndex.value]);
 
 function step(delta) {
-  selectedIndex.value = (selectedIndex.value + delta + views.length) % views.length;
+  selectedIndex.value = (selectedIndex.value + delta + views.value.length) % views.value.length;
 }
 
 function cropStyle({ scale, origin }) {
@@ -29,8 +37,8 @@ function cropStyle({ scale, origin }) {
 </script>
 
 <template>
-  <figure class="detail-gallery">
-    <div class="gallery-thumbnails" role="group" aria-label="写真の表示切り替え">
+  <figure class="detail-gallery" :class="{ 'single-image': views.length === 1 }">
+    <div v-if="views.length > 1" class="gallery-thumbnails" role="group" aria-label="写真の表示切り替え">
       <button
         v-for="(view, index) in views"
         :key="view.label"
@@ -40,24 +48,24 @@ function cropStyle({ scale, origin }) {
         @click="selectedIndex = index"
       >
         <span class="thumbnail-crop">
-          <ItemPhoto :item="item" :style="cropStyle(view)"/>
+          <ItemPhoto :item="view.photo || item" :style="cropStyle(view)"/>
         </span>
       </button>
     </div>
     <div class="gallery-main">
       <div class="gallery-stage">
-        <ItemPhoto :item="item" :alt="item.name + 'の写真（' + selectedView.label + '）'" :style="cropStyle(selectedView)"/>
-        <button class="gallery-arrow previous" type="button" aria-label="前の写真" @click="step(-1)">
+        <ItemPhoto :item="selectedView.photo || item" :alt="item.name + 'の写真（' + selectedView.label + '）'" :style="cropStyle(selectedView)"/>
+        <button v-if="views.length > 1" class="gallery-arrow previous" type="button" aria-label="前の写真" @click="step(-1)">
           <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m12 5-5 5 5 5"/>
           </svg>
         </button>
-        <button class="gallery-arrow next" type="button" aria-label="次の写真" @click="step(1)">
+        <button v-if="views.length > 1" class="gallery-arrow next" type="button" aria-label="次の写真" @click="step(1)">
           <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m8 5 5 5-5 5"/>
           </svg>
         </button>
-        <div class="gallery-pagination" role="group" aria-label="写真のページ">
+        <div v-if="views.length > 1" class="gallery-pagination" role="group" aria-label="写真のページ">
           <button
             v-for="(view, index) in views"
             :key="view.label"
@@ -83,6 +91,10 @@ function cropStyle({ scale, origin }) {
   padding: clamp(8px, 1vw, 12px);
   border-radius: 16px;
   background: #fff;
+}
+
+.detail-gallery.single-image {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .gallery-main {

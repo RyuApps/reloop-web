@@ -1,18 +1,80 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { useStore } from 'vuex';
 import { useRoute, useRouter } from 'vue-router';
 
+import { itemsApi } from '../api/items';
 import ItemListingGrid from '../features/item/components/ItemListingGrid.vue';
 import ItemDetailGallery from '../features/item/components/ItemDetailGallery.vue';
 import ItemDetailSummary from '../features/item/components/ItemDetailSummary.vue';
 import { nearbyListings } from '../features/item/nearbyListings';
 import { listingSamples } from '../features/item/listingSamples';
+import { shippingFeeOptions } from '../features/item/listingHandover';
+import { listingConditions } from '../features/item/listingOptions';
+import { useListingCategories } from '../features/item/useListingCategories';
 
 const route = useRoute();
 const router = useRouter();
-const item = computed(() => listingSamples.find(({ id }) => id === route.params.id));
+const store = useStore();
+const { categories } = useListingCategories();
+const serverItem = ref(null);
+const detailStatus = ref('loading');
+let detailVersion = 0;
+const sample = computed(() => listingSamples.find(({ id }) => id === route.params.id));
 
-const nearbyItems = computed(() => item.value ? nearbyListings(item.value, listingSamples) : []);
+function readLabel(options, code) {
+  const option = options.find(({ id }) => id === code);
+  return option ? option.label : '—';
+}
+
+const item = computed(() => {
+  if (sample.value) return sample.value;
+  if (!serverItem.value) return null;
+
+  const listing = serverItem.value;
+  return {
+    id: listing.uid,
+    name: listing.title,
+    category: readLabel(categories.value, listing.category),
+    condition: readLabel(listingConditions, listing.condition),
+    type: listing.tradeType,
+    description: listing.description,
+    exchangePreference: listing.exchangePreference,
+    area: listing.area,
+    handoverDetails: listing.handoverDetails,
+    handoverLabel: listing.handoverMethod === 'shipping' ? '配送' : '直接手渡し',
+    shippingFeeLabel: listing.shippingFee ? readLabel(shippingFeeOptions(listing.tradeType), listing.shippingFee) : '',
+    seller: listing.sellerName,
+    sellerAvatarUrl: listing.sellerAvatarUrl,
+    images: listing.images,
+  };
+});
+const nearbyItems = computed(() => sample.value ? nearbyListings(sample.value, listingSamples) : []);
+
+async function loadDetail() {
+  const version = ++detailVersion;
+  const expectedUid = store.state.auth.firebaseUid;
+  const uid = route.params.id;
+  const isCurrentRequest = () => version === detailVersion && uid === route.params.id
+    && expectedUid === store.state.auth.firebaseUid;
+  serverItem.value = null;
+  if (sample.value || !expectedUid || !uid) return;
+
+  detailStatus.value = 'loading';
+  try {
+    const result = await itemsApi.getPublished(uid, expectedUid);
+    if (!isCurrentRequest()) return;
+    serverItem.value = result;
+    detailStatus.value = 'loaded';
+  } catch (error) {
+    if (isCurrentRequest()) {
+      detailStatus.value = error.status === 404 ? 'missing' : 'error';
+    }
+  }
+}
+
+watch([() => route.params.id, () => store.state.auth.firebaseUid], loadDetail, { immediate: true });
+onBeforeUnmount(() => { detailVersion++; });
 
 function goBack() {
   const previous = router.options.history.state.back;
@@ -44,9 +106,9 @@ function goBack() {
 
     <template v-if="item">
       <article class="detail-grid" aria-labelledby="item-title">
-        <ItemDetailSummary class="detail-summary" :item="item"/>
+        <ItemDetailSummary :key="'summary-' + item.id" class="detail-summary" :item="item"/>
 
-        <ItemDetailGallery class="detail-media" :item="item"/>
+        <ItemDetailGallery :key="'gallery-' + item.id" class="detail-media" :item="item"/>
 
         <section class="item-description" aria-labelledby="item-description-title">
           <h2 id="item-description-title">アイテムの説明</h2>
@@ -55,10 +117,14 @@ function goBack() {
             <h3>交換の希望</h3>
             <p>{{ item.exchangePreference }}</p>
           </template>
+          <template v-if="item.handoverDetails">
+            <h3>受け渡しに関する補足</h3>
+            <p>{{ item.handoverDetails }}</p>
+          </template>
         </section>
       </article>
 
-      <section class="related-items" aria-labelledby="related-title">
+      <section v-if="nearbyItems.length" class="related-items" aria-labelledby="related-title">
         <div class="related-heading">
           <h2 id="related-title">近くのおすすめアイテム</h2>
           <RouterLink :to="{ name: 'item-search' }">もっと見る <span aria-hidden="true">›</span></RouterLink>
@@ -67,14 +133,29 @@ function goBack() {
       </section>
     </template>
 
-    <section v-else class="unavailable">
-      <h1>アイテムが見つかりません</h1>
-      <p>アイテム一覧から別の出品をお探しください。</p>
+    <section v-else class="unavailable" :aria-busy="detailStatus === 'loading'">
+      <p v-if="detailStatus === 'loading'" role="status">アイテムを読み込み中…</p>
+      <template v-else-if="detailStatus === 'error'">
+        <h1>アイテムを読み込めませんでした</h1>
+        <button class="retry-detail" type="button" @click="loadDetail">再読み込み</button>
+      </template>
+      <template v-else>
+        <h1>アイテムが見つかりません</h1>
+        <p>アイテム一覧から別の出品をお探しください。</p>
+      </template>
     </section>
   </div>
 </template>
 
 <style scoped>
+.retry-detail {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--reloop-green);
+  text-decoration: underline;
+}
+
 .item-detail {
   width: 100%;
   max-width: 1170px;

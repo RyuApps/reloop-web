@@ -1,43 +1,113 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { useStore } from 'vuex';
 
+import { itemsApi } from '../api/items';
 import FilterDropdown from '../components/ui/FilterDropdown.vue';
 import ItemListingGrid from '../features/item/components/ItemListingGrid.vue';
 import ListingCategoryStatus from '../features/item/components/ListingCategoryStatus.vue';
 import { listingSortOptions, listingTypes } from '../features/item/listingOptions';
-import { listingSamples } from '../features/item/listingSamples';
 import { useListingCategories } from '../features/item/useListingCategories';
 
+const store = useStore();
 const keyword = ref('');
 const category = ref('');
 const area = ref('');
 const type = ref('');
 const sort = ref('newest');
+const page = ref(1);
+const items = ref([]);
+const areas = ref([]);
+const totalElements = ref(0);
+const totalPages = ref(0);
+const searchStatus = ref('loading');
+let requestVersion = 0;
+let searchTimer;
 
 const { categories, categoryStatus, loadCategories } = useListingCategories();
 const categoryOptions = computed(() => [
   { id: '', label: 'すべてのカテゴリー' },
   ...categories.value,
 ]);
-const areas = [...new Set(listingSamples.map((item) => item.area))].sort((left, right) => left.localeCompare(right, 'ja'));
-const areaOptions = [{ id: '', label: 'すべてのエリア' }, ...areas.map((name) => ({ id: name, label: name }))];
+const areaOptions = computed(() => [
+  { id: '', label: 'すべてのエリア' },
+  ...areas.value.map((name) => ({ id: name, label: name })),
+]);
 const typeOptions = [
   { id: '', label: 'すべての取引方法' },
   ...listingTypes,
 ];
 
 const categoryLabels = computed(() => new Map(categories.value.map(({ id, label }) => [id, label])));
-const results = computed(() => {
-  const term = keyword.value.trim().normalize('NFKC').toLocaleLowerCase('ja');
-  const matches = listingSamples.filter((item) =>
-    (!category.value || item.categoryCode === category.value)
-    && (!area.value || item.area === area.value)
-    && (!type.value || item.type === type.value)
-    && [item.name, item.area, categoryLabels.value.get(item.categoryCode) || item.category].some((value) =>
-      value.normalize('NFKC').toLocaleLowerCase('ja').includes(term),
-    ),
-  );
-  return sort.value === 'oldest' ? matches.reverse() : matches;
+const results = computed(() => items.value.map((item) => ({
+  id: item.uid,
+  name: item.title,
+  category: categoryLabels.value.get(item.category),
+  area: item.area,
+  type: item.tradeType,
+  imageUrl: item.coverUrl,
+  seller: item.sellerName,
+  sellerAvatarUrl: item.sellerAvatarUrl,
+})));
+
+async function loadResults(version) {
+  const expectedUid = store.state.auth.firebaseUid;
+  if (!expectedUid) return;
+
+  searchStatus.value = 'loading';
+  try {
+    const result = await itemsApi.searchPublished({
+      keyword: keyword.value.trim(),
+      category: category.value,
+      area: area.value,
+      tradeType: type.value,
+      order: sort.value,
+      page: String(page.value),
+    }, expectedUid);
+    if (version !== requestVersion || expectedUid !== store.state.auth.firebaseUid) return;
+    if (!result || !Array.isArray(result.items) || !Array.isArray(result.areas)
+      || !Number.isSafeInteger(result.totalPages) || result.totalPages < 0
+      || !Number.isSafeInteger(result.totalElements) || result.totalElements < 0) {
+      throw new Error('検索結果の形式が正しくありません。');
+    }
+    if (page.value > Math.max(1, result.totalPages)) {
+      page.value = Math.max(1, result.totalPages);
+      return;
+    }
+    items.value = result.items;
+    areas.value = result.areas;
+    totalElements.value = result.totalElements;
+    totalPages.value = result.totalPages;
+    searchStatus.value = 'loaded';
+  } catch {
+    if (version === requestVersion && expectedUid === store.state.auth.firebaseUid) searchStatus.value = 'error';
+  }
+}
+
+watch([() => store.state.auth.firebaseUid, keyword, category, area, type, sort, page], (current, previous) => {
+  clearTimeout(searchTimer);
+  const version = ++requestVersion;
+
+  if (current.slice(0, -1).some((value, index) => value !== previous[index])) {
+    items.value = [];
+    totalPages.value = 0;
+    totalElements.value = 0;
+    if (page.value !== 1) {
+      page.value = 1;
+      return;
+    }
+  }
+  searchStatus.value = 'loading';
+  if (previous.length && current[1] !== previous[1]) {
+    searchTimer = setTimeout(() => loadResults(version), 250);
+  } else {
+    loadResults(version);
+  }
+}, { immediate: true });
+
+onBeforeUnmount(() => {
+  clearTimeout(searchTimer);
+  requestVersion++;
 });
 
 function clearFilters() {
@@ -46,6 +116,7 @@ function clearFilters() {
   area.value = '';
   type.value = '';
   sort.value = 'newest';
+  page.value = 1;
 }
 </script>
 
@@ -60,7 +131,7 @@ function clearFilters() {
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
             <circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>
           </svg>
-          <input v-model="keyword" type="search" placeholder="アイテム名やエリアを入力">
+          <input v-model="keyword" type="search" maxlength="100" placeholder="アイテム名やエリアを入力">
         </span>
       </label>
 
@@ -73,17 +144,55 @@ function clearFilters() {
       <ListingCategoryStatus :status="categoryStatus" @retry="loadCategories"/>
     </section>
 
-    <section aria-labelledby="search-results">
+    <section aria-labelledby="search-results" :aria-busy="searchStatus === 'loading'">
       <div class="results-heading">
-        <h2 id="search-results">検索結果 <span role="status">{{ results.length }}件</span></h2>
+        <h2 id="search-results">検索結果 <span v-if="searchStatus === 'loaded' || totalElements">{{ totalElements }}件</span></h2>
         <FilterDropdown id="search-sort" v-model="sort" label="アイテムの並び順" :options="listingSortOptions" :show-label="false"/>
       </div>
-      <ItemListingGrid :items="results"/>
+      <div v-if="searchStatus === 'error'" class="search-feedback">
+        <p role="alert">アイテムを読み込めませんでした。</p>
+        <button class="clear-button" type="button" @click="loadResults(++requestVersion)">再読み込み</button>
+      </div>
+      <ItemListingGrid v-if="results.length || searchStatus !== 'error'" :items="results" :loading="searchStatus === 'loading'"/>
+      <nav v-if="totalPages > 1 && searchStatus !== 'error'" class="search-pagination" aria-label="検索結果のページ">
+        <button class="clear-button" type="button" :disabled="page <= 1 || searchStatus === 'loading'" @click="page--">前へ</button>
+        <span>{{ page }} / {{ totalPages }}ページ</span>
+        <button class="clear-button" type="button" :disabled="page >= totalPages || searchStatus === 'loading'" @click="page++">次へ</button>
+      </nav>
     </section>
   </div>
 </template>
 
 <style scoped>
+.search-feedback {
+  margin: 0;
+  padding: 24px 16px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--reloop-muted);
+  text-align: center;
+}
+
+.search-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 20px;
+  color: var(--reloop-muted);
+  font-size: .85rem;
+}
+
+.search-pagination span {
+  min-width: 9ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.search-pagination button:disabled {
+  opacity: .5;
+}
+
 h1 {
   margin: 0 0 20px;
   font-size: clamp(1.55rem, 3vw, 2.15rem);
