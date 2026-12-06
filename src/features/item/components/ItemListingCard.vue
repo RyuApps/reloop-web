@@ -6,6 +6,7 @@ import ItemPhoto from './ItemPhoto.vue';
 defineProps({
   item: { type: Object, required: true },
   favorite: { type: Boolean, default: false },
+  favoriteDisabled: { type: Boolean, default: false },
 });
 defineEmits(['favorite']);
 </script>
@@ -22,6 +23,7 @@ defineEmits(['favorite']);
         type="button"
         :aria-label="item.name + 'のお気に入り'"
         :aria-pressed="favorite"
+        :disabled="favoriteDisabled"
         @click="$emit('favorite', item.id)"
       >
         <ItemFavoriteIcon :selected="favorite"/>

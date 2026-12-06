@@ -32,8 +32,10 @@ const item = computed(() => {
   if (!serverItem.value) return null;
 
   const listing = serverItem.value;
+  const [cover] = listing.images || [];
   return {
     id: listing.uid,
+    publishedItem: { ...listing, coverUrl: cover && cover.url },
     name: listing.title,
     category: readLabel(categories.value, listing.category),
     condition: readLabel(listingConditions, listing.condition),

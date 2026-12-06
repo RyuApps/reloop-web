@@ -8,7 +8,15 @@ import SellerAvatar from './SellerAvatar.vue';
 const props = defineProps({ item: { type: Object, required: true } });
 const store = useStore();
 const isExchange = computed(() => props.item.type === 'exchange');
-const favorite = computed(() => store.state.favoriteIds.includes(props.item.id));
+const favorites = computed(() => store.state.favorites);
+const favorite = computed(() => props.item.publishedItem
+  ? favorites.value.items.some(({ uid }) => uid === props.item.id)
+  : store.state.favoriteIds.includes(props.item.id));
+
+function toggleFavorite() {
+  if (props.item.publishedItem) store.dispatch('favorites/toggle', props.item.publishedItem);
+  else store.commit('toggleFavorite', props.item.id);
+}
 const requestNotice = ref(false);
 const shareNotice = ref('');
 
@@ -44,7 +52,12 @@ async function shareItem() {
     <p v-if="requestNotice" class="action-notice" role="status">申請機能は準備中です。</p>
 
     <div class="secondary-actions">
-      <button type="button" :aria-pressed="favorite" @click="store.commit('toggleFavorite', item.id)">
+      <button
+        type="button"
+        :aria-pressed="favorite"
+        :disabled="item.publishedItem && (favorites.status !== 'ready' || favorites.pending)"
+        @click="toggleFavorite"
+      >
         <ItemFavoriteIcon :selected="favorite" :size="18"/>
         お気に入り
       </button>

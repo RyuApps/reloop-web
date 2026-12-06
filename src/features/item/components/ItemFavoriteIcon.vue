@@ -10,3 +10,9 @@ defineProps({
     <path d="M12 20S4 15 4 9.5a4.5 4.5 0 0 1 8-2.8 4.5 4.5 0 0 1 8 2.8C20 15 12 20 12 20Z"/>
   </svg>
 </template>
+
+<style scoped>
+svg {
+  color: #f8840d;
+}
+</style>

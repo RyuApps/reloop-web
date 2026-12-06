@@ -8,6 +8,7 @@ import ItemListingGrid from '../features/item/components/ItemListingGrid.vue';
 import ListingCategoryStatus from '../features/item/components/ListingCategoryStatus.vue';
 import { listingSortOptions, listingTypes } from '../features/item/listingOptions';
 import { listingSamples } from '../features/item/listingSamples';
+import { publishedListingCard } from '../features/item/publishedListingCard';
 import { useListingCategories } from '../features/item/useListingCategories';
 
 const route = useRoute();
@@ -23,10 +24,14 @@ const listingFilters = computed(() => [
   ...categories.value,
 ]);
 
+const favorites = computed(() => store.state.favorites);
+const categoryLabels = computed(() => new Map(categories.value.map(({ id, label }) => [id, label])));
+const favoriteItems = computed(() => favorites.value.items.map((item) => publishedListingCard(item, categoryLabels.value)));
+
 const visibleItems = computed(() => {
-  const matches = listingSamples.filter((item) =>
-    (filter.value === 'all' || filter.value === item.type || filter.value === item.categoryCode)
-    && (!favoritesOnly.value || store.state.favoriteIds.includes(item.id)),
+  const source = favoritesOnly.value ? favoriteItems.value : listingSamples;
+  const matches = source.filter((item) =>
+    (filter.value === 'all' || filter.value === item.type || filter.value === item.categoryCode),
   );
   return sort.value === 'oldest' ? matches.reverse() : matches;
 });
@@ -34,7 +39,8 @@ const visibleItems = computed(() => {
 
 <template>
   <div>
-    <section class="member-hero" aria-labelledby="member-title">
+    <h1 v-if="favoritesOnly" class="favorites-title">お気に入り</h1>
+    <section v-else class="member-hero" aria-labelledby="member-title">
       <div>
         <h1 id="member-title">身近な「ほしい」を見つけよう。</h1>
         <p>あなたの近くにも、まだ使えるモノがたくさんあります。</p>
@@ -57,7 +63,7 @@ const visibleItems = computed(() => {
     <section aria-labelledby="listing-title">
       <div class="listing-heading">
         <h2 id="listing-title">
-          <span>{{ favoritesOnly ? 'お気に入り' : '近くのアイテム' }}</span>
+          <span>{{ favoritesOnly ? '登録したアイテム' : '近くのアイテム' }}</span>
           <span v-if="!favoritesOnly && memberArea" class="listing-area">- {{ memberArea }}</span>
         </h2>
         <FilterDropdown
@@ -68,12 +74,20 @@ const visibleItems = computed(() => {
           :show-label="false"
         />
       </div>
-      <ItemListingGrid :items="visibleItems"/>
+      <ItemListingGrid
+        v-if="!favoritesOnly || favorites.status !== 'error'"
+        :items="visibleItems"
+        :loading="favoritesOnly && favorites.status === 'loading'"
+      />
     </section>
   </div>
 </template>
 
 <style scoped>
+.favorites-title {
+  margin-top: 0;
+}
+
 .member-hero {
   display: flex;
   min-height: 146px;

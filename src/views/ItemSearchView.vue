@@ -7,6 +7,7 @@ import FilterDropdown from '../components/ui/FilterDropdown.vue';
 import ItemListingGrid from '../features/item/components/ItemListingGrid.vue';
 import ListingCategoryStatus from '../features/item/components/ListingCategoryStatus.vue';
 import { listingSortOptions, listingTypes } from '../features/item/listingOptions';
+import { publishedListingCard } from '../features/item/publishedListingCard';
 import { useListingCategories } from '../features/item/useListingCategories';
 
 const store = useStore();
@@ -39,16 +40,7 @@ const typeOptions = [
 ];
 
 const categoryLabels = computed(() => new Map(categories.value.map(({ id, label }) => [id, label])));
-const results = computed(() => items.value.map((item) => ({
-  id: item.uid,
-  name: item.title,
-  category: categoryLabels.value.get(item.category),
-  area: item.area,
-  type: item.tradeType,
-  imageUrl: item.coverUrl,
-  seller: item.sellerName,
-  sellerAvatarUrl: item.sellerAvatarUrl,
-})));
+const results = computed(() => items.value.map((item) => publishedListingCard(item, categoryLabels.value)));
 
 async function loadResults(version) {
   const expectedUid = store.state.auth.firebaseUid;

@@ -1,11 +1,28 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+
+import { useStore } from 'vuex';
 
 import MemberSidebar from './MemberSidebar.vue';
 
 const route = useRoute();
 const router = useRouter();
+const store = useStore();
+
+watch(() => store.state.auth.firebaseUid, (uid) => {
+  store.commit('favorites/update', {
+    items: [], status: 'idle', pending: false, error: '', revision: store.state.favorites.revision + 1,
+  });
+  if (uid) store.dispatch('favorites/load', uid);
+}, { immediate: true });
+const showFavoriteFeedback = computed(() => route.query.view === 'favorites'
+  || route.name === 'item-search' || route.name === 'item-detail');
+
+function retryFavorites() {
+  store.dispatch('favorites/load', store.state.auth.firebaseUid);
+}
+
 const activeMenu = computed(() => {
   if (route.name === 'help-center') return 'help';
   if (route.name === 'settings') return 'settings';
@@ -29,7 +46,7 @@ function selectNavigation(id) {
   if (id === 'publish') return router.push({ name: 'item-publish' });
   if (id === 'search') return router.push({ name: 'item-search' });
 
-  const query = id === 'favorites' && activeMenu.value !== 'favorites' ? { view: 'favorites' } : {};
+  const query = id === 'favorites' ? { view: 'favorites' } : {};
   return router.push({ name: 'member-home', query });
 }
 </script>
@@ -38,6 +55,13 @@ function selectNavigation(id) {
   <div class="member-layout">
     <MemberSidebar :active-menu="activeMenu" @select="selectNavigation"/>
     <div :key="$route.fullPath" class="member-panel">
+      <div v-if="showFavoriteFeedback && store.state.favorites.status === 'error'" class="favorite-feedback">
+        <p role="alert">お気に入りを読み込めませんでした。</p>
+        <button type="button" @click="retryFavorites">再読み込み</button>
+      </div>
+      <p v-else-if="showFavoriteFeedback && store.state.favorites.error" class="favorite-feedback" role="alert">
+        {{ store.state.favorites.error }}
+      </p>
       <RouterView/>
     </div>
   </div>
@@ -59,6 +83,16 @@ function selectNavigation(id) {
   overflow-y: auto;
   overscroll-behavior-y: contain;
   padding: clamp(16px, 3vw, 36px);
+}
+
+.favorite-feedback {
+  margin: 0 0 16px;
+  color: var(--reloop-ink);
+}
+
+.favorite-feedback p {
+  display: inline;
+  margin-right: 12px;
 }
 
 @media (max-width: 760px) {

@@ -10,7 +10,13 @@ defineProps({
 });
 
 const store = useStore();
-const favoriteIds = computed(() => store.state.favoriteIds);
+const favorites = computed(() => store.state.favorites);
+const savedIds = computed(() => new Set(favorites.value.items.map(({ uid }) => uid)));
+
+function toggleFavorite(item) {
+  if (item.publishedItem) store.dispatch('favorites/toggle', item.publishedItem);
+  else store.commit('toggleFavorite', item.id);
+}
 </script>
 
 <template>
@@ -19,8 +25,9 @@ const favoriteIds = computed(() => store.state.favoriteIds);
       v-for="item in items"
       :key="item.id"
       :item="item"
-      :favorite="favoriteIds.includes(item.id)"
-      @favorite="store.commit('toggleFavorite', $event)"
+      :favorite="item.publishedItem ? savedIds.has(item.id) : store.state.favoriteIds.includes(item.id)"
+      :favorite-disabled="item.publishedItem && (favorites.status !== 'ready' || favorites.pending)"
+      @favorite="toggleFavorite(item)"
     />
   </div>
   <template v-else-if="loading">

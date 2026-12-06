@@ -1,5 +1,6 @@
 import { createStore } from 'vuex';
 
+import favorites from '../features/item/favoriteStore';
 import auth from '../features/auth/authStore';
 import messages from '../features/message/messageStore';
 import notifications from '../features/notification/notificationStore';
@@ -38,6 +39,6 @@ export default createStore({
       else state.favoriteIds.splice(index, 1);
     },
   },
-  modules: { auth, messages, notifications, transactions, user },
+  modules: { auth, favorites, messages, notifications, transactions, user },
   strict: process.env.NODE_ENV !== 'production',
 });
