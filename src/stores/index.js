@@ -1,5 +1,6 @@
 import { createStore } from 'vuex';
 
+import messages from '../features/message/messageStore';
 import transactions from '../features/transaction/transactionStore';
 
 const previewStatusTransitions = {
@@ -27,6 +28,6 @@ export default createStore({
       else state.favoriteIds.splice(index, 1);
     },
   },
-  modules: { transactions },
+  modules: { messages, transactions },
   strict: process.env.NODE_ENV !== 'production',
 });
