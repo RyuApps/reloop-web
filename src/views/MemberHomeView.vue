@@ -1,19 +1,19 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 
+import { itemsApi } from '../api/items';
 import FilterDropdown from '../components/ui/FilterDropdown.vue';
 import ItemListingGrid from '../features/item/components/ItemListingGrid.vue';
 import ListingCategoryStatus from '../features/item/components/ListingCategoryStatus.vue';
 import { listingSortOptions, listingTypes } from '../features/item/listingOptions';
-import { listingSamples } from '../features/item/listingSamples';
 import { publishedListingCard } from '../features/item/publishedListingCard';
 import { useListingCategories } from '../features/item/useListingCategories';
 
 const route = useRoute();
 const store = useStore();
-const memberArea = computed(() => store.state.user.profile.area);
+const memberArea = computed(() => store.state.user.profile.area.trim());
 const filter = ref('all');
 const sort = ref('newest');
 const favoritesOnly = computed(() => route.query.view === 'favorites');
@@ -26,15 +26,69 @@ const listingFilters = computed(() => [
 
 const favorites = computed(() => store.state.favorites);
 const categoryLabels = computed(() => new Map(categories.value.map(({ id, label }) => [id, label])));
-const favoriteItems = computed(() => favorites.value.items.map((item) => publishedListingCard(item, categoryLabels.value)));
+const homeItems = ref([]);
+const homeStatus = ref('loading');
+const resultArea = ref('');
+let requestVersion = 0;
 
 const visibleItems = computed(() => {
-  const source = favoritesOnly.value ? favoriteItems.value : listingSamples;
-  const matches = source.filter((item) =>
-    (filter.value === 'all' || filter.value === item.type || filter.value === item.categoryCode),
+  if (!favoritesOnly.value) return homeItems.value.map((item) => publishedListingCard(item, categoryLabels.value));
+
+  const matches = favorites.value.items.filter((item) =>
+    filter.value === 'all' || filter.value === item.tradeType || filter.value === item.category,
   );
-  return sort.value === 'oldest' ? matches.reverse() : matches;
+  if (sort.value === 'oldest') matches.reverse();
+  return matches.map((item) => publishedListingCard(item, categoryLabels.value));
 });
+const listingTitle = computed(() => {
+  if (favoritesOnly.value) return '登録したアイテム';
+  if (resultArea.value) return '近くのアイテム';
+  return sort.value === 'oldest' ? '公開中のアイテム' : '新着アイテム';
+});
+
+async function loadHomeItems() {
+  const version = ++requestVersion;
+  const uid = store.state.auth.firebaseUid;
+  if (favoritesOnly.value || !uid) return;
+
+  const area = memberArea.value;
+  const selection = filter.value;
+  const order = sort.value;
+  const isCurrent = () => version === requestVersion && uid === store.state.auth.firebaseUid
+    && !favoritesOnly.value && area === memberArea.value && selection === filter.value && order === sort.value;
+  const tradeType = listingTypes.some(({ id }) => id === selection) ? selection : '';
+  const query = {
+    category: selection === 'all' || tradeType ? '' : selection,
+    tradeType,
+    order,
+    page: '1',
+  };
+
+  homeItems.value = [];
+  resultArea.value = area;
+  homeStatus.value = 'loading';
+
+  try {
+    let result = await itemsApi.searchPublished({ ...query, area }, uid);
+    if (!isCurrent()) return;
+    if (!result || !Array.isArray(result.items)) throw new Error('アイテム一覧の応答形式が不正です。');
+
+    if (area && !result.items.length) {
+      result = await itemsApi.searchPublished({ ...query, area: '' }, uid);
+      if (!isCurrent()) return;
+      if (!result || !Array.isArray(result.items)) throw new Error('アイテム一覧の応答形式が不正です。');
+      resultArea.value = '';
+    }
+
+    homeItems.value = result.items;
+    homeStatus.value = 'ready';
+  } catch {
+    if (isCurrent()) homeStatus.value = 'error';
+  }
+}
+
+watch([() => store.state.auth.firebaseUid, memberArea, filter, sort, favoritesOnly], loadHomeItems, { immediate: true });
+onBeforeUnmount(() => { requestVersion++; });
 </script>
 
 <template>
@@ -63,8 +117,8 @@ const visibleItems = computed(() => {
     <section aria-labelledby="listing-title">
       <div class="listing-heading">
         <h2 id="listing-title">
-          <span>{{ favoritesOnly ? '登録したアイテム' : '近くのアイテム' }}</span>
-          <span v-if="!favoritesOnly && memberArea" class="listing-area">- {{ memberArea }}</span>
+          <span>{{ listingTitle }}</span>
+          <span v-if="!favoritesOnly && resultArea" class="listing-area">{{ resultArea }}</span>
         </h2>
         <FilterDropdown
           id="home-sort"
@@ -74,10 +128,14 @@ const visibleItems = computed(() => {
           :show-label="false"
         />
       </div>
+      <div v-if="!favoritesOnly && homeStatus === 'error'" class="home-error">
+        <p role="alert">アイテムを読み込めませんでした。</p>
+        <button type="button" @click="loadHomeItems">再読み込み</button>
+      </div>
       <ItemListingGrid
-        v-if="!favoritesOnly || favorites.status !== 'error'"
+        v-else-if="!favoritesOnly || favorites.status !== 'error'"
         :items="visibleItems"
-        :loading="favoritesOnly && favorites.status === 'loading'"
+        :loading="favoritesOnly ? favorites.status === 'loading' : homeStatus === 'loading'"
       />
     </section>
   </div>
@@ -151,7 +209,8 @@ const visibleItems = computed(() => {
 
 .listing-heading h2 {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: baseline;
   gap: .35em;
   margin: 0;
   font-size: clamp(1.2rem, 2vw, 1.65rem);
@@ -163,6 +222,28 @@ const visibleItems = computed(() => {
   font-size: .65em;
   font-weight: 400;
   white-space: nowrap;
+}
+
+.home-error {
+  padding: 20px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--reloop-muted);
+}
+
+.home-error p {
+  margin: 0 0 8px;
+}
+
+.home-error button {
+  color: var(--reloop-green);
+  font-weight: 650;
+}
+
+.home-error button {
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 @media (max-width: 420px) {
