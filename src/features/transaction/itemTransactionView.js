@@ -1,10 +1,13 @@
 import { shippingFeeOptions } from '../item/listingHandover';
 
-const dayFormat = new Intl.DateTimeFormat('ja-JP', {
+const dateTimeFormat = new Intl.DateTimeFormat('ja-JP', {
   timeZone: 'Asia/Tokyo',
   year: 'numeric',
   month: 'numeric',
   day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
 });
 
 export function itemTransactionView(entry) {
@@ -15,7 +18,7 @@ export function itemTransactionView(entry) {
     status: entry.status,
     direction: entry.direction,
     date: entry.createdAt,
-    dateLabel: dayFormat.format(new Date(entry.createdAt)),
+    dateLabel: dateTimeFormat.format(new Date(entry.createdAt)),
     person: entry.partnerName,
     avatarUrl: entry.partnerAvatarUrl || '',
     exchangeItem: entry.offeredItemTitle,

@@ -6,6 +6,12 @@ export const itemTransactionsApi = {
     return request(`/api/transactions?${query}`, { authenticated: true, expectedUid });
   },
 
+  updateStatus(uid, status, expectedUid) {
+    return request(`/api/transactions/${encodeURIComponent(uid)}/status`, {
+      method: 'PUT', data: { status }, authenticated: true, expectedUid,
+    });
+  },
+
   getDetail(uid, expectedUid) {
     return request(`/api/transactions/${encodeURIComponent(uid)}`, { authenticated: true, expectedUid });
   },

@@ -14,12 +14,37 @@ import TransactionProgress from '../features/transaction/components/TransactionP
 import TransactionStatusBadge from '../features/transaction/components/TransactionStatusBadge.vue';
 import { allowedTransactionStatuses, transactionSection } from '../features/transaction/transactionWorkflow';
 
-const actionLabels = {
-  approved: '申請を承認する',
-  declined: '申請を拒否する',
-  withdrawn: '申請を取り消す',
-  completed: '受け渡し完了を確認する',
-  cancelled: '取引をキャンセルする',
+const transactionActions = {
+  approved: {
+    label: '申請を承認する',
+    title: '申請を承認しますか？',
+    description: '承認すると取引が成立し、対象のアイテムは取引中になります。',
+    confirm: '承認する',
+  },
+  declined: {
+    label: '申請を拒否する',
+    title: '申請を拒否しますか？',
+    description: 'この申請は不承認となり、終了します。',
+    confirm: '拒否する',
+  },
+  withdrawn: {
+    label: '申請を取り消す',
+    title: '申し込みを取り消しますか？',
+    description: '送信した申し込みを取り消します。',
+    confirm: '取り消す',
+  },
+  completed: {
+    label: '受け渡し完了を確認する',
+    title: '取引を完了しますか？',
+    description: 'アイテムの受け渡しが済んでいることを確認してください。',
+    confirm: '取引を完了する',
+  },
+  cancelled: {
+    label: '取引をキャンセルする',
+    title: '取引をキャンセルしますか？',
+    description: '成立した取引を終了します。',
+    confirm: '取引をキャンセルする',
+  },
 };
 const route = useRoute();
 const store = useStore();
@@ -36,7 +61,11 @@ const item = computed(() => {
   const category = categories.value.find(({ id }) => id === listing.category);
   return { ...listing, category: category ? category.label : '' };
 });
-const actions = computed(() => preview.value ? allowedTransactionStatuses(preview.value) : []);
+const actions = computed(() => {
+  if (preview.value) return allowedTransactionStatuses(preview.value);
+  const entry = serverTransaction.value;
+  return entry && entry.status === 'pending' ? allowedTransactionStatuses(entry) : [];
+});
 const backQuery = computed(() => {
   if (route.query.view || route.query.page) return { view: route.query.view, page: route.query.page };
   return transaction.value ? { view: transactionSection(transaction.value) } : {};
@@ -70,30 +99,61 @@ const nextStep = computed(() => {
   if (entry.status === 'pending') {
     return entry.direction === 'incoming' ? '内容を確認し、申請を承認または拒否してください。' : '出品者の承認をお待ちください。';
   }
-  if (entry.status === 'approved') {
+  if (entry.status === 'approved' && preview.value) {
     return entry.handover ? 'アイテムを受け渡したら、完了を確認してください。' : '受け渡しの日時と場所を入力してください。';
   }
   return '';
 });
 const notice = ref('');
+const actionError = ref('');
+const updating = ref(false);
 const pendingStatus = ref('');
+const pendingAction = computed(() => transactionActions[pendingStatus.value]);
 const confirmation = ref(null);
 const actionsHeading = ref(null);
 
 function askToChangeStatus(nextStatus) {
+  actionError.value = '';
   pendingStatus.value = nextStatus;
   confirmation.value.showModal();
 }
 
 async function confirmStatus() {
-  const nextStatus = pendingStatus.value;
-  confirmation.value.close();
+  if (updating.value || !actions.value.includes(pendingStatus.value)) return;
 
-  store.commit('transactions/changeStatus', { id: transaction.value.id, status: nextStatus });
-  if (transaction.value.status === nextStatus) {
+  const nextStatus = pendingStatus.value;
+  const id = transaction.value.id;
+  const uid = store.state.auth.firebaseUid;
+  const isCurrent = () => id === route.params.id && uid === store.state.auth.firebaseUid;
+  notice.value = '';
+  actionError.value = '';
+  updating.value = true;
+
+  try {
+    if (preview.value) {
+      store.commit('transactions/changeStatus', { id, status: nextStatus });
+    } else {
+      const result = await itemTransactionsApi.updateStatus(id, nextStatus, uid);
+      if (!isCurrent()) return;
+      if (!result || result.uid !== id || result.status !== nextStatus) {
+        throw new Error('取引更新の応答形式が不正です。');
+      }
+      serverTransaction.value = itemTransactionView(result);
+    }
     notice.value = '取引状況を更新しました。';
+    confirmation.value.close();
     await nextTick();
     if (actionsHeading.value) actionsHeading.value.focus();
+  } catch (error) {
+    if (!isCurrent()) return;
+    actionError.value = error.status && error.status < 500
+      ? error.message : '取引状況を更新できませんでした。もう一度お試しください。';
+    if (error.type === 'ITEM_TRANSACTION_STATUS_CONFLICT') {
+      confirmation.value.close();
+      await loadTransaction();
+    }
+  } finally {
+    updating.value = false;
   }
 }
 </script>
@@ -163,7 +223,7 @@ async function confirmStatus() {
             </div>
           </section>
 
-          <section v-if="actions.length || notice" class="detail-card" aria-labelledby="transaction-actions">
+          <section v-if="actions.length || notice || actionError || nextStep" class="detail-card" aria-labelledby="transaction-actions">
             <h2 id="transaction-actions" ref="actionsHeading" tabindex="-1">取引の操作</h2>
             <p v-if="nextStep" class="next-step">{{ nextStep }}</p>
             <div v-if="actions.length" class="action-row">
@@ -173,19 +233,24 @@ async function confirmStatus() {
                 type="button"
                 :class="action === 'approved' || action === 'completed' ? 'primary-button' : 'secondary-button'"
                 @click="askToChangeStatus(action)"
-              >{{ actionLabels[action] }}</button>
+              >{{ transactionActions[action].label }}</button>
             </div>
             <p v-if="notice" class="notice" role="status">{{ notice }}</p>
+            <p v-if="actionError" class="notice action-error" role="alert">{{ actionError }}</p>
           </section>
         </div>
       </div>
 
-      <dialog ref="confirmation" class="confirmation" aria-labelledby="confirmation-title" @close="pendingStatus = ''">
-        <h2 id="confirmation-title">取引状況を更新しますか？</h2>
-        <p>{{ actionLabels[pendingStatus] }}</p>
+      <dialog ref="confirmation" class="confirmation" aria-labelledby="confirmation-title"
+              aria-describedby="confirmation-description" @cancel.prevent="!updating && confirmation.close()" @close="pendingStatus = ''">
+        <h2 id="confirmation-title">{{ pendingAction && pendingAction.title }}</h2>
+        <p id="confirmation-description">{{ pendingAction && pendingAction.description }}</p>
+        <p v-if="actionError" class="action-error" role="alert">{{ actionError }}</p>
         <div class="action-row">
-          <button class="secondary-button" type="button" autofocus @click="confirmation.close()">戻る</button>
-          <button class="primary-button" type="button" @click="confirmStatus">確定する</button>
+          <button class="secondary-button" type="button" autofocus :disabled="updating" @click="confirmation.close()">戻る</button>
+          <button class="primary-button" type="button" :disabled="updating" @click="confirmStatus">
+            {{ updating ? '更新中…' : pendingAction && pendingAction.confirm }}
+          </button>
         </div>
       </dialog>
     </template>
@@ -270,6 +335,18 @@ h2 {
   padding: clamp(15px, 2.5vw, 24px);
   border-radius: 14px;
   background: #fff;
+}
+
+.action-error {
+  color: #983e39;
+}
+
+.confirmation .action-row {
+  justify-content: flex-end;
+}
+
+.confirmation button:disabled {
+  opacity: .55;
 }
 
 .application-message {
@@ -383,29 +460,6 @@ h2 {
 dt { color: var(--reloop-muted); }
 dd { margin: 0; overflow-wrap: anywhere; }
 
-.application-message {
-  margin-bottom: 0;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
-.detail-skeleton {
-  display: grid;
-  gap: 14px;
-}
-
-.detail-skeleton span {
-  width: 65%;
-  height: 14px;
-  border-radius: 6px;
-  background: #e8efe7;
-}
-
-.detail-skeleton span:first-child {
-  width: 38%;
-  height: 22px;
-}
-
 .action-row { margin-top: 12px; }
 
 .primary-button,
@@ -439,6 +493,10 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .confirmation p {
   margin: 8px 0 0;
   color: var(--reloop-muted);
+}
+
+.confirmation .action-error {
+  color: #983e39;
 }
 
 .confirmation::backdrop { background: #1b332573; }
