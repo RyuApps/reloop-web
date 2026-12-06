@@ -1,0 +1,162 @@
+<script setup>
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+import Cropper from 'cropperjs';
+import 'cropperjs/dist/cropper.css';
+
+const props = defineProps({ file: { type: File, required: true } });
+const emit = defineEmits(['cancel', 'crop']);
+
+const dialog = ref(null);
+const image = ref(null);
+const ready = ref(false);
+const error = ref('');
+const imageUrl = URL.createObjectURL(props.file);
+let cropper;
+
+onMounted(() => {
+  dialog.value.showModal();
+  cropper = new Cropper(image.value, {
+    aspectRatio: 1,
+    viewMode: 1,
+    dragMode: 'move',
+    autoCropArea: 1,
+    guides: false,
+    center: false,
+    highlight: false,
+    background: false,
+    cropBoxMovable: true,
+    cropBoxResizable: true,
+    toggleDragModeOnDblclick: false,
+    minCropBoxWidth: 80,
+    minCropBoxHeight: 80,
+    ready() {
+      ready.value = true;
+    },
+  });
+});
+
+onBeforeUnmount(() => {
+  if (cropper) cropper.destroy();
+  if (dialog.value && dialog.value.open) dialog.value.close();
+  URL.revokeObjectURL(imageUrl);
+});
+
+function applyCrop() {
+  if (!ready.value) return;
+  try {
+    const canvas = cropper.getCroppedCanvas({
+      maxWidth: 512,
+      maxHeight: 512,
+      imageSmoothingQuality: 'high',
+    });
+    if (!canvas || !canvas.width || !canvas.height) {
+      error.value = '画像を切り抜けませんでした。';
+      return;
+    }
+    emit('crop', canvas.toDataURL('image/webp', .9));
+  } catch {
+    error.value = '画像を切り抜けませんでした。';
+  }
+}
+</script>
+
+<template>
+  <dialog ref="dialog" class="crop-dialog" aria-labelledby="crop-title" @cancel.prevent="$emit('cancel')">
+    <h2 id="crop-title">プロフィール画像を調整</h2>
+    <p class="crop-help">画像や枠をドラッグして、切り抜く範囲を調整してください。</p>
+
+    <div class="crop-stage">
+      <img ref="image" :src="imageUrl" alt="切り抜く画像" @error="error = '画像を読み込めませんでした。'">
+    </div>
+
+    <p v-if="error" class="crop-error" role="alert">{{ error }}</p>
+    <div class="crop-actions">
+      <button type="button" autofocus @click="$emit('cancel')">キャンセル</button>
+      <button type="button" class="apply-button" :disabled="!ready" @click="applyCrop">切り抜きを適用</button>
+    </div>
+  </dialog>
+</template>
+
+<style scoped>
+.crop-dialog {
+  width: min(calc(100% - 28px), 580px);
+  max-height: calc(100dvh - 28px);
+  padding: clamp(16px, 4vw, 25px);
+  border: 0;
+  border-radius: 16px;
+  color: var(--reloop-ink);
+}
+
+.crop-dialog::backdrop {
+  background: #1b332580;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 750;
+}
+
+.crop-help,
+.crop-error {
+  margin: 8px 0 14px;
+  color: var(--reloop-muted);
+  font-size: .85rem;
+}
+
+.crop-error {
+  color: #983e39;
+}
+
+.crop-stage {
+  height: clamp(180px, 48vh, 400px);
+  overflow: hidden;
+  border-radius: 9px;
+  background: #e8efe5;
+}
+
+.crop-stage img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  margin-inline: auto;
+}
+
+.crop-stage :deep(.cropper-view-box) {
+  outline-color: var(--reloop-green);
+}
+
+.crop-stage :deep(.cropper-line),
+.crop-stage :deep(.cropper-point) {
+  background: var(--reloop-green);
+}
+
+.crop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  justify-content: flex-end;
+}
+
+.crop-actions button {
+  min-width: 36px;
+  min-height: 38px;
+  padding: 6px 11px;
+  border: 1px solid var(--reloop-control-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--reloop-ink);
+  font-size: .85rem;
+}
+
+.crop-actions .apply-button {
+  border-color: var(--reloop-green);
+  background: var(--reloop-green);
+  color: #fff;
+}
+
+button:disabled {
+  opacity: .55;
+}
+</style>

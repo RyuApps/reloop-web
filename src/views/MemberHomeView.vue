@@ -10,7 +10,7 @@ import { listingSamples } from '../features/item/listingSamples';
 
 const route = useRoute();
 const store = useStore();
-const memberArea = '世田谷区';
+const memberArea = computed(() => store.state.user.profile.area);
 const filter = ref('all');
 const sort = ref('newest');
 const favoritesOnly = computed(() => route.query.view === 'favorites');

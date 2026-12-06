@@ -7,6 +7,7 @@ import MemberSidebar from './MemberSidebar.vue';
 const route = useRoute();
 const router = useRouter();
 const activeMenu = computed(() => {
+  if (route.name === 'member-profile') return 'profile';
   if (route.name === 'messages') return 'messages';
   if (route.name === 'transaction-list' || route.name === 'transaction-detail') return 'transactions';
   if (route.name === 'my-listings' || route.name === 'item-edit') return 'listings';

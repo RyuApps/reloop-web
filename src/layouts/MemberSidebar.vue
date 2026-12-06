@@ -1,4 +1,12 @@
 <script setup>
+import { computed } from 'vue';
+import { useStore } from 'vuex';
+
+import MemberAvatar from '../features/user/components/MemberAvatar.vue';
+
+const store = useStore();
+const profile = computed(() => store.state.user.profile);
+
 defineProps({
   activeMenu: { type: String, required: true },
 });
@@ -59,10 +67,10 @@ const navigation = [
     <button class="publish-button" type="button" @click="$emit('select', 'publish')">
       <span aria-hidden="true">＋</span> アイテムを出品
     </button>
-    <div class="member-profile">
-      <span class="profile-avatar" aria-hidden="true">R</span>
-      マイプロフィール
-    </div>
+    <RouterLink class="member-profile" :to="{ name: 'member-profile' }" aria-label="マイプロフィール">
+      <MemberAvatar :name="profile.name" :src="profile.avatar"/>
+      <span class="profile-label">マイプロフィール</span>
+    </RouterLink>
   </aside>
 </template>
 
@@ -155,25 +163,20 @@ const navigation = [
   display: flex;
   margin-top: auto;
   align-items: center;
+  text-decoration: none;
   gap: 9px;
   color: var(--reloop-muted);
   font-size: .87rem;
 }
 
-.profile-avatar {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 50%;
-  background: #e0ebd8;
-  color: #42633d;
-  font-weight: 700;
+.member-profile:hover,
+.member-profile[aria-current='page'] {
+  color: var(--reloop-green);
 }
 
 @media (max-width: 760px) {
   .member-sidebar {
+    position: relative;
     gap: 8px;
     padding: 8px 16px;
     border-right: 0;
@@ -192,8 +195,15 @@ const navigation = [
     display: contents;
   }
 
+  .member-profile {
+    position: absolute;
+    top: 8px;
+    right: 16px;
+    margin: 0;
+  }
+
   .nav-heading,
-  .member-profile,
+  .profile-label,
   .member-nav button:disabled {
     display: none;
   }

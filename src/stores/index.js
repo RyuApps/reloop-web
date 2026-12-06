@@ -2,6 +2,7 @@ import { createStore } from 'vuex';
 
 import messages from '../features/message/messageStore';
 import transactions from '../features/transaction/transactionStore';
+import user from '../features/user/profileStore';
 
 const previewStatusTransitions = {
   active: 'withdrawn',
@@ -28,6 +29,6 @@ export default createStore({
       else state.favoriteIds.splice(index, 1);
     },
   },
-  modules: { messages, transactions },
+  modules: { messages, transactions, user },
   strict: process.env.NODE_ENV !== 'production',
 });
