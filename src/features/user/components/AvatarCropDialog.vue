@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
 import Cropper from 'cropperjs';
 import 'cropperjs/dist/cropper.css';
 
-import { compressAvatar } from '../avatarCompression';
+import { compressJpeg } from '../../../utils/compressJpeg';
 
 const props = defineProps({ file: { type: File, required: true } });
 const emit = defineEmits(['cancel', 'crop']);
@@ -61,7 +61,7 @@ async function applyCrop() {
       error.value = '画像を切り抜けませんでした。';
       return;
     }
-    emit('crop', await compressAvatar(canvas));
+    emit('crop', await compressJpeg(canvas));
   } catch {
     error.value = '画像を1MB未満に圧縮できませんでした。別の画像を選択してください。';
   } finally {

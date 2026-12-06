@@ -6,7 +6,6 @@ import { useListingImagePreviews } from '../useListingImagePreviews';
 const props = defineProps({ modelValue: { type: Array, required: true } });
 const emit = defineEmits(['update:modelValue']);
 const maxImages = 6;
-const maxBytes = 5 * 1024 * 1024;
 const supportedTypes = ['image/jpeg', 'image/png', 'image/webp'];
 const notice = ref('');
 const previews = useListingImagePreviews(() => props.modelValue);
@@ -15,9 +14,9 @@ function addImages(event) {
   const files = [...event.target.files];
   event.target.value = '';
   const available = maxImages - props.modelValue.length;
-  const valid = files.filter((file) => supportedTypes.includes(file.type) && file.size <= maxBytes);
+  const valid = files.filter((file) => supportedTypes.includes(file.type) && file.size > 0);
   const messages = [];
-  if (valid.length !== files.length) messages.push('JPEG・PNG・WebP の画像を1枚5MB以内で選択してください。');
+  if (valid.length !== files.length) messages.push('JPEG、PNG、WebP 形式の画像を選択してください。');
   if (valid.length > available) messages.push('画像は6枚まで追加できます。');
   notice.value = messages.join(' ');
   if (available > 0 && valid.length) emit('update:modelValue', [...props.modelValue, ...valid.slice(0, available)]);
@@ -41,7 +40,7 @@ function setCover(index) {
       <h2 id="listing-images">商品画像</h2>
       <span>{{ modelValue.length }} / {{ maxImages }}</span>
     </div>
-    <p class="image-help">1〜6枚。JPEG・PNG・WebP、1枚5MBまで。</p>
+    <p class="image-help">JPEG、PNG、WebP 形式の画像を1〜6枚追加できます。出品時に1枚ずつ1MB未満に圧縮します。</p>
 
     <div class="image-grid">
       <div v-for="(preview, index) in previews" :key="preview.url" class="image-tile">

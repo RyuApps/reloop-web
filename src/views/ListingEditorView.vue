@@ -3,29 +3,36 @@ import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 
+import { itemsApi } from '../api/items';
 import FilterDropdown from '../components/ui/FilterDropdown.vue';
 import ListingHandoverField from '../features/item/components/ListingHandoverField.vue';
 import ListingImageField from '../features/item/components/ListingImageField.vue';
 import { createListingHandover, normalizeListingHandover, validateListingHandover } from '../features/item/listingHandover';
 import ListingCategoryStatus from '../features/item/components/ListingCategoryStatus.vue';
 import { listingTypes } from '../features/item/listingOptions';
+import { prepareListingImage } from '../features/item/prepareListingImage';
+import { useListingImagePreviews } from '../features/item/useListingImagePreviews';
 import { useListingCategories } from '../features/item/useListingCategories';
 
 const route = useRoute();
 const store = useStore();
 const isEditing = route.name === 'item-edit';
 const existing = store.state.previewListings.find(({ id }) => id === route.params.id);
-const form = reactive({
-  name: '',
-  condition: '',
-  description: '',
-  type: 'gift',
-  exchangePreference: '',
-  ...existing,
-  category: existing ? existing.category : '',
-  images: existing ? [...existing.images] : [],
-  handover: createListingHandover(existing),
-});
+function createForm(listing) {
+  return {
+    name: '',
+    condition: '',
+    description: '',
+    type: 'gift',
+    exchangePreference: '',
+    ...listing,
+    category: listing ? listing.category : '',
+    images: listing ? [...listing.images] : [],
+    handover: createListingHandover(listing),
+  };
+}
+
+const form = reactive(createForm(existing));
 watch(() => form.type, (type) => {
   if (type !== 'exchange' && form.handover.shippingFee === 'both-prepaid') {
     form.handover.shippingFee = '';
@@ -40,15 +47,35 @@ watch(categories, (options) => {
 const categoryOptions = computed(() => [{ id: '', label: 'カテゴリーを選択' }, ...categories.value]);
 const conditionOptions = [
   { id: '', label: '状態を選択' },
-  ...['新品・未使用', '未使用に近い', '目立った傷や汚れなし', 'やや傷や汚れあり', '傷や汚れあり']
-    .map((label) => ({ id: label, label })),
+  { id: 'new', label: '新品・未使用' },
+  { id: 'like-new', label: '未使用に近い' },
+  { id: 'good', label: '目立った傷や汚れなし' },
+  { id: 'fair', label: 'やや傷や汚れあり' },
+  { id: 'poor', label: '傷や汚れあり' },
 ];
+const previousCondition = conditionOptions.find(({ label }) => label === form.condition);
+if (previousCondition) form.condition = previousCondition.id;
+
 const savedId = ref('');
+const publishedItem = ref(null);
+const publishedPreviews = useListingImagePreviews(() => publishedItem.value ? publishedItem.value.images : []);
+const saving = ref(false);
 const errors = ref([]);
 const feedback = ref(null);
+const pageHeading = ref(null);
 const title = isEditing ? '出品内容を編集' : 'アイテムを出品';
 
+async function continueListing() {
+  Object.assign(form, createForm());
+  errors.value = [];
+  publishedItem.value = null;
+  savedId.value = '';
+  await nextTick();
+  if (pageHeading.value) pageHeading.value.focus();
+}
+
 async function saveListing() {
+  if (saving.value) return;
   errors.value = [];
   if (!form.images.length) errors.value.push('商品画像を1枚以上追加してください。');
   if (!form.name.trim()) errors.value.push('アイテム名を入力してください。');
@@ -59,41 +86,90 @@ async function saveListing() {
 
   if (!errors.value.length) {
     const handover = normalizeListingHandover(form.handover);
-    const id = existing ? existing.id : String(store.state.previewListings.length + 1);
-    store.commit('savePreviewListing', {
-      ...form,
-      id,
-      images: [...form.images],
-      name: form.name.trim(),
-      description: form.description.trim(),
-      area: [handover.prefecture, handover.municipality].filter(Boolean).join(' '),
-      handover,
-      exchangePreference: form.type === 'exchange' ? form.exchangePreference.trim() : '',
-    });
-    savedId.value = id;
+    if (isEditing) {
+      store.commit('savePreviewListing', {
+        ...form,
+        id: existing.id,
+        images: [...form.images],
+        name: form.name.trim(),
+        description: form.description.trim(),
+        area: [handover.prefecture, handover.municipality].filter(Boolean).join(' '),
+        handover,
+        exchangePreference: form.type === 'exchange' ? form.exchangePreference.trim() : '',
+      });
+      savedId.value = existing.id;
+    } else {
+      const expectedUid = store.state.auth.firebaseUid;
+      const files = [...form.images];
+      const listing = {
+        title: form.name.trim(),
+        category: form.category,
+        condition: form.condition,
+        description: form.description.trim(),
+        tradeType: form.type,
+        exchangePreference: form.type === 'exchange' ? form.exchangePreference.trim() : '',
+        handoverMethod: handover.method,
+        prefecture: handover.prefecture,
+        municipality: handover.municipality,
+        handoverDetails: handover.note,
+        shippingFee: handover.shippingFee,
+      };
+
+      saving.value = true;
+      try {
+        const images = [];
+        for (const file of files) images.push(await prepareListingImage(file));
+        await itemsApi.publish(listing, images, expectedUid);
+        publishedItem.value = { title: listing.title, images: images.slice(0, 2) };
+      } catch (error) {
+        errors.value.push(error.type ? error.message : '出品できませんでした。画像を確認し、再度お試しください。');
+      } finally {
+        saving.value = false;
+      }
+    }
   }
 
   await nextTick();
-  feedback.value.focus();
+  if (feedback.value) feedback.value.focus();
 }
 </script>
 
 <template>
   <div class="listing-editor">
-    <h1>{{ title }}</h1>
+    <h1 v-if="!publishedItem" ref="pageHeading" tabindex="-1">{{ title }}</h1>
 
     <section v-if="isEditing && !existing" class="editor-card">
       <h2>出品が見つかりません</h2>
       <RouterLink :to="{ name: 'item-publish' }">出品画面へ</RouterLink>
     </section>
 
+    <section v-else-if="publishedItem" ref="feedback" class="publish-complete" tabindex="-1" aria-labelledby="published-title">
+      <div class="publish-complete__content">
+        <span class="publish-complete__icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m5 12 4 4L19 6"/>
+          </svg>
+        </span>
+        <h1 id="published-title">出品が完了しました</h1>
+        <p class="publish-complete__item">出品ありがとうございます。</p>
+        <button class="save-button publish-complete__action" type="button" @click="continueListing">
+          続けて出品する
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14m-6-6 6 6-6 6"/>
+          </svg>
+        </button>
+      </div>
+      <div class="publish-complete__photos">
+        <img v-for="(photo, index) in publishedPreviews" :key="index" :src="photo.url"
+          :alt="publishedItem.title + 'の画像 ' + (index + 1)">
+      </div>
+    </section>
+
     <section v-else-if="savedId" ref="feedback" class="editor-card success-card" tabindex="-1" aria-labelledby="saved-title">
-      <h2 id="saved-title">{{ isEditing ? '変更を保存しました' : '出品内容を保存しました' }}</h2>
+      <h2 id="saved-title">変更を保存しました</h2>
       <p>{{ form.name }}</p>
       <p>プレビュー環境で保存しました。他のユーザーには公開されません。</p>
-      <RouterLink v-if="!isEditing" class="save-button" :to="{ name: 'item-edit', params: { id: savedId } }">出品内容を編集</RouterLink>
-      <button v-else class="save-button" type="button" @click="savedId = ''">編集に戻る</button>
-      <RouterLink class="cancel-link" :to="{ name: 'my-listings' }">出品したアイテムへ</RouterLink>
+      <button class="save-button" type="button" @click="savedId = ''">編集に戻る</button>
     </section>
 
     <form v-else class="editor-form" novalidate @submit.prevent="saveListing">
@@ -142,7 +218,7 @@ async function saveListing() {
 
       <div class="editor-actions">
         <RouterLink class="cancel-link" :to="{ name: 'my-listings' }">キャンセル</RouterLink>
-        <button class="save-button" type="submit">{{ isEditing ? '変更を保存する' : '出品する' }}</button>
+        <button class="save-button" type="submit" :disabled="saving">{{ saving ? '出品中…' : isEditing ? '変更を保存する' : '出品する' }}</button>
       </div>
     </form>
   </div>
@@ -288,6 +364,112 @@ fieldset {
 
 .cancel-link:hover {
   background: #edf5eb;
+}
+
+.publish-complete {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
+  align-items: stretch;
+  max-width: 790px;
+  margin: clamp(16px, 5vh, 54px) auto 0;
+  padding: 10px;
+  border-radius: 24px;
+  background: #fff;
+}
+
+.publish-complete__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  padding: clamp(24px, 4vw, 44px);
+}
+
+.publish-complete__icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 19px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e8f2e9;
+  color: var(--reloop-green);
+}
+
+.publish-complete h1 {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.7vw, 2rem);
+  line-height: 1.35;
+  letter-spacing: -.035em;
+}
+
+.publish-complete__item {
+  margin: 12px 0 27px;
+  color: var(--reloop-muted);
+  font-size: .9rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.publish-complete__photos {
+  position: relative;
+  display: grid;
+  min-height: 285px;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 75% 20%, #f3f6ee 0%, #e5eee3 55%, #dce9dc 100%);
+}
+
+.publish-complete__photos > * {
+  display: block;
+  width: min(67%, 230px);
+  aspect-ratio: 1;
+  border: 5px solid #fff;
+  border-radius: 17px;
+  background-color: #f3f6f2;
+  box-shadow: 0 12px 22px #1b332526;
+  object-fit: cover;
+}
+
+.publish-complete__photos > :first-child:not(:only-child) {
+  transform: translate(-15%, -4%) rotate(-5deg);
+}
+
+.publish-complete__photos > :nth-child(2) {
+  position: absolute;
+  right: 8%;
+  bottom: 12%;
+  width: min(35%, 113px);
+  border-width: 4px;
+  border-radius: 12px;
+  transform: rotate(8deg);
+}
+
+.publish-complete__action {
+  gap: 14px;
+  padding-inline: 18px;
+}
+
+@media (max-width: 580px) {
+  .publish-complete {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .publish-complete__content {
+    align-items: center;
+    text-align: center;
+  }
+
+  .publish-complete__photos {
+    grid-row: 1;
+    min-height: 235px;
+  }
+
+  .publish-complete__photos > * {
+    width: min(62%, 185px);
+  }
 }
 
 .success-card p {

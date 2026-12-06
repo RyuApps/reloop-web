@@ -10,7 +10,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function request(path, { method = 'GET', data, authenticated = false, expectedUid } = {}) {
+export async function request(path, { method = 'GET', data, authenticated = false, expectedUid, timeout = 15000 } = {}) {
   const headers = { Accept: 'application/json' };
   if (authenticated) {
     const { auth } = await getFirebaseAuth();
@@ -27,7 +27,7 @@ export async function request(path, { method = 'GET', data, authenticated = fals
     headers['Content-Type'] = 'application/json';
   }
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
+  const timer = setTimeout(() => controller.abort(), timeout);
   try {
     const response = await fetch(`${baseURL}${path}`, {
       method,
