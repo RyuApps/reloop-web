@@ -1,55 +1,62 @@
-const samples = [
-  {
-    id: 'listing-request',
-    kind: 'transaction',
-    title: '本棚に譲渡の申請が届きました',
-    description: '中村さんから申請がありました。',
-    sentAt: '2026-12-05T10:15:00+09:00',
-    unread: true,
-    target: { name: 'transaction-detail', params: { id: '1' } },
-  },
-  {
-    id: 'desk-chair-message',
-    kind: 'message',
-    title: '田中さんからメッセージが届きました',
-    description: 'デスクチェアの交換について返信がありました。',
-    sentAt: '2026-12-05T09:45:00+09:00',
-    unread: true,
-    target: { name: 'messages', query: { conversation: 'desk-chair' } },
-  },
-  {
-    id: 'houseplant-approved',
-    kind: 'transaction',
-    title: '観葉植物の譲渡申請が承認されました',
-    description: '取引詳細から受け渡しの日時と場所を調整できます。',
-    sentAt: '2026-12-02T16:00:00+09:00',
-    unread: false,
-    target: { name: 'transaction-detail', params: { id: '4' } },
-  },
-  {
-    id: 'rice-cooker-completed',
-    kind: 'transaction',
-    title: '炊飯器の取引が完了しました',
-    description: '取引内容は取引履歴から確認できます。',
-    sentAt: '2026-11-28T17:30:00+09:00',
-    unread: false,
-    target: { name: 'transaction-detail', params: { id: '5' } },
-  },
-];
+import { notificationsApi } from '../../api/notifications';
+
+function notificationEntry(entry) {
+  const target = entry.transactionUid
+    ? { name: 'transaction-detail', params: { id: entry.transactionUid } }
+    : entry.partnerUid ? { name: 'messages', query: { conversation: entry.partnerUid } } : null;
+
+  return { ...entry, id: entry.uid, target };
+}
 
 export default {
   namespaced: true,
-  state: () => ({ entries: samples.map((entry) => ({ ...entry })) }),
+  state: () => ({ entries: [], status: 'loading', refreshing: false, pending: 0, error: '', revision: 0 }),
   getters: {
     unreadCount: (state) => state.entries.filter(({ unread }) => unread).length,
   },
   mutations: {
-    markRead(state, id) {
-      const entry = state.entries.find((notification) => notification.id === id);
-      if (entry) entry.unread = false;
+    update(state, changes) {
+      Object.assign(state, changes);
     },
-    markAllRead(state) {
-      for (const entry of state.entries) entry.unread = false;
+    markRead(state, id) {
+      for (const entry of state.entries) {
+        if (!id || entry.id === id) entry.unread = false;
+      }
+    },
+  },
+  actions: {
+    async load({ state, commit, rootState }) {
+      const uid = rootState.auth.firebaseUid;
+      if (!uid || state.refreshing || state.pending) return;
+      const revision = state.revision;
+      const isCurrent = () => revision === state.revision && uid === rootState.auth.firebaseUid;
+      commit('update', { refreshing: true });
+      if (state.status === 'error') commit('update', { status: 'loading' });
+      try {
+        const entries = await notificationsApi.list(uid);
+        if (!Array.isArray(entries)) throw new Error('お知らせの応答形式が不正です。');
+        if (isCurrent() && !state.pending) commit('update', { entries: entries.map(notificationEntry), status: 'ready' });
+      } catch {
+        if (isCurrent() && state.status !== 'ready') commit('update', { status: 'error' });
+      } finally {
+        if (isCurrent()) commit('update', { refreshing: false });
+      }
+    },
+
+    async markRead({ state, commit, rootState }, id) {
+      const uid = rootState.auth.firebaseUid;
+      if (!uid || !state.entries.some((entry) => entry.unread && (!id || entry.id === id))) return;
+
+      const revision = state.revision + 1;
+      commit('update', { pending: state.pending + 1, error: '', revision, refreshing: false });
+      try {
+        await notificationsApi.markRead(id, uid);
+        if (uid === rootState.auth.firebaseUid) commit('markRead', id);
+      } catch {
+        if (uid === rootState.auth.firebaseUid) commit('update', { error: '既読にできませんでした。再度お試しください。' });
+      } finally {
+        if (uid === rootState.auth.firebaseUid) commit('update', { pending: Math.max(0, state.pending - 1) });
+      }
     },
   },
 };

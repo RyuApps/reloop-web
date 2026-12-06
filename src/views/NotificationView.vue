@@ -6,11 +6,12 @@ import NotificationRow from '../features/notification/components/NotificationRow
 
 const store = useStore();
 const unreadOnly = ref(false);
+const inbox = computed(() => store.state.notifications);
 const unreadCount = computed(() => store.getters['notifications/unreadCount']);
-const entries = computed(() => store.state.notifications.entries
-  .filter(({ unread }) => !unreadOnly.value || unread)
-  .sort((left, right) => Date.parse(right.sentAt) - Date.parse(left.sentAt)));
+const entries = computed(() => inbox.value.entries.filter(({ unread }) => !unreadOnly.value || unread));
 const dateFormat = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo',
+  hourCycle: 'h23',
   month: 'numeric',
   day: 'numeric',
   hour: '2-digit',
@@ -25,8 +26,8 @@ const dateFormat = new Intl.DateTimeFormat('ja-JP', {
       <button
         class="read-button"
         type="button"
-        :disabled="!unreadCount"
-        @click="store.commit('notifications/markAllRead')"
+        :disabled="!unreadCount || Boolean(inbox.pending)"
+        @click="store.dispatch('notifications/markRead')"
       >すべて既読にする</button>
     </header>
 
@@ -37,12 +38,23 @@ const dateFormat = new Intl.DateTimeFormat('ja-JP', {
       </button>
     </div>
 
-    <ul v-if="entries.length" class="notification-list" aria-label="お知らせ一覧">
+    <p v-if="inbox.error" class="notification-empty" role="alert">{{ inbox.error }}</p>
+    <template v-if="inbox.status === 'loading'">
+      <span class="visually-hidden" role="status">お知らせを読み込み中…</span>
+      <ul class="notification-list" aria-hidden="true">
+        <li v-for="entry in 3" :key="entry" class="notification-skeleton"><span/><div><span/><span/></div></li>
+      </ul>
+    </template>
+    <div v-else-if="inbox.status === 'error'" class="notification-empty">
+      <p role="alert">お知らせを読み込めませんでした。</p>
+      <button class="read-button" type="button" @click="store.dispatch('notifications/load')">再読み込み</button>
+    </div>
+    <ul v-else-if="entries.length" class="notification-list" aria-label="お知らせ一覧">
       <li v-for="entry in entries" :key="entry.id">
         <NotificationRow
           :entry="entry"
           :time-label="dateFormat.format(new Date(entry.sentAt))"
-          @open="store.commit('notifications/markRead', entry.id)"
+          @open="store.dispatch('notifications/markRead', entry.id)"
         />
       </li>
     </ul>
@@ -125,6 +137,38 @@ h1 {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.notification-skeleton {
+  display: grid;
+  min-height: 80px;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 11px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.notification-skeleton span {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: #e8efe7;
+}
+
+.notification-skeleton > span {
+  height: 42px;
+  border-radius: 12px;
+}
+
+.notification-skeleton div span:first-child {
+  width: 52%;
+  margin-bottom: 9px;
+}
+
+.notification-skeleton div span:last-child {
+  width: 37%;
 }
 
 .notification-empty {

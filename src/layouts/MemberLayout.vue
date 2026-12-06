@@ -1,5 +1,5 @@
 <script setup>
-import { computed, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useStore } from 'vuex';
@@ -16,6 +16,32 @@ watch(() => store.state.auth.firebaseUid, (uid) => {
   });
   if (uid) store.dispatch('favorites/load', uid);
 }, { immediate: true });
+let notificationTimer;
+function refreshNotifications() {
+  if (!document.hidden) store.dispatch('notifications/load');
+}
+
+watch(() => store.state.auth.firebaseUid, (uid) => {
+  store.commit('notifications/update', {
+    entries: [], status: 'loading', refreshing: false, pending: 0, error: '',
+    revision: store.state.notifications.revision + 1,
+  });
+  if (uid) refreshNotifications();
+}, { immediate: true });
+
+watch(() => route.name, (name) => {
+  if (name === 'notifications') refreshNotifications();
+});
+
+onMounted(() => {
+  notificationTimer = window.setInterval(refreshNotifications, 15000);
+  document.addEventListener('visibilitychange', refreshNotifications);
+});
+onBeforeUnmount(() => {
+  window.clearInterval(notificationTimer);
+  document.removeEventListener('visibilitychange', refreshNotifications);
+});
+
 const showFavoriteFeedback = computed(() => route.query.view === 'favorites'
   || route.name === 'item-search' || route.name === 'item-detail');
 

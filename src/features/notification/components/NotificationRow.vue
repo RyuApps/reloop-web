@@ -1,4 +1,6 @@
 <script setup>
+import { RouterLink } from 'vue-router';
+
 defineProps({
   entry: { type: Object, required: true },
   timeLabel: { type: String, required: true },
@@ -14,9 +16,11 @@ function openNotification(event) {
 </script>
 
 <template>
-  <RouterLink
+  <component
+    :is="entry.target ? RouterLink : 'button'"
     class="notification-row"
-    :to="entry.target"
+    :to="entry.target || undefined"
+    :type="entry.target ? undefined : 'button'"
     @click="openNotification"
   >
     <span class="notification-icon" :class="{ 'message-icon': entry.kind === 'message' }" aria-hidden="true">
@@ -27,22 +31,24 @@ function openNotification(event) {
     </span>
     <span class="notification-copy">
       <span class="notification-meta">
-        {{ entry.kind === 'message' ? 'メッセージ' : '取引' }}
+        {{ entry.kind === 'message' ? 'メッセージ' : entry.kind === 'transaction' ? '取引' : '運営' }}
         <span v-if="entry.unread" class="unread-dot"><span class="visually-hidden">未読</span></span>
       </span>
       <span class="notification-title">{{ entry.title }}</span>
       <span class="notification-description">{{ entry.description }}</span>
     </span>
     <time :datetime="entry.sentAt">{{ timeLabel }}</time>
-    <svg class="notification-arrow" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg v-if="entry.target" class="notification-arrow" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="m8 5 5 5-5 5"/>
     </svg>
-  </RouterLink>
+  </component>
 </template>
 
 <style scoped>
 .notification-row {
   display: grid;
+  width: 100%;
+  text-align: left;
   grid-template-columns: 42px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 11px;
