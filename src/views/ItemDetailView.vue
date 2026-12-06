@@ -38,6 +38,7 @@ const item = computed(() => {
     publishedItem: { ...listing, coverUrl: cover && cover.url },
     name: listing.title,
     ownListing: listing.ownListing,
+    sellerUid: listing.sellerUid,
     publishedAt: listing.publishedAt,
     category: readLabel(categories.value, listing.category),
     condition: readLabel(listingConditions, listing.condition),

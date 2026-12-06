@@ -4,6 +4,7 @@ import { useStore } from 'vuex';
 
 import ItemApplicationDialog from './ItemApplicationDialog.vue';
 import ItemFactIcon from './ItemFactIcon.vue';
+import ItemReportDialog from './ItemReportDialog.vue';
 import ItemFavoriteIcon from './ItemFavoriteIcon.vue';
 import SellerAvatar from './SellerAvatar.vue';
 
@@ -24,6 +25,12 @@ const publishedAt = computed(() => {
   return Number.isNaN(date.getTime()) ? '' : publishedAtFormat.format(date);
 });
 const isExchange = computed(() => props.item.type === 'exchange');
+const canReport = computed(() => {
+  const account = store.state.auth.account;
+  const item = props.item;
+  if (!item.publishedItem || !account || item.ownListing !== false) return false;
+  return !item.sellerUid || (Boolean(account.uid) && account.uid !== item.sellerUid);
+});
 const favorites = computed(() => store.state.favorites);
 const favorite = computed(() => props.item.publishedItem
   ? favorites.value.items.some(({ uid }) => uid === props.item.id)
@@ -34,6 +41,13 @@ function toggleFavorite() {
   else store.commit('toggleFavorite', props.item.id);
 }
 const applicationOpen = ref(false);
+const reportOpen = ref(false);
+const reported = ref(false);
+
+function onReported() {
+  reportOpen.value = false;
+  reported.value = true;
+}
 const applicationNotice = ref('');
 
 function onApplicationSubmitted(alreadyApplied) {
@@ -133,6 +147,12 @@ async function shareItem() {
         </div>
       </div>
     </section>
+
+    <div v-if="canReport" class="report-action">
+      <p v-if="reported" role="status">通報を受け付けました。</p>
+      <button v-else type="button" @click="reportOpen = true">このアイテムを通報する</button>
+    </div>
+    <ItemReportDialog v-if="canReport && reportOpen" :item="item" @close="reportOpen = false" @reported="onReported"/>
   </div>
 </template>
 
@@ -321,6 +341,29 @@ dd {
 .seller-area {
   color: var(--reloop-muted);
   font-size: .8rem;
+}
+
+.report-action {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+  color: var(--reloop-muted);
+  font-size: .8rem;
+}
+
+.report-action p {
+  margin: 0;
+}
+
+.report-action button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.report-action button:hover {
+  color: var(--reloop-green);
 }
 
 .seller-name {

@@ -1,6 +1,10 @@
 import { request } from './client';
 
 export const metadataApi = {
+  listItemReportReasons() {
+    return request('/api/metadata/item-report-reasons');
+  },
+
   listItemCategories() {
     return request('/api/metadata/item-categories');
   },
