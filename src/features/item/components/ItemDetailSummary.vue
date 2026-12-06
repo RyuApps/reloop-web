@@ -2,11 +2,27 @@
 import { computed, ref } from 'vue';
 import { useStore } from 'vuex';
 
+import ItemApplicationDialog from './ItemApplicationDialog.vue';
+import ItemFactIcon from './ItemFactIcon.vue';
 import ItemFavoriteIcon from './ItemFavoriteIcon.vue';
 import SellerAvatar from './SellerAvatar.vue';
 
 const props = defineProps({ item: { type: Object, required: true } });
 const store = useStore();
+const publishedAtFormat = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+const publishedAt = computed(() => {
+  if (!props.item.publishedAt) return '';
+  const date = new Date(props.item.publishedAt);
+  return Number.isNaN(date.getTime()) ? '' : publishedAtFormat.format(date);
+});
 const isExchange = computed(() => props.item.type === 'exchange');
 const favorites = computed(() => store.state.favorites);
 const favorite = computed(() => props.item.publishedItem
@@ -17,7 +33,13 @@ function toggleFavorite() {
   if (props.item.publishedItem) store.dispatch('favorites/toggle', props.item.publishedItem);
   else store.commit('toggleFavorite', props.item.id);
 }
-const requestNotice = ref(false);
+const applicationOpen = ref(false);
+const applicationNotice = ref('');
+
+function onApplicationSubmitted(alreadyApplied) {
+  applicationOpen.value = false;
+  applicationNotice.value = alreadyApplied ? 'このアイテムには申し込み済みです。' : '申し込みを送信しました。';
+}
 const shareNotice = ref('');
 
 async function shareItem() {
@@ -37,19 +59,46 @@ async function shareItem() {
       <span class="available">受付中</span>
     </div>
     <h1 id="item-title">{{ item.name }}</h1>
+    <p v-if="publishedAt" class="published-at">
+      <time :datetime="item.publishedAt">{{ publishedAt }}</time>に出品
+    </p>
 
     <dl class="item-facts">
-      <div><dt>アイテムの状態</dt><dd>{{ item.condition }}</dd></div>
-      <div><dt>受け渡しエリア</dt><dd>{{ item.area }}</dd></div>
-      <div><dt>受け渡し方法</dt><dd>{{ item.handoverLabel || '直接引き取り' }}</dd></div>
+      <div>
+        <dt><ItemFactIcon name="condition"/><span>アイテムの状態</span></dt>
+        <dd>{{ item.condition }}</dd>
+      </div>
+      <div>
+        <dt><ItemFactIcon name="area"/><span>受け渡しエリア</span></dt>
+        <dd>{{ item.area }}</dd>
+      </div>
+      <div>
+        <dt><ItemFactIcon :name="item.isShipping ? 'shipping' : 'handover'"/><span>受け渡し方法</span></dt>
+        <dd>{{ item.handoverLabel || '直接引き取り' }}</dd>
+      </div>
       <div v-if="item.shippingFeeLabel"><dt>送料の負担</dt><dd>{{ item.shippingFeeLabel }}</dd></div>
-      <div><dt>カテゴリー</dt><dd>{{ item.category }}</dd></div>
+      <div>
+        <dt><ItemFactIcon name="category"/><span>カテゴリー</span></dt>
+        <dd>{{ item.category }}</dd>
+      </div>
     </dl>
 
-    <button type="button" class="request-button" @click="requestNotice = true">
-      {{ isExchange ? '交換を申し込む' : '譲渡を申し込む' }}
+    <button
+      v-if="item.publishedItem && !item.ownListing"
+      type="button"
+      class="request-button"
+      :disabled="Boolean(applicationNotice)"
+      @click="applicationOpen = true"
+    >
+      {{ applicationNotice ? '申し込み済み' : isExchange ? '交換を申し込む' : '譲渡を申し込む' }}
     </button>
-    <p v-if="requestNotice" class="action-notice" role="status">申請機能は準備中です。</p>
+    <p v-if="applicationNotice" class="action-notice" role="status">{{ applicationNotice }}</p>
+    <ItemApplicationDialog
+      v-if="applicationOpen"
+      :item="item"
+      @cancel="applicationOpen = false"
+      @submitted="onApplicationSubmitted"
+    />
 
     <div class="secondary-actions">
       <button
@@ -136,6 +185,12 @@ h1 {
   overflow-wrap: anywhere;
 }
 
+.published-at {
+  margin: -6px 0 12px;
+  color: var(--reloop-muted);
+  font-size: .83rem;
+}
+
 .item-facts,
 .seller {
   border-top: 1px solid #e7ede6;
@@ -156,8 +211,16 @@ h1 {
 }
 
 dt {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
   color: var(--reloop-muted);
   font-weight: 500;
+}
+
+dt svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
 }
 
 dd {
@@ -176,7 +239,11 @@ dd {
   font-weight: 700;
 }
 
-.request-button:hover {
+.request-button:disabled {
+  opacity: .65;
+}
+
+.request-button:hover:not(:disabled) {
   background: var(--reloop-green-hover);
 }
 

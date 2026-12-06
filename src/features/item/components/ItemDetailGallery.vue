@@ -22,7 +22,7 @@ const views = computed(() => {
 });
 const selectedIndex = ref(0);
 watch(() => props.item.id, () => { selectedIndex.value = 0; });
-const selectedView = computed(() => views[selectedIndex.value]);
+const selectedView = computed(() => views.value[selectedIndex.value] || views.value[0]);
 
 function step(delta) {
   selectedIndex.value = (selectedIndex.value + delta + views.value.length) % views.value.length;

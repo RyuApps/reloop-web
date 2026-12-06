@@ -37,6 +37,8 @@ const item = computed(() => {
     id: listing.uid,
     publishedItem: { ...listing, coverUrl: cover && cover.url },
     name: listing.title,
+    ownListing: listing.ownListing,
+    publishedAt: listing.publishedAt,
     category: readLabel(categories.value, listing.category),
     condition: readLabel(listingConditions, listing.condition),
     type: listing.tradeType,
@@ -44,6 +46,7 @@ const item = computed(() => {
     exchangePreference: listing.exchangePreference,
     area: listing.area,
     handoverDetails: listing.handoverDetails,
+    isShipping: listing.handoverMethod === 'shipping',
     handoverLabel: listing.handoverMethod === 'shipping' ? '配送' : '直接手渡し',
     shippingFeeLabel: listing.shippingFee ? readLabel(shippingFeeOptions(listing.tradeType), listing.shippingFee) : '',
     seller: listing.sellerName,
@@ -135,9 +138,34 @@ function goBack() {
       </section>
     </template>
 
-    <section v-else class="unavailable" :aria-busy="detailStatus === 'loading'">
-      <p v-if="detailStatus === 'loading'" role="status">アイテムを読み込み中…</p>
-      <template v-else-if="detailStatus === 'error'">
+    <template v-else-if="detailStatus === 'loading'">
+      <span class="visually-hidden" role="status">アイテムを読み込み中…</span>
+      <div class="detail-grid detail-skeleton" aria-hidden="true">
+        <div class="detail-media skeleton-gallery">
+          <div class="skeleton-thumbnails">
+            <span v-for="photo in 3" :key="photo"/>
+          </div>
+          <span class="skeleton-photo"/>
+        </div>
+        <div class="detail-summary skeleton-summary">
+          <span class="skeleton-tag"/>
+          <span class="skeleton-title"/>
+          <span class="skeleton-published-at"/>
+          <div class="skeleton-facts">
+            <div v-for="field in 4" :key="field" class="skeleton-fact">
+              <span/><span/>
+            </div>
+          </div>
+          <span class="skeleton-action"/>
+          <div class="skeleton-secondary"><span/><span/></div>
+          <div class="skeleton-seller"><span/><span/></div>
+        </div>
+        <div class="item-description skeleton-description"><span/><span/><span/></div>
+      </div>
+    </template>
+
+    <section v-else class="unavailable">
+      <template v-if="detailStatus === 'error'">
         <h1>アイテムを読み込めませんでした</h1>
         <button class="retry-detail" type="button" @click="loadDetail">再読み込み</button>
       </template>
@@ -262,6 +290,137 @@ function goBack() {
   margin: 7px 0 0;
   color: var(--reloop-muted);
   line-height: 1.75;
+}
+
+.detail-skeleton span {
+  display: block;
+  border-radius: 6px;
+  background: #e8efe7;
+}
+
+.skeleton-gallery,
+.skeleton-summary {
+  border-radius: 16px;
+  background: #fff;
+}
+
+.skeleton-gallery {
+  display: grid;
+  grid-template-columns: clamp(36px, 4.4vw, 54px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(7px, 1vw, 12px);
+  padding: clamp(8px, 1vw, 12px);
+}
+
+.skeleton-thumbnails {
+  display: grid;
+  gap: 8px;
+}
+
+.skeleton-thumbnails span {
+  aspect-ratio: 1;
+}
+
+.skeleton-gallery .skeleton-photo {
+  width: min(100%, 480px);
+  aspect-ratio: 4 / 3;
+  justify-self: center;
+  border-radius: 10px;
+}
+
+.skeleton-summary {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  padding: clamp(14px, 1.6vw, 20px);
+}
+
+.skeleton-tag {
+  width: 82px;
+  height: 24px;
+}
+
+.skeleton-title {
+  width: 65%;
+  height: 25px;
+}
+
+.skeleton-published-at {
+  width: 42%;
+  height: 13px;
+}
+
+.skeleton-facts {
+  display: grid;
+  gap: 11px;
+  padding: 12px 0;
+  border-top: 1px solid #e7ede6;
+}
+
+.skeleton-fact {
+  display: flex;
+  justify-content: space-between;
+}
+
+.skeleton-fact span {
+  width: 32%;
+  height: 13px;
+}
+
+.skeleton-fact span:last-child {
+  width: 24%;
+}
+
+.skeleton-action {
+  height: 44px;
+}
+
+.skeleton-secondary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.skeleton-secondary span {
+  height: 39px;
+}
+
+.skeleton-seller {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #e7ede6;
+}
+
+.skeleton-seller span:first-child {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.skeleton-seller span:last-child {
+  width: 32%;
+  height: 13px;
+}
+
+.skeleton-description {
+  display: grid;
+  gap: 9px;
+}
+
+.skeleton-description span {
+  width: 75%;
+  height: 13px;
+}
+
+.skeleton-description span:first-child {
+  width: min(38%, 160px);
+  height: 20px;
+}
+
+.skeleton-description span:last-child {
+  width: 48%;
 }
 
 .related-items {

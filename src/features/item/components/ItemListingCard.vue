@@ -1,4 +1,5 @@
 <script setup>
+import ItemFactIcon from './ItemFactIcon.vue';
 import ItemFavoriteIcon from './ItemFavoriteIcon.vue';
 import SellerAvatar from './SellerAvatar.vue';
 import ItemPhoto from './ItemPhoto.vue';
@@ -38,18 +39,12 @@ defineEmits(['favorite']);
         </h3>
         <p v-if="item.category || item.area" class="listing-details">
           <span v-if="item.category" class="listing-detail">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3.5 4h7.2l9.4 9.4a1.6 1.6 0 0 1 0 2.3l-4.4 4.4a1.6 1.6 0 0 1-2.3 0L4 10.7V4Z"/>
-              <circle cx="8" cy="8" r="1"/>
-            </svg>
+            <ItemFactIcon name="category" :size="15"/>
             <span>{{ item.category }}</span>
           </span>
           <span v-if="item.category && item.area" class="listing-detail-divider" aria-hidden="true"/>
           <span v-if="item.area" class="listing-detail listing-detail-area">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M19 10.5c0 4.5-7 9.5-7 9.5s-7-5-7-9.5a7 7 0 1 1 14 0Z"/>
-              <circle cx="12" cy="10" r="2.3"/>
-            </svg>
+            <ItemFactIcon name="area" :size="15"/>
             <span>{{ item.area }}</span>
           </span>
         </p>

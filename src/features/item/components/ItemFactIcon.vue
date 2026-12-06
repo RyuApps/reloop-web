@@ -1,0 +1,23 @@
+<script setup>
+defineProps({
+  name: { type: String, required: true },
+  size: { type: Number, default: 16 },
+});
+
+const paths = {
+  condition: 'M9 5H6a1 1 0 0 0-1 1v14h14V6a1 1 0 0 0-1-1h-3M9 4h6v3H9zM9 13l2 2 4-4',
+  area: 'M19 10.5c0 4.5-7 9.5-7 9.5s-7-5-7-9.5a7 7 0 1 1 14 0Z',
+  handover: 'M3 8h16m-4-4 4 4-4 4m6 4H5m4-4-4 4 4 4',
+  shipping: 'M3 17V5h12v12m0-8h4l2 3v5h-2m-4 0H8m-4 0H3m5 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm11 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
+  category: 'M3.5 4h7.2l9.4 9.4a1.6 1.6 0 0 1 0 2.3l-4.4 4.4a1.6 1.6 0 0 1-2.3 0L4 10.7V4Z',
+};
+</script>
+
+<template>
+  <svg viewBox="0 0 24 24" :width="size" :height="size" fill="none" stroke="currentColor"
+       stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path :d="paths[name]"/>
+    <circle v-if="name === 'area'" cx="12" cy="10" r="2.3"/>
+    <circle v-if="name === 'category'" cx="8" cy="8" r="1"/>
+  </svg>
+</template>
