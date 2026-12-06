@@ -49,7 +49,7 @@ const visibleItems = computed(() => {
       <div class="listing-heading">
         <h2 id="listing-title">
           <span>{{ favoritesOnly ? 'お気に入り' : '近くのアイテム' }}</span>
-          <span v-if="!favoritesOnly" class="listing-area">- {{ memberArea }}</span>
+          <span v-if="!favoritesOnly && memberArea" class="listing-area">- {{ memberArea }}</span>
         </h2>
         <FilterDropdown
           id="home-sort"

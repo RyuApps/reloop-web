@@ -1,6 +1,9 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useStore } from 'vuex';
+
+import { getFirebaseAuth } from '../firebaseAuth';
 
 const modes = {
   login: {
@@ -9,7 +12,7 @@ const modes = {
   },
   register: {
     title: '新規登録',
-    description: 'メールアドレスとパスワードを入力してください。',
+    description: '無料で登録して、地域のリユースを楽しみましょう。',
   },
   reset: {
     title: 'パスワードの再設定',
@@ -19,15 +22,19 @@ const modes = {
 
 const router = useRouter();
 const route = useRoute();
+const store = useStore();
 const mode = ref(route.query.mode === 'reset' ? 'reset' : 'login');
 const email = ref('');
+const username = ref('');
+const submitting = ref(false);
 const password = ref('');
 const showPassword = ref(false);
-const status = ref('');
+const status = ref(route.query.session === 'unavailable' ? 'ログイン状態を確認できませんでした。' : '');
 const heading = ref(null);
 const current = computed(() => modes[mode.value]);
 
 async function open(nextMode) {
+  if (submitting.value) return;
   mode.value = nextMode;
   password.value = '';
   showPassword.value = false;
@@ -36,18 +43,83 @@ async function open(nextMode) {
   heading.value.focus();
 }
 
-function submit() {
-  password.value = '';
-  showPassword.value = false;
-  if (mode.value === 'login') {
-    return router.push({ name: 'member-home' });
-  }
+const authMessages = {
+  'auth/invalid-credential': 'メールアドレスまたはパスワードが正しくありません。',
+  'auth/invalid-login-credentials': 'メールアドレスまたはパスワードが正しくありません。',
+  'auth/wrong-password': 'メールアドレスまたはパスワードが正しくありません。',
+  'auth/user-not-found': 'メールアドレスまたはパスワードが正しくありません。',
+  'auth/invalid-email': 'メールアドレスをご確認ください。',
+  'auth/weak-password': 'パスワードが条件を満たしていません。',
+  'auth/password-does-not-meet-requirements': 'パスワードが条件を満たしていません。',
+  'auth/too-many-requests': '時間をおいて再度お試しください。',
+  'auth/user-disabled': 'このアカウントは利用できません。',
+  'auth/popup-blocked': 'ポップアップを許可してから再度お試しください。',
+  'auth/account-exists-with-different-credential': 'このメールアドレスは別のログイン方法で登録されています。',
+};
 
-  status.value = '認証機能は準備中です。入力した情報は送信されていません。';
+getFirebaseAuth().catch(() => {});
+
+async function run(action) {
+  if (submitting.value) return false;
+  submitting.value = true;
+  status.value = '';
+  try {
+    await action();
+    return true;
+  } catch (error) {
+    if (error.code === 'auth/popup-closed-by-user') return false;
+    status.value = authMessages[error.code] || (error.type && error.message)
+      || '認証処理を完了できませんでした。時間をおいて再度お試しください。';
+    return false;
+  } finally {
+    submitting.value = false;
+    password.value = '';
+    showPassword.value = false;
+  }
 }
 
-function signInWithGoogle() {
-  status.value = 'Googleログインは準備中です。';
+async function submit() {
+  const address = email.value.trim();
+  if (mode.value === 'reset') {
+    const sent = await run(async () => {
+      const { auth, sdk } = await getFirebaseAuth();
+      try {
+        await sdk.sendPasswordResetEmail(auth, address);
+      } catch (error) {
+        if (error.code !== 'auth/user-not-found') throw error;
+      }
+    });
+    if (sent) status.value = '登録済みのメールアドレスには、再設定メールが届きます。';
+    return;
+  }
+
+  if (mode.value === 'register') {
+    const displayName = username.value.trim();
+    if (!displayName) {
+      status.value = '表示名を入力してください。';
+      return;
+    }
+    const registered = await run(() => store.dispatch('auth/register', {
+      email: address, password: password.value, username: displayName,
+    }));
+    if (registered) {
+      username.value = '';
+      await open('login');
+      status.value = 'アカウントの登録が完了しました。';
+    }
+    return;
+  }
+
+  const loggedIn = await run(() => store.dispatch('auth/loginWithPassword', {
+    email: address, password: password.value,
+  }));
+  if (loggedIn) await router.replace({ name: 'member-home' });
+}
+
+async function signInWithGoogle() {
+  if (await run(() => store.dispatch('auth/loginWithGoogle'))) {
+    await router.replace({ name: 'member-home' });
+  }
 }
 </script>
 
@@ -57,6 +129,18 @@ function signInWithGoogle() {
     <p class="auth-description">{{ current.description }}</p>
 
     <form @submit.prevent="submit" @input="status = ''">
+      <div v-if="mode === 'register'" class="field">
+        <label for="auth-username">表示名</label>
+        <input
+          id="auth-username"
+          v-model="username"
+          autocomplete="nickname"
+          maxlength="30"
+          :disabled="submitting"
+          required
+        >
+      </div>
+
       <div class="field">
         <label for="auth-email">メールアドレス</label>
         <input
@@ -65,6 +149,7 @@ function signInWithGoogle() {
           type="email"
           autocomplete="email"
           placeholder="name@example.com"
+          :disabled="submitting"
           required
         >
       </div>
@@ -79,6 +164,7 @@ function signInWithGoogle() {
             :autocomplete="mode === 'register' ? 'new-password' : 'current-password'"
             :minlength="mode === 'register' ? 8 : undefined"
             :placeholder="mode === 'register' ? '8文字以上' : 'パスワードを入力'"
+            :disabled="submitting"
             required
           >
           <button
@@ -101,13 +187,14 @@ function signInWithGoogle() {
         </div>
       </div>
 
-      <button type="submit" class="submit">
-        {{ mode === 'reset' ? '再設定メールを送る' : current.title }}
+      <button type="submit" class="submit" :disabled="submitting">
+        {{ submitting ? '処理中…' : mode === 'reset' ? '再設定メールを送る' : current.title }}
       </button>
       <button
         v-if="mode === 'login'"
         type="button"
         class="google-action"
+        :disabled="submitting"
         @click="signInWithGoogle"
       >
         <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
@@ -121,18 +208,18 @@ function signInWithGoogle() {
       <p v-if="status" class="auth-status" role="status">{{ status }}</p>
     </form>
 
-    <button v-if="mode === 'login'" type="button" class="text-button reset-link" @click="open('reset')">
+    <button v-if="mode === 'login'" type="button" class="text-button reset-link" :disabled="submitting" @click="open('reset')">
       パスワードを忘れた方はこちら
     </button>
 
     <div class="auth-footer">
       <template v-if="mode === 'login'">
         <p>アカウントをお持ちでない方</p>
-        <button type="button" class="register-action" @click="open('register')">
+        <button type="button" class="register-action" :disabled="submitting" @click="open('register')">
           新規登録
         </button>
       </template>
-      <button v-else type="button" class="text-button" @click="open('login')">
+      <button v-else type="button" class="text-button" :disabled="submitting" @click="open('login')">
         ログインに戻る
       </button>
     </div>

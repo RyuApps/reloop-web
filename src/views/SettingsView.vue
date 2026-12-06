@@ -1,13 +1,27 @@
 <script setup>
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { useStore } from 'vuex';
 
 const router = useRouter();
+const store = useStore();
 const dialog = ref(null);
+const loggingOut = ref(false);
+const logoutError = ref('');
 
-function logout() {
-  dialog.value.close();
-  return router.replace({ name: 'home' });
+async function logout() {
+  if (loggingOut.value) return;
+  loggingOut.value = true;
+  logoutError.value = '';
+  try {
+    await store.dispatch('auth/logout');
+    dialog.value.close();
+    await router.replace({ name: 'home' });
+  } catch {
+    logoutError.value = 'ログアウトできませんでした。再度お試しください。';
+  } finally {
+    loggingOut.value = false;
+  }
 }
 </script>
 
@@ -41,9 +55,10 @@ function logout() {
     <dialog ref="dialog" class="settings-dialog" aria-labelledby="dialog-title">
       <h2 id="dialog-title">ログアウトしますか？</h2>
       <p class="muted-text">ログイン画面に戻ります。</p>
+      <p v-if="logoutError" role="status">{{ logoutError }}</p>
       <div class="dialog-actions">
-        <button class="secondary-button" type="button" autofocus @click="dialog.close()">キャンセル</button>
-        <button class="confirm-button" type="button" @click="logout">ログアウト</button>
+        <button class="secondary-button" type="button" autofocus :disabled="loggingOut" @click="dialog.close()">キャンセル</button>
+        <button class="confirm-button" type="button" :disabled="loggingOut" @click="logout">ログアウト</button>
       </div>
     </dialog>
   </div>

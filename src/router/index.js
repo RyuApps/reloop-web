@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
+import store from '../stores';
 import DefaultLayout from '../layouts/DefaultLayout.vue';
 import MemberLayout from '../layouts/MemberLayout.vue';
 import HelpCenterView from '../views/HelpCenterView.vue';
@@ -16,7 +17,7 @@ import SettingsView from '../views/SettingsView.vue';
 import TransactionDetailView from '../views/TransactionDetailView.vue';
 import TransactionListView from '../views/TransactionListView.vue';
 
-export default createRouter({
+const router = createRouter({
   history: createWebHistory(process.env.BASE_URL),
   routes: [
     {
@@ -27,6 +28,7 @@ export default createRouter({
         {
           path: '',
           component: MemberLayout,
+          meta: { requiresAuth: true },
           children: [
             { path: 'help', name: 'help-center', component: HelpCenterView },
             { path: 'settings', name: 'settings', component: SettingsView },
@@ -47,3 +49,17 @@ export default createRouter({
     },
   ],
 });
+
+router.beforeEach(async (to) => {
+  if (!to.meta.requiresAuth) return true;
+  try {
+    if (await store.dispatch('auth/restoreSession')) return true;
+  } catch (error) {
+    if (error.status !== 401 && error.status !== 404) {
+      return { name: 'home', query: { session: 'unavailable' } };
+    }
+  }
+  return { name: 'home' };
+});
+
+export default router;

@@ -1,5 +1,6 @@
 import { createStore } from 'vuex';
 
+import auth from '../features/auth/authStore';
 import messages from '../features/message/messageStore';
 import notifications from '../features/notification/notificationStore';
 import transactions from '../features/transaction/transactionStore';
@@ -13,6 +14,13 @@ const previewStatusTransitions = {
 export default createStore({
   state: () => ({ favoriteIds: [], previewListings: [] }),
   mutations: {
+    clearMemberPreview(state) {
+      state.favoriteIds = [];
+      state.previewListings = [];
+      state.messages = messages.state();
+      state.notifications = notifications.state();
+      state.transactions = transactions.state();
+    },
     savePreviewListing(state, listing) {
       const index = state.previewListings.findIndex(({ id }) => id === listing.id);
       if (index === -1) state.previewListings.push({ ...listing, status: 'active' });
@@ -30,6 +38,6 @@ export default createStore({
       else state.favoriteIds.splice(index, 1);
     },
   },
-  modules: { messages, notifications, transactions, user },
+  modules: { auth, messages, notifications, transactions, user },
   strict: process.env.NODE_ENV !== 'production',
 });
