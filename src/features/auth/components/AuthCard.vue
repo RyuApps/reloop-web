@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 const modes = {
   login: {
@@ -18,7 +18,8 @@ const modes = {
 };
 
 const router = useRouter();
-const mode = ref('login');
+const route = useRoute();
+const mode = ref(route.query.mode === 'reset' ? 'reset' : 'login');
 const email = ref('');
 const password = ref('');
 const showPassword = ref(false);

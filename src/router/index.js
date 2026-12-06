@@ -11,6 +11,7 @@ import MemberHomeView from '../views/MemberHomeView.vue';
 import MemberProfileView from '../views/MemberProfileView.vue';
 import MessageView from '../views/MessageView.vue';
 import NotificationView from '../views/NotificationView.vue';
+import SettingsView from '../views/SettingsView.vue';
 import TransactionDetailView from '../views/TransactionDetailView.vue';
 import TransactionListView from '../views/TransactionListView.vue';
 
@@ -26,6 +27,7 @@ export default createRouter({
           path: '',
           component: MemberLayout,
           children: [
+            { path: 'settings', name: 'settings', component: SettingsView },
             { path: 'profile', name: 'member-profile', component: MemberProfileView },
             { path: 'notifications', name: 'notifications', component: NotificationView },
             { path: 'messages', name: 'messages', component: MessageView },
