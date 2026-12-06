@@ -3,8 +3,10 @@ import { computed, ref } from 'vue';
 
 import FilterDropdown from '../components/ui/FilterDropdown.vue';
 import ItemListingGrid from '../features/item/components/ItemListingGrid.vue';
-import { listingCategories, listingSortOptions, listingTypes } from '../features/item/listingOptions';
+import ListingCategoryStatus from '../features/item/components/ListingCategoryStatus.vue';
+import { listingSortOptions, listingTypes } from '../features/item/listingOptions';
 import { listingSamples } from '../features/item/listingSamples';
+import { useListingCategories } from '../features/item/useListingCategories';
 
 const keyword = ref('');
 const category = ref('');
@@ -12,10 +14,11 @@ const area = ref('');
 const type = ref('');
 const sort = ref('newest');
 
-const categoryOptions = [
+const { categories, categoryStatus, loadCategories } = useListingCategories();
+const categoryOptions = computed(() => [
   { id: '', label: 'すべてのカテゴリー' },
-  ...listingCategories,
-];
+  ...categories.value,
+]);
 const areas = [...new Set(listingSamples.map((item) => item.area))].sort((left, right) => left.localeCompare(right, 'ja'));
 const areaOptions = [{ id: '', label: 'すべてのエリア' }, ...areas.map((name) => ({ id: name, label: name }))];
 const typeOptions = [
@@ -23,13 +26,14 @@ const typeOptions = [
   ...listingTypes,
 ];
 
+const categoryLabels = computed(() => new Map(categories.value.map(({ id, label }) => [id, label])));
 const results = computed(() => {
   const term = keyword.value.trim().normalize('NFKC').toLocaleLowerCase('ja');
   const matches = listingSamples.filter((item) =>
-    (!category.value || item.category === category.value)
+    (!category.value || item.categoryCode === category.value)
     && (!area.value || item.area === area.value)
     && (!type.value || item.type === type.value)
-    && [item.name, item.area, item.category].some((value) =>
+    && [item.name, item.area, categoryLabels.value.get(item.categoryCode) || item.category].some((value) =>
       value.normalize('NFKC').toLocaleLowerCase('ja').includes(term),
     ),
   );
@@ -66,6 +70,7 @@ function clearFilters() {
         <FilterDropdown id="search-type" v-model="type" label="取引方法" :options="typeOptions"/>
         <button class="clear-button" type="button" @click="clearFilters">条件をクリア</button>
       </div>
+      <ListingCategoryStatus :status="categoryStatus" @retry="loadCategories"/>
     </section>
 
     <section aria-labelledby="search-results">

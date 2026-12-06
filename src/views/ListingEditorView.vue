@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, reactive, ref, watch } from 'vue';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 
@@ -7,7 +7,9 @@ import FilterDropdown from '../components/ui/FilterDropdown.vue';
 import ListingHandoverField from '../features/item/components/ListingHandoverField.vue';
 import ListingImageField from '../features/item/components/ListingImageField.vue';
 import { createListingHandover, normalizeListingHandover, validateListingHandover } from '../features/item/listingHandover';
-import { listingCategories, listingTypes } from '../features/item/listingOptions';
+import ListingCategoryStatus from '../features/item/components/ListingCategoryStatus.vue';
+import { listingTypes } from '../features/item/listingOptions';
+import { useListingCategories } from '../features/item/useListingCategories';
 
 const route = useRoute();
 const store = useStore();
@@ -15,12 +17,12 @@ const isEditing = route.name === 'item-edit';
 const existing = store.state.previewListings.find(({ id }) => id === route.params.id);
 const form = reactive({
   name: '',
-  category: '',
   condition: '',
   description: '',
   type: 'gift',
   exchangePreference: '',
   ...existing,
+  category: existing ? existing.category : '',
   images: existing ? [...existing.images] : [],
   handover: createListingHandover(existing),
 });
@@ -29,7 +31,13 @@ watch(() => form.type, (type) => {
     form.handover.shippingFee = '';
   }
 });
-const categoryOptions = [{ id: '', label: 'カテゴリーを選択' }, ...listingCategories];
+const { categories, categoryStatus, loadCategories } = useListingCategories();
+watch(categories, (options) => {
+  const previous = options.find(({ label }) => label === form.category);
+  if (previous && !options.some(({ id }) => id === form.category)) form.category = previous.id;
+}, { immediate: true });
+
+const categoryOptions = computed(() => [{ id: '', label: 'カテゴリーを選択' }, ...categories.value]);
 const conditionOptions = [
   { id: '', label: '状態を選択' },
   ...['新品・未使用', '未使用に近い', '目立った傷や汚れなし', 'やや傷や汚れあり', '傷や汚れあり']
@@ -44,7 +52,7 @@ async function saveListing() {
   errors.value = [];
   if (!form.images.length) errors.value.push('商品画像を1枚以上追加してください。');
   if (!form.name.trim()) errors.value.push('アイテム名を入力してください。');
-  if (!form.category) errors.value.push('カテゴリーを選択してください。');
+  if (!categories.value.some(({ id }) => id === form.category)) errors.value.push('カテゴリーを選択してください。');
   if (!form.condition) errors.value.push('アイテムの状態を選択してください。');
   if (!form.description.trim()) errors.value.push('アイテムの説明を入力してください。');
   errors.value.push(...validateListingHandover(form.handover, form.type));
@@ -103,6 +111,7 @@ async function saveListing() {
           <FilterDropdown id="listing-category" v-model="form.category" label="カテゴリー" :options="categoryOptions"/>
           <FilterDropdown id="listing-condition" v-model="form.condition" label="アイテムの状態" :options="conditionOptions"/>
         </div>
+        <ListingCategoryStatus :status="categoryStatus" @retry="loadCategories"/>
         <label>
           アイテムの説明
           <textarea v-model="form.description" rows="4" maxlength="1000" placeholder="サイズ、使用状況、傷や汚れなどを入力" required></textarea>

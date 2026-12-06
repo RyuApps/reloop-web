@@ -1,0 +1,31 @@
+import { onMounted, readonly, ref } from 'vue';
+
+import { itemsApi } from '../../api/items';
+
+const categories = ref([]);
+const categoryStatus = ref('idle');
+
+async function loadCategories() {
+  if (categoryStatus.value === 'loading' || categoryStatus.value === 'loaded') return;
+
+  categoryStatus.value = 'loading';
+  try {
+    const options = await itemsApi.listCategories();
+    const validOptions = Array.isArray(options) && options.every((option) =>
+      option && typeof option.id === 'string' && option.id.trim()
+      && typeof option.label === 'string' && option.label.trim(),
+    );
+    if (!validOptions || new Set(options.map(({ id }) => id)).size !== options.length) {
+      throw new Error('カテゴリー一覧の形式が正しくありません。');
+    }
+    categories.value = options;
+    categoryStatus.value = 'loaded';
+  } catch {
+    categoryStatus.value = 'error';
+  }
+}
+
+export function useListingCategories() {
+  onMounted(loadCategories);
+  return { categories: readonly(categories), categoryStatus: readonly(categoryStatus), loadCategories };
+}

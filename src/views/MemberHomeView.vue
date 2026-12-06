@@ -5,8 +5,10 @@ import { useStore } from 'vuex';
 
 import FilterDropdown from '../components/ui/FilterDropdown.vue';
 import ItemListingGrid from '../features/item/components/ItemListingGrid.vue';
-import { listingFilters, listingSortOptions } from '../features/item/listingOptions';
+import ListingCategoryStatus from '../features/item/components/ListingCategoryStatus.vue';
+import { listingSortOptions, listingTypes } from '../features/item/listingOptions';
 import { listingSamples } from '../features/item/listingSamples';
+import { useListingCategories } from '../features/item/useListingCategories';
 
 const route = useRoute();
 const store = useStore();
@@ -14,10 +16,16 @@ const memberArea = computed(() => store.state.user.profile.area);
 const filter = ref('all');
 const sort = ref('newest');
 const favoritesOnly = computed(() => route.query.view === 'favorites');
+const { categories, categoryStatus, loadCategories } = useListingCategories();
+const listingFilters = computed(() => [
+  { id: 'all', label: 'すべて' },
+  ...listingTypes,
+  ...categories.value,
+]);
 
 const visibleItems = computed(() => {
   const matches = listingSamples.filter((item) =>
-    (filter.value === 'all' || filter.value === item.type || filter.value === item.category)
+    (filter.value === 'all' || filter.value === item.type || filter.value === item.categoryCode)
     && (!favoritesOnly.value || store.state.favoriteIds.includes(item.id)),
   );
   return sort.value === 'oldest' ? matches.reverse() : matches;
@@ -45,6 +53,7 @@ const visibleItems = computed(() => {
       </button>
     </div>
 
+    <ListingCategoryStatus :status="categoryStatus" @retry="loadCategories"/>
     <section aria-labelledby="listing-title">
       <div class="listing-heading">
         <h2 id="listing-title">
