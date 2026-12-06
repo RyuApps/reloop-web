@@ -151,6 +151,7 @@ function statusLabel(status) {
           :listing="listing"
           :status-label="statusLabel(listing.status)"
           :can-manage="false"
+          :can-edit="listing.status === 'published'"
         />
       </div>
       <div v-else-if="!loading && !loadFailed" class="empty-listings">
@@ -170,6 +171,8 @@ function statusLabel(status) {
 
 <style scoped>
 .my-listings {
+  --listing-cover-size: 88px;
+  --listing-row-height: 114px;
   max-width: 980px;
   margin-inline: auto;
 }
@@ -305,17 +308,18 @@ h1 {
 }
 
 .paginated-results {
-  min-height: calc(10 * (92px + 24px) + 9 * 10px);
+  min-height: calc(10 * var(--listing-row-height) + 9 * 10px);
   align-content: start;
   overflow-anchor: none;
 }
 
 .listing-skeleton {
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
+  min-height: var(--listing-row-height);
+  grid-template-columns: var(--listing-cover-size) minmax(0, 1fr);
   align-items: center;
   gap: 16px;
-  padding: 12px;
+  padding: 13px;
   border-radius: 14px;
   background: #fff;
 }
@@ -357,13 +361,13 @@ h1 {
   to { opacity: .52; }
 }
 
-@media (max-width: 620px) {
-  .paginated-results {
-    min-height: calc(10 * (70px + 24px) + 9 * 10px);
+@media (max-width: 600px) {
+  .my-listings {
+    --listing-cover-size: 68px;
+    --listing-row-height: 124px;
   }
 
   .listing-skeleton {
-    grid-template-columns: 70px minmax(0, 1fr);
     gap: 10px;
   }
 }

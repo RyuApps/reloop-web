@@ -65,7 +65,6 @@ function update(field, value) {
         受け渡しに関する補足（任意）
         <textarea :value="modelValue.note" rows="2" maxlength="300" placeholder="最寄り駅や都合のよい時間帯など" @input="update('note', $event.target.value)"></textarea>
       </label>
-      <p class="help">詳しい受け渡し場所は、取引成立後にご相談ください。</p>
     </div>
 
     <div v-if="modelValue.method === 'shipping'" class="handover-details">

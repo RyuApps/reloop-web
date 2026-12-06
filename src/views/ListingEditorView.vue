@@ -16,8 +16,7 @@ import { useListingCategories } from '../features/item/useListingCategories';
 
 const route = useRoute();
 const store = useStore();
-const isEditing = route.name === 'item-edit';
-const existing = store.state.previewListings.find(({ id }) => id === route.params.id);
+const isEditing = computed(() => route.name === 'item-edit');
 function createForm(listing) {
   return {
     name: '',
@@ -32,7 +31,7 @@ function createForm(listing) {
   };
 }
 
-const form = reactive(createForm(existing));
+const form = reactive(createForm());
 watch(() => form.type, (type) => {
   if (type !== 'exchange' && form.handover.shippingFee === 'both-prepaid') {
     form.handover.shippingFee = '';
@@ -53,29 +52,83 @@ const conditionOptions = [
   { id: 'fair', label: 'やや傷や汚れあり' },
   { id: 'poor', label: '傷や汚れあり' },
 ];
-const previousCondition = conditionOptions.find(({ label }) => label === form.condition);
-if (previousCondition) form.condition = previousCondition.id;
-
-const savedId = ref('');
+const editReady = ref(false);
+const editUpdatedAt = ref(null);
+const loadingEdit = ref(false);
+const editError = ref('');
+const editConflict = ref(false);
+const savedEdit = ref(false);
+let editorVersion = 0;
 const publishedItem = ref(null);
 const publishedPreviews = useListingImagePreviews(() => publishedItem.value ? publishedItem.value.images : []);
 const saving = ref(false);
 const errors = ref([]);
 const feedback = ref(null);
 const pageHeading = ref(null);
-const title = isEditing ? '出品内容を編集' : 'アイテムを出品';
+const title = computed(() => isEditing.value ? '出品内容を編集' : 'アイテムを出品');
 
 async function continueListing() {
   Object.assign(form, createForm());
   errors.value = [];
   publishedItem.value = null;
-  savedId.value = '';
+  savedEdit.value = false;
   await nextTick();
   if (pageHeading.value) pageHeading.value.focus();
 }
 
+async function loadEditor() {
+  const version = ++editorVersion;
+  const expectedUid = store.state.auth.firebaseUid;
+  Object.assign(form, createForm());
+  errors.value = [];
+  editReady.value = false;
+  editUpdatedAt.value = null;
+  editError.value = '';
+  editConflict.value = false;
+  savedEdit.value = false;
+  publishedItem.value = null;
+  saving.value = false;
+  loadingEdit.value = isEditing.value;
+  if (!isEditing.value) return;
+  if (!expectedUid) {
+    loadingEdit.value = false;
+    return;
+  }
+
+  try {
+    const item = await itemsApi.getEditable(route.params.id, expectedUid);
+    if (version !== editorVersion || expectedUid !== store.state.auth.firebaseUid) return;
+    Object.assign(form, createForm({
+      name: item.title,
+      category: item.category,
+      condition: item.condition,
+      description: item.description,
+      type: item.tradeType,
+      exchangePreference: item.exchangePreference || '',
+      images: item.images,
+      handover: {
+        method: item.handoverMethod,
+        prefecture: item.prefecture,
+        municipality: item.municipality,
+        note: item.handoverDetails,
+        shippingFee: item.shippingFee,
+      },
+    }));
+    editUpdatedAt.value = item.updatedAt;
+    editReady.value = true;
+  } catch (error) {
+    if (version !== editorVersion) return;
+    editError.value = error.status === 404 ? '編集する出品が見つかりません。'
+      : (error.type && error.message) || '出品内容を読み込めませんでした。';
+  } finally {
+    if (version === editorVersion) loadingEdit.value = false;
+  }
+}
+
+watch([() => route.name, () => route.params.id, () => store.state.auth.firebaseUid], loadEditor, { immediate: true });
+
 async function saveListing() {
-  if (saving.value) return;
+  if (saving.value || editConflict.value || (isEditing.value && !editReady.value)) return;
   errors.value = [];
   if (!form.images.length) errors.value.push('商品画像を1枚以上追加してください。');
   if (!form.name.trim()) errors.value.push('アイテム名を入力してください。');
@@ -85,47 +138,54 @@ async function saveListing() {
   errors.value.push(...validateListingHandover(form.handover, form.type));
 
   if (!errors.value.length) {
+    const version = editorVersion;
+    const expectedUid = store.state.auth.firebaseUid;
+    const editing = isEditing.value;
+    const listingUid = route.params.id;
+    const updatedAt = editUpdatedAt.value;
+    const files = [...form.images];
     const handover = normalizeListingHandover(form.handover);
-    if (isEditing) {
-      store.commit('savePreviewListing', {
-        ...form,
-        id: existing.id,
-        images: [...form.images],
-        name: form.name.trim(),
-        description: form.description.trim(),
-        area: [handover.prefecture, handover.municipality].filter(Boolean).join(' '),
-        handover,
-        exchangePreference: form.type === 'exchange' ? form.exchangePreference.trim() : '',
-      });
-      savedId.value = existing.id;
-    } else {
-      const expectedUid = store.state.auth.firebaseUid;
-      const files = [...form.images];
-      const listing = {
-        title: form.name.trim(),
-        category: form.category,
-        condition: form.condition,
-        description: form.description.trim(),
-        tradeType: form.type,
-        exchangePreference: form.type === 'exchange' ? form.exchangePreference.trim() : '',
-        handoverMethod: handover.method,
-        prefecture: handover.prefecture,
-        municipality: handover.municipality,
-        handoverDetails: handover.note,
-        shippingFee: handover.shippingFee,
-      };
+    const listing = {
+      title: form.name.trim(),
+      category: form.category,
+      condition: form.condition,
+      description: form.description.trim(),
+      tradeType: form.type,
+      exchangePreference: form.type === 'exchange' ? form.exchangePreference.trim() : '',
+      handoverMethod: handover.method,
+      prefecture: handover.prefecture,
+      municipality: handover.municipality,
+      handoverDetails: handover.note,
+      shippingFee: handover.shippingFee,
+    };
 
-      saving.value = true;
-      try {
-        const images = [];
-        for (const file of files) images.push(await prepareListingImage(file));
-        await itemsApi.publish(listing, images, expectedUid);
-        publishedItem.value = { title: listing.title, images: images.slice(0, 2) };
-      } catch (error) {
-        errors.value.push(error.type ? error.message : '出品できませんでした。画像を確認し、再度お試しください。');
-      } finally {
-        saving.value = false;
+    saving.value = true;
+    try {
+      const images = [];
+      const imageOrder = [];
+      for (const file of files) {
+        if (file instanceof Blob) {
+          images.push(await prepareListingImage(file));
+          imageOrder.push('new');
+        } else {
+          imageOrder.push(file.uid);
+        }
       }
+      if (version !== editorVersion || expectedUid !== store.state.auth.firebaseUid) return;
+      if (editing) {
+        await itemsApi.update(listingUid, { listing, updatedAt, imageOrder }, images, expectedUid);
+        if (version === editorVersion) savedEdit.value = true;
+      } else {
+        await itemsApi.publish(listing, images, expectedUid);
+        if (version === editorVersion) publishedItem.value = { title: listing.title, images: images.slice(0, 2) };
+      }
+    } catch (error) {
+      if (version === editorVersion) {
+        editConflict.value = error.type === 'ITEM_LISTING_EDIT_CONFLICT';
+        errors.value.push((error.type && error.message) || '出品内容を保存できませんでした。再度お試しください。');
+      }
+    } finally {
+      if (version === editorVersion) saving.value = false;
     }
   }
 
@@ -138,19 +198,62 @@ async function saveListing() {
   <div class="listing-editor">
     <h1 v-if="!publishedItem" ref="pageHeading" tabindex="-1">{{ title }}</h1>
 
-    <section v-if="isEditing && !existing" class="editor-card">
-      <h2>出品が見つかりません</h2>
-      <RouterLink :to="{ name: 'item-publish' }">出品画面へ</RouterLink>
+    <template v-if="isEditing && loadingEdit">
+      <span class="visually-hidden" role="status">出品内容を読み込み中…</span>
+      <div class="editor-form editor-skeleton" aria-hidden="true">
+        <div class="editor-card">
+          <div class="skeleton-image-heading">
+            <span class="skeleton-heading"/>
+            <span class="skeleton-count"/>
+          </div>
+          <span class="skeleton-caption"/>
+          <div class="skeleton-image-grid">
+            <span v-for="image in 3" :key="image" class="skeleton-image"/>
+          </div>
+        </div>
+        <div class="editor-card fields">
+          <span class="skeleton-heading"/>
+          <div class="skeleton-field">
+            <span class="skeleton-label"/>
+            <span class="skeleton-control"/>
+          </div>
+          <div class="field-row">
+            <div v-for="field in 2" :key="field" class="skeleton-field">
+              <span class="skeleton-label"/>
+              <span class="skeleton-control"/>
+            </div>
+          </div>
+          <div class="skeleton-field">
+            <span class="skeleton-label"/>
+            <span class="skeleton-control skeleton-textarea"/>
+          </div>
+        </div>
+        <div class="editor-card fields">
+          <span class="skeleton-heading"/>
+          <div class="skeleton-trade-options">
+            <div v-for="option in 2" :key="option" class="skeleton-trade-option">
+              <span class="skeleton-radio"/>
+              <span class="skeleton-label"/>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <section v-else-if="isEditing && !editReady" class="editor-card">
+      <p role="status">{{ editError }}</p>
+      <button class="cancel-link" type="button" @click="loadEditor">再読み込み</button>
+      <RouterLink class="cancel-link" :to="{ name: 'my-listings' }">出品したアイテムへ</RouterLink>
     </section>
 
-    <section v-else-if="publishedItem" ref="feedback" class="publish-complete" tabindex="-1" aria-labelledby="published-title">
+    <section v-else-if="publishedItem" class="publish-complete" aria-labelledby="published-title">
       <div class="publish-complete__content">
         <span class="publish-complete__icon" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="m5 12 4 4L19 6"/>
           </svg>
         </span>
-        <h1 id="published-title">出品が完了しました</h1>
+        <h1 id="published-title" ref="feedback" tabindex="-1">出品が完了しました</h1>
         <p class="publish-complete__item">出品ありがとうございます。</p>
         <button class="save-button publish-complete__action" type="button" @click="continueListing">
           続けて出品する
@@ -165,19 +268,18 @@ async function saveListing() {
       </div>
     </section>
 
-    <section v-else-if="savedId" ref="feedback" class="editor-card success-card" tabindex="-1" aria-labelledby="saved-title">
-      <h2 id="saved-title">変更を保存しました</h2>
+    <section v-else-if="savedEdit" class="editor-card success-card" aria-labelledby="saved-title">
+      <h2 id="saved-title" ref="feedback" tabindex="-1">変更を保存しました</h2>
       <p>{{ form.name }}</p>
-      <p>プレビュー環境で保存しました。他のユーザーには公開されません。</p>
-      <button class="save-button" type="button" @click="savedId = ''">編集に戻る</button>
+      <RouterLink class="save-button" :to="{ name: 'my-listings' }">出品したアイテムへ</RouterLink>
     </section>
 
-    <form v-else class="editor-form" novalidate @submit.prevent="saveListing">
-      <div class="editor-card">
+    <form v-else class="editor-form" :aria-busy="saving" novalidate @submit.prevent="saveListing">
+      <div class="editor-card" :inert="saving ? '' : null">
         <ListingImageField v-model="form.images"/>
       </div>
 
-      <section class="editor-card fields" aria-labelledby="listing-information">
+      <section class="editor-card fields" :inert="saving ? '' : null" aria-labelledby="listing-information">
         <h2 id="listing-information">アイテム情報</h2>
         <label>
           アイテム名
@@ -194,7 +296,7 @@ async function saveListing() {
         </label>
       </section>
 
-      <section class="editor-card fields" aria-labelledby="listing-trade">
+      <section class="editor-card fields" :inert="saving ? '' : null" aria-labelledby="listing-trade">
         <h2 id="listing-trade">取引方法</h2>
         <fieldset>
           <legend class="visually-hidden">取引方法</legend>
@@ -209,16 +311,17 @@ async function saveListing() {
         </label>
       </section>
 
-      <ListingHandoverField v-model="form.handover" class="editor-card" :trade-type="form.type"/>
+      <ListingHandoverField v-model="form.handover" class="editor-card" :inert="saving ? '' : null" :trade-type="form.type"/>
 
       <div v-if="errors.length" ref="feedback" class="editor-errors" tabindex="-1" role="alert">
         <p>入力内容を確認してください。</p>
         <ul><li v-for="error in errors" :key="error">{{ error }}</li></ul>
+        <button v-if="editConflict" class="cancel-link" type="button" @click="loadEditor">再読み込み</button>
       </div>
 
       <div class="editor-actions">
         <RouterLink class="cancel-link" :to="{ name: 'my-listings' }">キャンセル</RouterLink>
-        <button class="save-button" type="submit" :disabled="saving">{{ saving ? '出品中…' : isEditing ? '変更を保存する' : '出品する' }}</button>
+        <button class="save-button" type="submit" :disabled="saving || editConflict">{{ saving ? '保存中…' : isEditing ? '変更を保存する' : '出品する' }}</button>
       </div>
     </form>
   </div>
@@ -251,6 +354,99 @@ h2 {
   padding: clamp(16px, 2.4vw, 26px);
   border-radius: 16px;
   background: #fff;
+}
+
+.editor-skeleton span {
+  display: block;
+  border-radius: 6px;
+  background: #eaf0e9;
+  animation: editor-skeleton-pulse 1.6s ease-in-out infinite alternate;
+}
+
+.skeleton-image-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.skeleton-heading {
+  width: 88px;
+  height: 18px;
+}
+
+.skeleton-count {
+  width: 34px;
+  height: 12px;
+}
+
+.skeleton-caption {
+  width: min(68%, 220px);
+  height: 10px;
+  margin: 9px 0 14px;
+}
+
+.skeleton-image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 112px), 1fr));
+  gap: 10px;
+}
+
+.editor-skeleton .skeleton-image {
+  aspect-ratio: 1;
+  border-radius: 12px;
+}
+
+.skeleton-field {
+  display: grid;
+  gap: 6px;
+}
+
+.skeleton-label {
+  width: 64px;
+  height: 12px;
+}
+
+.editor-skeleton .skeleton-control {
+  height: 46px;
+  border-radius: 12px;
+}
+
+.editor-skeleton .skeleton-textarea {
+  height: 110px;
+}
+
+.skeleton-trade-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.skeleton-trade-option {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #e7eee6;
+  border-radius: 12px;
+}
+
+.editor-skeleton .skeleton-radio {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+
+@keyframes editor-skeleton-pulse {
+  to { opacity: .55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-skeleton span {
+    animation: none;
+  }
 }
 
 .fields {

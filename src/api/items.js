@@ -1,11 +1,27 @@
 import { request } from './client';
 
+function listingForm(part, listing, images) {
+  const data = new FormData();
+  data.append(part, new Blob([JSON.stringify(listing)], { type: 'application/json' }));
+  images.forEach((image, index) => data.append('images', image, `item-${index + 1}.jpg`));
+  return data;
+}
+
 export const itemsApi = {
   publish(listing, images, expectedUid) {
-    const data = new FormData();
-    data.append('listing', new Blob([JSON.stringify(listing)], { type: 'application/json' }));
-    images.forEach((image, index) => data.append('images', image, `item-${index + 1}.jpg`));
+    const data = listingForm('listing', listing, images);
     return request('/api/items', { method: 'POST', data, authenticated: true, expectedUid, timeout: 65000 });
+  },
+
+  getEditable(uid, expectedUid) {
+    return request(`/api/items/mine/${encodeURIComponent(uid)}`, { authenticated: true, expectedUid });
+  },
+
+  update(uid, update, images, expectedUid) {
+    const data = listingForm('update', update, images);
+    return request(`/api/items/mine/${encodeURIComponent(uid)}`, {
+      method: 'PUT', data, authenticated: true, expectedUid, timeout: 65000,
+    });
   },
 
   listMine(expectedUid, { status, page }) {

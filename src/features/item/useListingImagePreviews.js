@@ -13,6 +13,7 @@ export function useListingImagePreviews(getFiles) {
     }
 
     previews.value = files.map((file) => {
+      if (!(file instanceof Blob)) return { url: file.url };
       if (!urls.has(file)) urls.set(file, URL.createObjectURL(file));
       return { url: urls.get(file) };
     });

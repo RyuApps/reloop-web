@@ -8,6 +8,7 @@ const props = defineProps({
   listing: { type: Object, required: true },
   statusLabel: { type: String, required: true },
   canManage: { type: Boolean, default: true },
+  canEdit: { type: Boolean, default: false },
 });
 defineEmits(['withdraw', 'relist']);
 
@@ -20,22 +21,31 @@ const tradeLabel = computed(() => {
 </script>
 
 <template>
-  <article class="owned-listing">
+  <article class="owned-listing" :class="{ clickable: canEdit && !canManage }">
     <div class="listing-cover">
       <img v-if="coverUrl" :src="coverUrl" alt="">
       <span v-else>画像なし</span>
     </div>
     <div class="listing-meta">
-      <span class="status-tag" :class="{ active: listing.status === 'active' || listing.status === 'published' }">{{ statusLabel }}</span>
+      <span v-if="statusLabel" class="status-tag" :class="{ active: listing.status === 'active' || listing.status === 'published' }">{{ statusLabel }}</span>
       <h2>{{ listing.name }}</h2>
       <p>{{ [tradeLabel, listing.category, listing.area].filter(Boolean).join(' ・ ') }}</p>
     </div>
-    <div v-if="canManage" class="listing-actions">
-      <RouterLink class="listing-action" :to="{ name: 'item-edit', params: { id: listing.id } }">編集</RouterLink>
-      <button v-if="listing.status === 'active'" type="button" class="listing-action withdraw" @click="$emit('withdraw', listing)">
+    <div v-if="canEdit || canManage" class="listing-actions">
+      <RouterLink
+        class="listing-action edit-link"
+        :to="{ name: 'item-edit', params: { id: listing.id } }"
+        :aria-label="listing.name + 'の出品内容を編集'"
+      >
+        編集
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m8 5 5 5-5 5"/>
+        </svg>
+      </RouterLink>
+      <button v-if="canManage && listing.status === 'active'" type="button" class="listing-action withdraw" @click="$emit('withdraw', listing)">
         出品を取り消す
       </button>
-      <button v-else-if="listing.status === 'withdrawn'" type="button" class="listing-action" @click="$emit('relist', listing)">
+      <button v-else-if="canManage && listing.status === 'withdrawn'" type="button" class="listing-action" @click="$emit('relist', listing)">
         再出品する
       </button>
     </div>
@@ -44,18 +54,20 @@ const tradeLabel = computed(() => {
 
 <style scoped>
 .owned-listing {
+  position: relative;
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr) auto;
+  grid-template-columns: var(--listing-cover-size, 88px) minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
-  padding: 12px;
+  min-height: var(--listing-row-height, 114px);
+  padding: 13px;
   border-radius: 14px;
   background: #fff;
 }
 
 .listing-cover {
   display: grid;
-  width: 92px;
+  width: 100%;
   aspect-ratio: 1;
   place-items: center;
   overflow: hidden;
@@ -72,12 +84,24 @@ const tradeLabel = computed(() => {
 }
 
 .status-tag {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 3px 8px;
   border-radius: 6px;
   background: #f0f1ef;
   color: #4e6156;
-  font-size: .75rem;
+  font-size: .73rem;
+  font-weight: 650;
+}
+
+.status-tag::before {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
 }
 
 .status-tag.active {
@@ -86,7 +110,7 @@ const tradeLabel = computed(() => {
 }
 
 .listing-meta h2 {
-  margin: 5px 0 3px;
+  margin: 6px 0 4px;
   font-size: 1rem;
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -102,6 +126,7 @@ const tradeLabel = computed(() => {
 .listing-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-self: end;
   gap: 8px;
 }
 
@@ -124,6 +149,38 @@ const tradeLabel = computed(() => {
   color: var(--reloop-green);
 }
 
+.edit-link {
+  min-height: 0;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.edit-link:hover {
+  background: transparent;
+}
+
+.clickable:hover {
+  background: #e6f0e6;
+}
+
+.clickable .edit-link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  content: '';
+}
+
+.clickable .edit-link:focus-visible {
+  outline: 0;
+}
+
+.clickable .edit-link:focus-visible::after {
+  outline: 2px solid var(--reloop-green);
+  outline-offset: 2px;
+}
+
 .withdraw,
 .withdraw:hover {
   color: #983e39;
@@ -133,14 +190,10 @@ const tradeLabel = computed(() => {
   background: #fff1ef;
 }
 
-@media (max-width: 620px) {
+@media (max-width: 600px) {
   .owned-listing {
-    grid-template-columns: 70px minmax(0, 1fr);
+    grid-template-columns: var(--listing-cover-size, 68px) minmax(0, 1fr);
     gap: 10px;
-  }
-
-  .listing-cover {
-    width: 70px;
   }
 
   .listing-actions {
