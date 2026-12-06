@@ -4,11 +4,8 @@ import { useStore } from 'vuex';
 import { useRoute, useRouter } from 'vue-router';
 
 import { itemsApi } from '../api/items';
-import ItemListingGrid from '../features/item/components/ItemListingGrid.vue';
 import ItemDetailGallery from '../features/item/components/ItemDetailGallery.vue';
 import ItemDetailSummary from '../features/item/components/ItemDetailSummary.vue';
-import { nearbyListings } from '../features/item/nearbyListings';
-import { listingSamples } from '../features/item/listingSamples';
 import { shippingFeeOptions } from '../features/item/listingHandover';
 import { listingConditions } from '../features/item/listingOptions';
 import { useListingCategories } from '../features/item/useListingCategories';
@@ -20,7 +17,6 @@ const { categories } = useListingCategories();
 const serverItem = ref(null);
 const detailStatus = ref('loading');
 let detailVersion = 0;
-const sample = computed(() => listingSamples.find(({ id }) => id === route.params.id));
 
 function readLabel(options, code) {
   const option = options.find(({ id }) => id === code);
@@ -28,7 +24,6 @@ function readLabel(options, code) {
 }
 
 const item = computed(() => {
-  if (sample.value) return sample.value;
   if (!serverItem.value) return null;
 
   const listing = serverItem.value;
@@ -55,7 +50,6 @@ const item = computed(() => {
     images: listing.images,
   };
 });
-const nearbyItems = computed(() => sample.value ? nearbyListings(sample.value, listingSamples) : []);
 
 async function loadDetail() {
   const version = ++detailVersion;
@@ -64,7 +58,7 @@ async function loadDetail() {
   const isCurrentRequest = () => version === detailVersion && uid === route.params.id
     && expectedUid === store.state.auth.firebaseUid;
   serverItem.value = null;
-  if (sample.value || !expectedUid || !uid) return;
+  if (!expectedUid || !uid) return;
 
   detailStatus.value = 'loading';
   try {
@@ -130,13 +124,6 @@ function goBack() {
         </section>
       </article>
 
-      <section v-if="nearbyItems.length" class="related-items" aria-labelledby="related-title">
-        <div class="related-heading">
-          <h2 id="related-title">近くのおすすめアイテム</h2>
-          <RouterLink :to="{ name: 'item-search' }">もっと見る <span aria-hidden="true">›</span></RouterLink>
-        </div>
-        <ItemListingGrid :items="nearbyItems"/>
-      </section>
     </template>
 
     <template v-else-if="detailStatus === 'loading'">
@@ -234,8 +221,7 @@ function goBack() {
   content: '/';
 }
 
-.detail-breadcrumb a,
-.related-heading a {
+.detail-breadcrumb a {
   color: var(--reloop-green);
   text-decoration: none;
 }
@@ -273,8 +259,7 @@ function goBack() {
   border: 0;
 }
 
-.item-description h2,
-.related-heading h2 {
+.item-description h2 {
   margin: 0;
   font-size: clamp(1.05rem, 1.7vw, 1.32rem);
   font-weight: 750;
@@ -422,23 +407,6 @@ function goBack() {
 
 .skeleton-description span:last-child {
   width: 48%;
-}
-
-.related-items {
-  margin-top: 24px;
-}
-
-.related-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.related-heading a {
-  flex: 0 0 auto;
-  font-size: .85rem;
 }
 
 @media (max-width: 900px) {

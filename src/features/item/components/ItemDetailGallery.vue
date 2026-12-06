@@ -5,19 +5,10 @@ import ItemPhoto from './ItemPhoto.vue';
 
 const props = defineProps({ item: { type: Object, required: true } });
 
-const previewViews = [
-  { label: '全体', scale: 1, origin: 'center' },
-  { label: '中央の拡大', scale: 1.5, origin: 'center' },
-  { label: '上部の拡大', scale: 1.65, origin: 'center 20%' },
-  { label: '下部の拡大', scale: 1.65, origin: 'center 80%' },
-  { label: '左側の拡大', scale: 1.55, origin: '24% center' },
-  { label: '右側の拡大', scale: 1.55, origin: '76% center' },
-];
 const views = computed(() => {
-  if (!Array.isArray(props.item.images)) return previewViews;
-  if (!props.item.images.length) return [{ label: '画像なし', photo: {}, scale: 1, origin: 'center' }];
+  if (!Array.isArray(props.item.images) || !props.item.images.length) return [{ label: '画像なし', photo: {} }];
   return props.item.images.map(({ url }, index) => ({
-    label: `${index + 1}枚目`, photo: { imageUrl: url }, scale: 1, origin: 'center',
+    label: `${index + 1}枚目`, photo: { imageUrl: url },
   }));
 });
 const selectedIndex = ref(0);
@@ -28,12 +19,6 @@ function step(delta) {
   selectedIndex.value = (selectedIndex.value + delta + views.value.length) % views.value.length;
 }
 
-function cropStyle({ scale, origin }) {
-  return {
-    transform: `scale(${scale})`,
-    transformOrigin: origin,
-  };
-}
 </script>
 
 <template>
@@ -48,13 +33,13 @@ function cropStyle({ scale, origin }) {
         @click="selectedIndex = index"
       >
         <span class="thumbnail-crop">
-          <ItemPhoto :item="view.photo || item" :style="cropStyle(view)"/>
+          <ItemPhoto :item="view.photo"/>
         </span>
       </button>
     </div>
     <div class="gallery-main">
       <div class="gallery-stage">
-        <ItemPhoto :item="selectedView.photo || item" :alt="item.name + 'の写真（' + selectedView.label + '）'" :style="cropStyle(selectedView)"/>
+        <ItemPhoto :item="selectedView.photo" :alt="item.name + 'の写真（' + selectedView.label + '）'"/>
         <button v-if="views.length > 1" class="gallery-arrow previous" type="button" aria-label="前の写真" @click="step(-1)">
           <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m12 5-5 5 5 5"/>

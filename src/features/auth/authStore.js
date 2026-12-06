@@ -5,7 +5,7 @@ let restorePromise;
 
 function clearSession(commit) {
   commit('clearSession');
-  commit('clearMemberPreview', undefined, { root: true });
+  commit('clearMemberNotifications', undefined, { root: true });
   commit('user/clearAccount', undefined, { root: true });
 }
 

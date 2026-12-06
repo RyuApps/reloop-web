@@ -15,7 +15,6 @@ const savedIds = computed(() => new Set(favorites.value.items.map(({ uid }) => u
 
 function toggleFavorite(item) {
   if (item.publishedItem) store.dispatch('favorites/toggle', item.publishedItem);
-  else store.commit('toggleFavorite', item.id);
 }
 </script>
 
@@ -25,7 +24,7 @@ function toggleFavorite(item) {
       v-for="item in items"
       :key="item.id"
       :item="item"
-      :favorite="item.publishedItem ? savedIds.has(item.id) : store.state.favoriteIds.includes(item.id)"
+      :favorite="savedIds.has(item.id)"
       :favorite-disabled="item.publishedItem && (favorites.status !== 'ready' || favorites.pending)"
       @favorite="toggleFavorite(item)"
     />

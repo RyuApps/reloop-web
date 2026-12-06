@@ -7,7 +7,6 @@ import { itemTransactionsApi } from '../api/itemTransactions';
 import { useListingCategories } from '../features/item/useListingCategories';
 import { handoverView, itemTransactionView } from '../features/transaction/itemTransactionView';
 import ItemPhoto from '../features/item/components/ItemPhoto.vue';
-import { listingSamples } from '../features/item/listingSamples';
 import SellerAvatar from '../features/item/components/SellerAvatar.vue';
 import TransactionHandover from '../features/transaction/components/TransactionHandover.vue';
 import TransactionShipment from '../features/transaction/components/TransactionShipment.vue';
@@ -50,21 +49,18 @@ const transactionActions = {
 const route = useRoute();
 const store = useStore();
 const { categories } = useListingCategories();
-const preview = computed(() => store.state.transactions.entries.find(({ id }) => id === route.params.id));
 const serverTransaction = ref(null);
 const shipments = ref([]);
 const status = ref('loading');
 let version = 0;
-const transaction = computed(() => preview.value || serverTransaction.value);
+const transaction = serverTransaction;
 const item = computed(() => {
-  if (preview.value) return listingSamples.find(({ id }) => id === preview.value.itemId);
   if (!serverTransaction.value) return null;
   const listing = serverTransaction.value.item;
   const category = categories.value.find(({ id }) => id === listing.category);
   return { ...listing, category: category ? category.label : '' };
 });
 const actions = computed(() => {
-  if (preview.value) return allowedTransactionStatuses(preview.value);
   const entry = serverTransaction.value;
   if (!entry) return [];
   if (entry.status === 'pending') return allowedTransactionStatuses(entry);
@@ -75,7 +71,7 @@ const backQuery = computed(() => {
   if (route.query.view || route.query.page) return { view: route.query.view, page: route.query.page };
   return transaction.value ? { view: transactionSection(transaction.value) } : {};
 });
-const dateLabel = computed(() => preview.value ? preview.value.date.replace(/-/g, '/') : transaction.value.dateLabel);
+const dateLabel = computed(() => transaction.value.dateLabel);
 
 async function loadTransaction() {
   const current = ++version;
@@ -85,7 +81,7 @@ async function loadTransaction() {
   serverTransaction.value = null;
   shipments.value = [];
   status.value = 'loading';
-  if (preview.value || !uid) return;
+  if (!uid) return;
   try {
     const result = await itemTransactionsApi.getDetail(id, uid);
     if (!isCurrent()) return;
@@ -105,12 +101,9 @@ const nextStep = computed(() => {
   if (entry.status === 'pending') {
     return entry.direction === 'incoming' ? '内容を確認し、申請を承認または拒否してください。' : '出品者の承認をお待ちください。';
   }
-  if (entry.status === 'approved' && !preview.value && entry.handoverMethod === 'in-person' && entry.handover
+  if (entry.status === 'approved' && entry.handoverMethod === 'in-person' && entry.handover
     && entry.direction === 'incoming') {
     return '受け渡し後に、申請者が取引の完了を確認します。';
-  }
-  if (entry.status === 'approved' && preview.value) {
-    return entry.handover ? 'アイテムを受け渡したら、完了を確認してください。' : '受け渡しの日時と場所を入力してください。';
   }
   return '';
 });
@@ -124,7 +117,7 @@ const meetingCandidates = ref([]);
 const candidateStatus = ref('idle');
 const proposedCandidate = ref(null);
 const meetingConfirmation = ref(null);
-const requiresCandidates = computed(() => !preview.value && pendingStatus.value === 'approved'
+const requiresCandidates = computed(() => pendingStatus.value === 'approved'
   && transaction.value && transaction.value.handoverMethod === 'in-person');
 const canApprove = computed(() => !requiresCandidates.value || (
   draftPlace.value.trim() && draftDates.value.every(Boolean)
@@ -157,23 +150,19 @@ async function confirmStatus() {
   updating.value = true;
 
   try {
-    if (preview.value) {
-      store.commit('transactions/changeStatus', { id, status: nextStatus });
-    } else {
-      const data = { status: nextStatus };
-      if (requiresCandidates.value) {
-        data.meetingCandidates = draftDates.value.map((date) => `${date}+09:00`);
-        data.meetingPlace = draftPlace.value.trim();
-      }
-      const result = nextStatus === 'completed'
-        ? await itemTransactionsApi.completeHandover(id, uid)
-        : await itemTransactionsApi.updateStatus(id, data, uid);
-      if (!isCurrent()) return;
-      if (!result || result.uid !== id || result.status !== nextStatus) {
-        throw new Error('取引更新の応答形式が不正です。');
-      }
-      serverTransaction.value = itemTransactionView(result);
+    const data = { status: nextStatus };
+    if (requiresCandidates.value) {
+      data.meetingCandidates = draftDates.value.map((date) => `${date}+09:00`);
+      data.meetingPlace = draftPlace.value.trim();
     }
+    const result = nextStatus === 'completed'
+      ? await itemTransactionsApi.completeHandover(id, uid)
+      : await itemTransactionsApi.updateStatus(id, data, uid);
+    if (!isCurrent()) return;
+    if (!result || result.uid !== id || result.status !== nextStatus) {
+      throw new Error('取引更新の応答形式が不正です。');
+    }
+    serverTransaction.value = itemTransactionView(result);
     notice.value = '取引状況を更新しました。';
     confirmation.value.close();
     await nextTick();
@@ -201,17 +190,13 @@ async function saveMeeting({ dateTime, place }) {
   savingMeeting.value = true;
 
   try {
-    if (preview.value) {
-      store.commit('transactions/saveHandover', { id, dateTime, place });
-    } else {
-      const result = await itemTransactionsApi.saveMeeting(id, {
-        meetingAt: `${dateTime}+09:00`,
-        meetingPlace: place,
-      }, uid);
-      if (!isCurrent()) return;
-      if (!result || result.uid !== id || !result.meetingAt) throw new Error('予定の応答形式が不正です。');
-      serverTransaction.value = itemTransactionView(result);
-    }
+    const result = await itemTransactionsApi.saveMeeting(id, {
+      meetingAt: `${dateTime}+09:00`,
+      meetingPlace: place,
+    }, uid);
+    if (!isCurrent()) return;
+    if (!result || result.uid !== id || !result.meetingAt) throw new Error('予定の応答形式が不正です。');
+    serverTransaction.value = itemTransactionView(result);
     meetingNotice.value = '受け渡しの予定を保存しました。';
   } catch (error) {
     if (isCurrent()) {
@@ -302,9 +287,9 @@ async function selectMeeting() {
           <section class="detail-card" aria-labelledby="transaction-item">
             <h2 id="transaction-item">取引アイテム</h2>
             <component
-              :is="preview || item.published ? 'RouterLink' : 'div'"
+              :is="item.published ? 'RouterLink' : 'div'"
               class="item-link"
-              :to="preview || item.published ? { name: 'item-detail', params: { id: item.id } } : undefined"
+              :to="item.published ? { name: 'item-detail', params: { id: item.id } } : undefined"
             >
               <div class="item-cover"><ItemPhoto :item="item"/></div>
               <div>
@@ -312,7 +297,7 @@ async function selectMeeting() {
                 <strong>{{ item.name }}</strong>
                 <p v-if="item.category || item.area">{{ [item.category, item.area].filter(Boolean).join(' ・ ') }}</p>
               </div>
-              <span v-if="preview || item.published" class="item-arrow" aria-hidden="true">›</span>
+              <span v-if="item.published" class="item-arrow" aria-hidden="true">›</span>
             </component>
 
             <dl v-if="transaction.exchangeItem" class="transaction-facts exchange-item">
@@ -320,8 +305,8 @@ async function selectMeeting() {
             </dl>
           </section>
 
-          <template v-if="preview || transaction.handoverMethod === 'in-person'">
-            <section v-if="!preview && transaction.status === 'approved' && !transaction.handover
+          <template v-if="transaction.handoverMethod === 'in-person'">
+            <section v-if="transaction.status === 'approved' && !transaction.handover
                 && (candidateStatus !== 'ready' || meetingCandidates.length)" class="detail-card" aria-labelledby="meeting-candidates">
               <h2 id="meeting-candidates">受け渡しの候補日時</h2>
               <p v-if="candidateStatus === 'loading'" class="notice" role="status">候補日時を読み込み中…</p>
@@ -358,7 +343,7 @@ async function selectMeeting() {
               v-else
               class="detail-card"
               :transaction="transaction"
-              :editable="Boolean(preview) || (candidateStatus === 'ready' && !meetingCandidates.length)"
+              :editable="candidateStatus === 'ready' && !meetingCandidates.length"
               :saving="savingMeeting || updating"
               :notice="meetingNotice"
               :error="meetingError"
@@ -386,7 +371,7 @@ async function selectMeeting() {
             </dl>
           </section>
           <TransactionShipment
-            v-if="!preview && transaction.handoverMethod === 'shipping' && ['approved', 'completed'].includes(transaction.status)"
+            v-if="transaction.handoverMethod === 'shipping' && ['approved', 'completed'].includes(transaction.status)"
             :key="transaction.id"
             class="detail-card"
             :transaction="transaction"

@@ -32,13 +32,10 @@ const canReport = computed(() => {
   return !item.sellerUid || (Boolean(account.uid) && account.uid !== item.sellerUid);
 });
 const favorites = computed(() => store.state.favorites);
-const favorite = computed(() => props.item.publishedItem
-  ? favorites.value.items.some(({ uid }) => uid === props.item.id)
-  : store.state.favoriteIds.includes(props.item.id));
+const favorite = computed(() => favorites.value.items.some(({ uid }) => uid === props.item.id));
 
 function toggleFavorite() {
   if (props.item.publishedItem) store.dispatch('favorites/toggle', props.item.publishedItem);
-  else store.commit('toggleFavorite', props.item.id);
 }
 const applicationOpen = ref(false);
 const reportOpen = ref(false);
