@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 
 import DefaultLayout from '../layouts/DefaultLayout.vue';
 import MemberLayout from '../layouts/MemberLayout.vue';
+import HelpCenterView from '../views/HelpCenterView.vue';
 import HomeView from '../views/HomeView.vue';
 import ItemDetailView from '../views/ItemDetailView.vue';
 import ItemSearchView from '../views/ItemSearchView.vue';
@@ -27,6 +28,7 @@ export default createRouter({
           path: '',
           component: MemberLayout,
           children: [
+            { path: 'help', name: 'help-center', component: HelpCenterView },
             { path: 'settings', name: 'settings', component: SettingsView },
             { path: 'profile', name: 'member-profile', component: MemberProfileView },
             { path: 'notifications', name: 'notifications', component: NotificationView },

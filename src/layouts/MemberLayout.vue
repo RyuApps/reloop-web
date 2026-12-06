@@ -7,6 +7,7 @@ import MemberSidebar from './MemberSidebar.vue';
 const route = useRoute();
 const router = useRouter();
 const activeMenu = computed(() => {
+  if (route.name === 'help-center') return 'help';
   if (route.name === 'settings') return 'settings';
   if (route.name === 'member-profile') return 'profile';
   if (route.name === 'notifications') return 'notifications';
@@ -19,6 +20,7 @@ const activeMenu = computed(() => {
 });
 
 function selectNavigation(id) {
+  if (id === 'help') return router.push({ name: 'help-center' });
   if (id === 'settings') return router.push({ name: 'settings' });
   if (id === 'notifications') return router.push({ name: 'notifications' });
   if (id === 'messages') return router.push({ name: 'messages' });
