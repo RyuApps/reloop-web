@@ -9,6 +9,9 @@ const props = defineProps({
   statusLabel: { type: String, required: true },
   canManage: { type: Boolean, default: true },
   canEdit: { type: Boolean, default: false },
+  canRelist: { type: Boolean, default: false },
+  relisting: { type: Boolean, default: false },
+  relistDisabled: { type: Boolean, default: false },
 });
 defineEmits(['withdraw', 'relist']);
 
@@ -31,8 +34,9 @@ const tradeLabel = computed(() => {
       <h2>{{ listing.name }}</h2>
       <p>{{ [tradeLabel, listing.category, listing.area].filter(Boolean).join(' ・ ') }}</p>
     </div>
-    <div v-if="canEdit || canManage" class="listing-actions">
+    <div v-if="canEdit || canManage || canRelist" class="listing-actions">
       <RouterLink
+        v-if="canEdit || canManage"
         class="listing-action edit-link"
         :to="{ name: 'item-edit', params: { id: listing.id } }"
         :aria-label="listing.name + 'の出品内容を編集'"
@@ -45,8 +49,9 @@ const tradeLabel = computed(() => {
       <button v-if="canManage && listing.status === 'active'" type="button" class="listing-action withdraw" @click="$emit('withdraw', listing)">
         出品を取り消す
       </button>
-      <button v-else-if="canManage && listing.status === 'withdrawn'" type="button" class="listing-action" @click="$emit('relist', listing)">
-        再出品する
+      <button v-if="canRelist" type="button" class="listing-action relist-action"
+        :disabled="relistDisabled" @click="$emit('relist', listing)">
+        {{ relisting ? '再出品中…' : '再出品する' }}
       </button>
     </div>
   </article>
@@ -179,6 +184,17 @@ const tradeLabel = computed(() => {
 .clickable .edit-link:focus-visible::after {
   outline: 2px solid var(--reloop-green);
   outline-offset: 2px;
+}
+
+.relist-action {
+  min-width: 103px;
+  justify-content: center;
+  text-align: center;
+}
+
+.relist-action:disabled {
+  opacity: .55;
+  cursor: wait;
 }
 
 .withdraw,

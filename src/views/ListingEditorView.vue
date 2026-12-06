@@ -7,6 +7,7 @@ import { itemsApi } from '../api/items';
 import FilterDropdown from '../components/ui/FilterDropdown.vue';
 import ListingHandoverField from '../features/item/components/ListingHandoverField.vue';
 import ListingImageField from '../features/item/components/ListingImageField.vue';
+import ListingSuccessView from '../features/item/components/ListingSuccessView.vue';
 import { createListingHandover, normalizeListingHandover, validateListingHandover } from '../features/item/listingHandover';
 import ListingCategoryStatus from '../features/item/components/ListingCategoryStatus.vue';
 import { listingTypes } from '../features/item/listingOptions';
@@ -69,6 +70,7 @@ const publishedPreviews = useListingImagePreviews(() => publishedItem.value ? pu
 const saving = ref(false);
 const errors = ref([]);
 const feedback = ref(null);
+const publishSuccessView = ref(null);
 const pageHeading = ref(null);
 const title = computed(() => isEditing.value ? '出品内容を編集' : 'アイテムを出品');
 
@@ -235,7 +237,8 @@ async function saveListing() {
   }
 
   await nextTick();
-  if (feedback.value) feedback.value.focus();
+  if (publishSuccessView.value) publishSuccessView.value.focusHeading();
+  else if (feedback.value) feedback.value.focus();
 }
 </script>
 
@@ -291,27 +294,17 @@ async function saveListing() {
       <RouterLink class="cancel-link" :to="{ name: 'my-listings' }">出品したアイテムへ</RouterLink>
     </section>
 
-    <section v-else-if="publishedItem" class="publish-complete" aria-labelledby="published-title">
-      <div class="publish-complete__content">
-        <span class="publish-complete__icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m5 12 4 4L19 6"/>
-          </svg>
-        </span>
-        <h1 id="published-title" ref="feedback" tabindex="-1">出品が完了しました</h1>
-        <p class="publish-complete__item">出品ありがとうございます。</p>
-        <button class="save-button publish-complete__action" type="button" @click="continueListing">
-          続けて出品する
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14m-6-6 6 6-6 6"/>
-          </svg>
-        </button>
-      </div>
-      <div class="publish-complete__photos">
-        <img v-for="(photo, index) in publishedPreviews" :key="index" :src="photo.url"
-          :alt="publishedItem.title + 'の画像 ' + (index + 1)">
-      </div>
-    </section>
+    <ListingSuccessView
+      v-else-if="publishedItem"
+      ref="publishSuccessView"
+      title-id="published-title"
+      heading="出品が完了しました"
+      message="出品ありがとうございます。"
+      :item-name="publishedItem.title"
+      :images="publishedPreviews"
+      action-label="続けて出品する"
+      @action="continueListing"
+    />
 
     <section v-else-if="savedEdit || withdrawn" class="editor-card success-card" aria-labelledby="saved-title">
       <h2 id="saved-title" ref="feedback" tabindex="-1">{{ withdrawn ? '出品を取り消しました' : '変更を保存しました' }}</h2>
@@ -674,112 +667,6 @@ fieldset {
 .withdraw-dialog button:disabled,
 .withdraw-link:disabled {
   opacity: .55;
-}
-
-.publish-complete {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
-  align-items: stretch;
-  max-width: 790px;
-  margin: clamp(16px, 5vh, 54px) auto 0;
-  padding: 10px;
-  border-radius: 24px;
-  background: #fff;
-}
-
-.publish-complete__content {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  min-width: 0;
-  padding: clamp(24px, 4vw, 44px);
-}
-
-.publish-complete__icon {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 19px;
-  place-items: center;
-  border-radius: 50%;
-  background: #e8f2e9;
-  color: var(--reloop-green);
-}
-
-.publish-complete h1 {
-  margin: 0;
-  font-size: clamp(1.4rem, 2.7vw, 2rem);
-  line-height: 1.35;
-  letter-spacing: -.035em;
-}
-
-.publish-complete__item {
-  margin: 12px 0 27px;
-  color: var(--reloop-muted);
-  font-size: .9rem;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-}
-
-.publish-complete__photos {
-  position: relative;
-  display: grid;
-  min-height: 285px;
-  overflow: hidden;
-  place-items: center;
-  border-radius: 16px;
-  background: radial-gradient(ellipse at 75% 20%, #f3f6ee 0%, #e5eee3 55%, #dce9dc 100%);
-}
-
-.publish-complete__photos > * {
-  display: block;
-  width: min(67%, 230px);
-  aspect-ratio: 1;
-  border: 5px solid #fff;
-  border-radius: 17px;
-  background-color: #f3f6f2;
-  box-shadow: 0 12px 22px #1b332526;
-  object-fit: cover;
-}
-
-.publish-complete__photos > :first-child:not(:only-child) {
-  transform: translate(-15%, -4%) rotate(-5deg);
-}
-
-.publish-complete__photos > :nth-child(2) {
-  position: absolute;
-  right: 8%;
-  bottom: 12%;
-  width: min(35%, 113px);
-  border-width: 4px;
-  border-radius: 12px;
-  transform: rotate(8deg);
-}
-
-.publish-complete__action {
-  gap: 14px;
-  padding-inline: 18px;
-}
-
-@media (max-width: 580px) {
-  .publish-complete {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .publish-complete__content {
-    align-items: center;
-    text-align: center;
-  }
-
-  .publish-complete__photos {
-    grid-row: 1;
-    min-height: 235px;
-  }
-
-  .publish-complete__photos > * {
-    width: min(62%, 185px);
-  }
 }
 
 .success-card p {

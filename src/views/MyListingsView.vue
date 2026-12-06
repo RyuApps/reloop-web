@@ -1,9 +1,10 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useStore } from 'vuex';
 
 import { itemsApi } from '../api/items';
 import { metadataApi } from '../api/metadata';
+import ListingSuccessView from '../features/item/components/ListingSuccessView.vue';
 import OwnedListingCard from '../features/item/components/OwnedListingCard.vue';
 import { useListingCategories } from '../features/item/useListingCategories';
 
@@ -17,8 +18,19 @@ const totalPages = ref(0);
 const totalElements = ref(0);
 const loading = ref(false);
 const loadFailed = ref(false);
+const relistingUid = ref('');
+const relistError = ref('');
+const relistDialog = ref(null);
+const relistedItem = ref(null);
+const resultsHeading = ref(null);
 const { categories } = useListingCategories();
 let requestVersion = 0;
+let relistVersion = 0;
+
+onBeforeUnmount(() => {
+  requestVersion++;
+  relistVersion++;
+});
 
 const categoryLabels = computed(() => new Map(categories.value.map(({ id, label }) => [id, label])));
 const visibleListings = computed(() => listings.value.map((listing) => ({
@@ -80,6 +92,13 @@ async function loadListings() {
 }
 
 watch([() => store.state.auth.firebaseUid, selectedStatus, page], ([uid, status], [previousUid, previousStatus]) => {
+  if (uid !== previousUid) {
+    relistVersion++;
+    relistingUid.value = '';
+    relistError.value = '';
+    if (relistDialog.value && relistDialog.value.open) relistDialog.value.close();
+    relistedItem.value = null;
+  }
   if (uid !== previousUid || status !== previousStatus) {
     listings.value = [];
     totalPages.value = 0;
@@ -98,6 +117,44 @@ function selectStatus(status) {
 
   selectedStatus.value = status;
   page.value = 1;
+}
+
+async function relistListing(listing) {
+  const expectedUid = store.state.auth.firebaseUid;
+  if (!expectedUid || relistingUid.value || listing.status !== 'withdrawn') return;
+
+  const version = ++relistVersion;
+  const isCurrentRequest = () => version === relistVersion && store.state.auth.firebaseUid === expectedUid;
+  relistingUid.value = listing.id;
+  relistError.value = '';
+  try {
+    const result = await itemsApi.relist(listing.id, expectedUid);
+    if (!isCurrentRequest() || !relistDialog.value) return;
+
+    if (selectedStatus.value === 'withdrawn') {
+      listings.value = listings.value.filter(({ uid }) => uid !== listing.id);
+    } else {
+      listings.value = listings.value.map((item) =>
+        item.uid === listing.id ? { ...item, status: 'published' } : item);
+    }
+    relistedItem.value = { title: result.title, images: result.images };
+    await nextTick();
+    if (!isCurrentRequest() || !relistDialog.value) return;
+
+    relistDialog.value.showModal();
+    await loadListings();
+  } catch (error) {
+    if (isCurrentRequest()) {
+      relistError.value = (error.type && error.message) || '再出品できませんでした。再度お試しください。';
+    }
+  } finally {
+    if (isCurrentRequest()) relistingUid.value = '';
+  }
+}
+
+function closeRelistSuccess() {
+  relistedItem.value = null;
+  if (resultsHeading.value) resultsHeading.value.focus();
 }
 
 function statusLabel(status) {
@@ -124,8 +181,9 @@ function statusLabel(status) {
     </div>
 
     <section aria-labelledby="my-listings-results" :aria-busy="loading">
-      <h2 id="my-listings-results" class="results-heading" tabindex="-1">アイテム <span v-if="!loadFailed && (!loading || totalElements)">{{ totalElements }}件</span></h2>
+      <h2 id="my-listings-results" ref="resultsHeading" class="results-heading" tabindex="-1">アイテム <span v-if="!loadFailed && (!loading || totalElements)">{{ totalElements }}件</span></h2>
 
+      <p v-if="relistError" class="relist-error" role="alert">{{ relistError }}</p>
       <span v-if="loading" class="visually-hidden" role="status">出品を読み込み中…</span>
       <template v-if="loading && !visibleListings.length">
         <div class="listing-results" aria-hidden="true">
@@ -152,6 +210,10 @@ function statusLabel(status) {
           :status-label="statusLabel(listing.status)"
           :can-manage="false"
           :can-edit="listing.status === 'published'"
+          :can-relist="listing.status === 'withdrawn'"
+          :relisting="relistingUid === listing.id"
+          :relist-disabled="Boolean(relistingUid)"
+          @relist="relistListing"
         />
       </div>
       <div v-else-if="!loading && !loadFailed" class="empty-listings">
@@ -166,6 +228,19 @@ function statusLabel(status) {
         <button type="button" :disabled="loading || page >= totalPages" @click="page++">次へ</button>
       </nav>
     </section>
+    <dialog ref="relistDialog" class="relist-dialog" aria-labelledby="relist-success-title" @close="closeRelistSuccess">
+      <ListingSuccessView
+        v-if="relistedItem"
+        title-id="relist-success-title"
+        heading="再出品が完了しました"
+        message="出品ありがとうございます。"
+        :item-name="relistedItem.title"
+        :images="relistedItem.images"
+        action-label="閉じる"
+        in-dialog
+        @action="relistDialog.close()"
+      />
+    </dialog>
   </div>
 </template>
 
@@ -300,6 +375,25 @@ h1 {
   color: var(--reloop-muted);
   font-size: .8rem;
   font-weight: 400;
+}
+
+.relist-error {
+  margin: 0 0 12px;
+  color: #983e39;
+  font-size: .85rem;
+}
+
+.relist-dialog {
+  width: min(790px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+}
+
+.relist-dialog::backdrop {
+  background: #1b332580;
 }
 
 .listing-results {

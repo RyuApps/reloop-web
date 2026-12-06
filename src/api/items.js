@@ -30,6 +30,12 @@ export const itemsApi = {
     });
   },
 
+  relist(uid, expectedUid) {
+    return request(`/api/items/mine/${encodeURIComponent(uid)}/relist`, {
+      method: 'POST', authenticated: true, expectedUid,
+    });
+  },
+
   listMine(expectedUid, { status, page }) {
     const query = new URLSearchParams({ status, page: String(page) });
     return request(`/api/items/mine?${query}`, { authenticated: true, expectedUid });
