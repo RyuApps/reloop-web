@@ -74,13 +74,15 @@ const navigation = [
         </button>
       </div>
     </nav>
-    <button class="publish-button" type="button" @click="$emit('select', 'publish')">
-      <span aria-hidden="true">＋</span> アイテムを出品
-    </button>
-    <RouterLink class="member-profile" :to="{ name: 'member-profile' }" aria-label="マイプロフィール">
-      <MemberAvatar :name="profile.name" :src="profile.avatar"/>
-      <span class="profile-label">マイプロフィール</span>
-    </RouterLink>
+    <div class="sidebar-footer">
+      <button class="publish-button" type="button" @click="$emit('select', 'publish')">
+        <span aria-hidden="true">＋</span> アイテムを出品
+      </button>
+      <RouterLink class="member-profile" :to="{ name: 'member-profile' }" aria-label="マイプロフィール">
+        <MemberAvatar :name="profile.name" :src="profile.avatar"/>
+        <span class="profile-label">マイプロフィール</span>
+      </RouterLink>
+    </div>
   </aside>
 </template>
 
@@ -185,9 +187,16 @@ const navigation = [
   line-height: 1;
 }
 
+.sidebar-footer {
+  display: grid;
+  gap: 12px;
+  margin-top: auto;
+}
+
 .member-profile {
   display: flex;
-  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #e7ede6;
   align-items: center;
   text-decoration: none;
   gap: 9px;
@@ -221,11 +230,16 @@ const navigation = [
     display: contents;
   }
 
+  .sidebar-footer {
+    margin-top: 0;
+  }
+
   .member-profile {
     position: absolute;
     top: 8px;
     right: 16px;
-    margin: 0;
+    padding-top: 0;
+    border-top: 0;
   }
 
   .nav-heading,
@@ -242,7 +256,7 @@ const navigation = [
   }
 
   .publish-button {
-    align-self: flex-start;
+    justify-self: start;
     width: auto;
     min-height: 36px;
     font-size: .78rem;
