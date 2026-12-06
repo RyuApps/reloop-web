@@ -1,0 +1,49 @@
+const shippingFees = [
+  { id: 'prepaid', label: '元払い' },
+  { id: 'collect', label: '着払い' },
+  { id: 'discuss', label: '要相談' },
+];
+const bothPrepaid = { id: 'both-prepaid', label: '双方元払い' };
+
+export function shippingFeeOptions(type) {
+  return type === 'exchange' ? [...shippingFees, bothPrepaid] : shippingFees;
+}
+
+export function createListingHandover(existing) {
+  const legacyArea = existing ? existing.area : '';
+  const parts = /^(東京都|北海道|大阪府|京都府|[^\s]+?県)\s*(.*)$/.exec(legacyArea || '');
+  const saved = (existing && existing.handover) || {};
+  const legacyMethod = saved.shipping && !saved.inPerson ? 'shipping' : 'in-person';
+  return {
+    method: saved.method || legacyMethod,
+    prefecture: saved.prefecture || (parts ? parts[1] : ''),
+    municipality: saved.municipality || (parts ? parts[2] : legacyArea || ''),
+    note: saved.note || '',
+    shippingFee: saved.shippingFee || '',
+  };
+}
+
+export function validateListingHandover(handover, type) {
+  const errors = [];
+  if (!['in-person', 'shipping'].includes(handover.method)) {
+    errors.push('受け渡し方法を1つ選択してください。');
+  }
+  if (handover.method === 'in-person' && (!handover.prefecture.trim() || !handover.municipality.trim())) {
+    errors.push('直接手渡しの場合は、都道府県と市区町村を入力してください。');
+  }
+  if (handover.method === 'shipping' && !shippingFeeOptions(type).some(({ id }) => id === handover.shippingFee)) {
+    errors.push('配送の場合は、送料の負担を選択してください。');
+  }
+  return errors;
+}
+
+export function normalizeListingHandover(handover) {
+  const inPerson = handover.method === 'in-person';
+  return {
+    method: handover.method,
+    prefecture: inPerson ? handover.prefecture.trim() : '',
+    municipality: inPerson ? handover.municipality.trim() : '',
+    note: inPerson ? handover.note.trim() : '',
+    shippingFee: inPerson ? '' : handover.shippingFee,
+  };
+}

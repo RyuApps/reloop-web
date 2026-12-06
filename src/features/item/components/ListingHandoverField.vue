@@ -1,0 +1,208 @@
+<script setup>
+import { computed } from 'vue';
+
+import { shippingFeeOptions } from '../listingHandover';
+
+const props = defineProps({
+  modelValue: { type: Object, required: true },
+  tradeType: { type: String, required: true },
+});
+const emit = defineEmits(['update:modelValue']);
+const fees = computed(() => shippingFeeOptions(props.tradeType));
+
+function update(field, value) {
+  emit('update:modelValue', { ...props.modelValue, [field]: value });
+}
+</script>
+
+<template>
+  <section class="handover-field" aria-labelledby="listing-handover">
+    <div>
+      <h2 id="listing-handover">受け渡し方法</h2>
+      <p class="help">直接手渡しと配送のどちらかを選択してください。</p>
+    </div>
+
+    <fieldset class="method-options">
+      <legend class="visually-hidden">受け渡し方法を選択</legend>
+      <label class="method-option" :class="{ selected: modelValue.method === 'in-person' }">
+        <span class="method-heading">
+          <input type="radio" name="listing-handover-method" :checked="modelValue.method === 'in-person'" @change="update('method', 'in-person')">
+          <strong>直接手渡し</strong>
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.4"/>
+          </svg>
+        </span>
+        <span class="help">指定の場所で直接受け渡す</span>
+      </label>
+
+      <label class="method-option" :class="{ selected: modelValue.method === 'shipping' }">
+        <span class="method-heading">
+          <input type="radio" name="listing-handover-method" :checked="modelValue.method === 'shipping'" @change="update('method', 'shipping')">
+          <strong>配送</strong>
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 5h13v12H2zM15 9h4l3 4v4h-7"/><circle cx="6" cy="18" r="2" fill="white"/><circle cx="18" cy="18" r="2" fill="white"/>
+          </svg>
+        </span>
+        <span class="help">配送サービスを利用する</span>
+      </label>
+    </fieldset>
+
+    <div v-if="modelValue.method === 'in-person'" class="handover-details">
+      <fieldset class="area-fields">
+        <legend>受け渡しエリア</legend>
+        <div class="area-inputs">
+          <label>
+            <span>都道府県</span>
+            <input :value="modelValue.prefecture" maxlength="12" placeholder="例：東京都" required @input="update('prefecture', $event.target.value)">
+          </label>
+          <label>
+            <span>市区町村</span>
+            <input :value="modelValue.municipality" maxlength="48" placeholder="例：世田谷区" required @input="update('municipality', $event.target.value)">
+          </label>
+        </div>
+      </fieldset>
+      <label class="note-field">
+        受け渡しに関する補足（任意）
+        <textarea :value="modelValue.note" rows="2" maxlength="300" placeholder="最寄り駅や都合のよい時間帯など" @input="update('note', $event.target.value)"></textarea>
+      </label>
+      <p class="help">詳しい受け渡し場所は、取引成立後にご相談ください。</p>
+    </div>
+
+    <div v-if="modelValue.method === 'shipping'" class="handover-details">
+      <fieldset>
+        <legend>送料の負担</legend>
+        <div class="fee-options">
+          <label v-for="fee in fees" :key="fee.id" :class="{ selected: modelValue.shippingFee === fee.id }">
+            <input
+              type="radio"
+              name="listing-shipping-fee"
+              :value="fee.id"
+              :checked="modelValue.shippingFee === fee.id"
+              @change="update('shippingFee', fee.id)"
+            >
+            {{ fee.label }}
+          </label>
+        </div>
+      </fieldset>
+      <p v-if="tradeType === 'exchange'" class="help">双方元払いを選ぶと、それぞれが自分の発送分の送料を負担します。</p>
+      <p class="help">配送先の住所は、取引成立後に共有してください。</p>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.handover-field,
+.handover-details {
+  display: grid;
+  gap: 12px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.help {
+  margin: 3px 0 0;
+  color: var(--reloop-muted);
+  font-size: .83rem;
+  font-weight: 400;
+}
+
+.method-options,
+.area-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.method-option {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--reloop-control-border);
+  border-radius: 11px;
+  cursor: pointer;
+}
+
+.method-heading,
+.fee-options label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.method-heading svg {
+  margin-inline-start: auto;
+  color: var(--reloop-green);
+}
+
+.method-heading input,
+.fee-options input {
+  accent-color: var(--reloop-green);
+}
+
+.handover-field .selected {
+  border-color: #a9c5ac;
+  background: #edf5eb;
+}
+
+.handover-details {
+  padding-top: 13px;
+  border-top: 1px solid #e7ede6;
+}
+
+legend {
+  float: none;
+  margin-bottom: 7px;
+  font-size: .9rem;
+  font-weight: 650;
+}
+
+.area-fields label,
+.note-field {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  font-size: .84rem;
+  font-weight: 650;
+}
+
+.area-fields input,
+.note-field textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 11px;
+  border: 1px solid var(--reloop-control-border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--reloop-ink);
+  font-weight: 400;
+}
+
+.note-field textarea {
+  resize: vertical;
+}
+
+.fee-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fee-options label {
+  padding: 7px 10px;
+  border: 1px solid var(--reloop-control-border);
+  border-radius: 9px;
+  font-size: .84rem;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .method-options,
+  .area-inputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>

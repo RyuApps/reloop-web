@@ -1,25 +1,33 @@
 <script setup>
-import { nextTick, reactive, ref } from 'vue';
+import { nextTick, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 
 import FilterDropdown from '../components/ui/FilterDropdown.vue';
+import ListingHandoverField from '../features/item/components/ListingHandoverField.vue';
 import ListingImageField from '../features/item/components/ListingImageField.vue';
+import { createListingHandover, normalizeListingHandover, validateListingHandover } from '../features/item/listingHandover';
 import { listingCategories, listingTypes } from '../features/item/listingOptions';
 
 const route = useRoute();
 const store = useStore();
 const isEditing = route.name === 'item-edit';
 const existing = store.state.previewListings.find(({ id }) => id === route.params.id);
-const form = reactive(existing ? { ...existing, images: [...existing.images] } : {
-  images: [],
+const form = reactive({
   name: '',
   category: '',
   condition: '',
   description: '',
-  area: '',
   type: 'gift',
   exchangePreference: '',
+  ...existing,
+  images: existing ? [...existing.images] : [],
+  handover: createListingHandover(existing),
+});
+watch(() => form.type, (type) => {
+  if (type !== 'exchange' && form.handover.shippingFee === 'both-prepaid') {
+    form.handover.shippingFee = '';
+  }
 });
 const categoryOptions = [{ id: '', label: 'カテゴリーを選択' }, ...listingCategories];
 const conditionOptions = [
@@ -39,9 +47,10 @@ async function saveListing() {
   if (!form.category) errors.value.push('カテゴリーを選択してください。');
   if (!form.condition) errors.value.push('アイテムの状態を選択してください。');
   if (!form.description.trim()) errors.value.push('アイテムの説明を入力してください。');
-  if (!form.area.trim()) errors.value.push('受け渡しエリアを入力してください。');
+  errors.value.push(...validateListingHandover(form.handover, form.type));
 
   if (!errors.value.length) {
+    const handover = normalizeListingHandover(form.handover);
     const id = existing ? existing.id : String(store.state.previewListings.length + 1);
     store.commit('savePreviewListing', {
       ...form,
@@ -49,7 +58,8 @@ async function saveListing() {
       images: [...form.images],
       name: form.name.trim(),
       description: form.description.trim(),
-      area: form.area.trim(),
+      area: [handover.prefecture, handover.municipality].filter(Boolean).join(' '),
+      handover,
       exchangePreference: form.type === 'exchange' ? form.exchangePreference.trim() : '',
     });
     savedId.value = id;
@@ -97,10 +107,6 @@ async function saveListing() {
           アイテムの説明
           <textarea v-model="form.description" rows="4" maxlength="1000" placeholder="サイズ、使用状況、傷や汚れなどを入力" required></textarea>
         </label>
-        <label>
-          受け渡しエリア
-          <input v-model="form.area" maxlength="60" placeholder="例：東京都 世田谷区" required>
-        </label>
       </section>
 
       <section class="editor-card fields" aria-labelledby="listing-trade">
@@ -117,6 +123,8 @@ async function saveListing() {
           <textarea v-model="form.exchangePreference" rows="2" maxlength="300" placeholder="交換したいアイテムや条件を入力"></textarea>
         </label>
       </section>
+
+      <ListingHandoverField v-model="form.handover" class="editor-card" :trade-type="form.type"/>
 
       <div v-if="errors.length" ref="feedback" class="editor-errors" tabindex="-1" role="alert">
         <p>入力内容を確認してください。</p>
