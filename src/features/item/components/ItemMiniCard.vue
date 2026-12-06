@@ -4,7 +4,6 @@ import { computed } from 'vue';
 import ItemPhoto from './ItemPhoto.vue';
 
 const props = defineProps({
-  selected: { type: Boolean, default: false },
   item: {
     type: Object,
     required: true,
@@ -16,17 +15,14 @@ const status = computed(() => isExchange.value ? '交換' : '無償');
 </script>
 
 <template>
-  <button
-    type="button"
+  <div
     class="item-card"
     :class="{ 'item-card-exchange': isExchange }"
-    :aria-label="item.name + '、' + status"
-    :aria-pressed="selected"
   >
-    <span class="item-status" aria-hidden="true">{{ status }}</span>
+    <span class="item-status">{{ status }}</span>
     <ItemPhoto class="map-item-photo" :item="item"/>
     <span class="item-name">{{ item.name }}</span>
-  </button>
+  </div>
 </template>
 
 <style scoped>
@@ -45,7 +41,6 @@ const status = computed(() => isExchange.value ? '交換' : '無償');
   color: #203b29;
   box-shadow: 0 3px 9px #294b303b;
   font-family: inherit;
-  cursor: pointer;
 }
 
 .item-card::after {
@@ -64,12 +59,6 @@ const status = computed(() => isExchange.value ? '交換' : '無償');
 
 .item-card-exchange::after {
   border-top-color: #997337;
-}
-
-.item-card:hover,
-.item-card[aria-pressed='true'] {
-  border-color: #43875d;
-  box-shadow: 0 0 0 2px #edf7ee, 0 5px 14px #294b3066;
 }
 
 .item-status {

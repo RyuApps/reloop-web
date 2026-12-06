@@ -2,20 +2,8 @@ import { h, render } from 'vue';
 
 import ItemMiniCard from './components/ItemMiniCard.vue';
 
-export function createItemMapCard(item, onSelect) {
+export function createItemMapCard(item) {
   const element = document.createElement('div');
-
-  function select(selected) {
-    render(h(ItemMiniCard, {
-      item,
-      selected,
-      onClick: (event) => {
-        event.stopPropagation();
-        onSelect(item);
-      },
-    }), element);
-  }
-
-  select(false);
-  return { element, select, remove: () => render(null, element) };
+  render(h(ItemMiniCard, { item }), element);
+  return { element, remove: () => render(null, element) };
 }

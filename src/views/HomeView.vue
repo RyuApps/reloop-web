@@ -34,7 +34,7 @@ const mapWindow = ref(null);
 
     <NeighborhoodMap :viewport="mapWindow" @provider-change="mapProvider = $event" />
 
-    <div id="items" ref="mapWindow" class="map-window" tabindex="-1" aria-labelledby="map-title" />
+    <div id="items" ref="mapWindow" class="map-window" tabindex="-1" aria-label="近くのアイテム例" />
 
     <aside class="account-area" aria-label="アカウント">
       <AuthCard />

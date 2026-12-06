@@ -54,12 +54,10 @@ function coordinatesFor(item) {
   return [longitude, latitude];
 }
 
-export async function mountOpenFreeMap(container, items, onSelect, signal, getPadding) {
+export async function mountOpenFreeMap(container, items, signal, getPadding) {
   const lib = await loadMapLibre();
   if (signal.aborted) return undefined;
 
-  const initialItem = items.find((item) => item.id === 'bookshelf') || items[0];
-  const camera = { zoom: 15.75, pitch: 53, bearing: -22 };
   const overview = {
     pitch: 0,
     bearing: 0,
@@ -71,7 +69,7 @@ export async function mountOpenFreeMap(container, items, onSelect, signal, getPa
     return bounds;
   }
 
-  const cards = new Map();
+  const cards = [];
   const canvas = document.createElement('div');
   canvas.className = 'openfreemap-canvas';
   container.append(canvas);
@@ -83,9 +81,7 @@ export async function mountOpenFreeMap(container, items, onSelect, signal, getPa
       style: libertyStyle,
       bounds: overviewBounds(),
       fitBoundsOptions: { ...overview, padding: getPadding() },
-      maxZoom: 18,
-      maxPitch: 65,
-      scrollZoom: false,
+      interactive: false,
       attributionControl: false,
     });
   } catch (error) {
@@ -133,34 +129,17 @@ export async function mountOpenFreeMap(container, items, onSelect, signal, getPa
     if (signal.aborted) return undefined;
 
     for (const item of items) {
-      const card = createItemMapCard(item, onSelect);
+      const card = createItemMapCard(item);
       new lib.Marker({ element: card.element, anchor: 'bottom', offset: [0, -5] })
         .setLngLat(coordinatesFor(item))
         .addTo(map);
-      cards.set(item.id, card);
-    }
-
-    function focusStreet(item) {
-      const padding = getPadding();
-      map.easeTo({
-        center: coordinatesFor(item),
-        ...camera,
-        offset: [(padding.left - padding.right) / 2, (padding.top - padding.bottom) / 2],
-        duration: 650,
-      });
+      cards.push(card);
     }
 
     return {
-      showItem(item) {
-        cards.forEach((card, id) => card.select(id === item.id));
-        focusStreet(item);
-      },
-      showOverview(duration = 600) {
+      resize() {
         map.resize();
-        map.fitBounds(overviewBounds(), { ...overview, padding: getPadding(), duration });
-      },
-      showStreet(item) {
-        focusStreet(item || initialItem);
+        map.fitBounds(overviewBounds(), { ...overview, padding: getPadding(), duration: 0 });
       },
     };
   } catch (error) {

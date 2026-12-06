@@ -14,12 +14,9 @@ const props = defineProps({
 const emit = defineEmits(['provider-change']);
 
 const mapElement = ref(null);
-let selectedItem;
 const tilesUnavailable = ref(false);
-const mode = ref('loading');
-const overview = ref(true);
 const controller = new AbortController();
-const markers = new Map();
+const cards = [];
 let map;
 let openFreeMap;
 let viewportObserver;
@@ -46,43 +43,16 @@ function fitTileMap() {
   });
 }
 
-function showItem(item) {
-  selectedItem = item;
-  if (openFreeMap) {
-    overview.value = false;
-    openFreeMap.showItem(item);
-    return;
-  }
-
-  for (const [id, { card, pin }] of markers) {
-    const selected = id === item.id;
-    card.select(selected);
-    pin.setZIndexOffset(selected ? 1000 : 0);
-  }
-
-  const { pin } = markers.get(item.id);
-  const padding = getPadding();
-  map.panInside(pin.getLatLng(), {
-    paddingTopLeft: [padding.left, padding.top],
-    paddingBottomRight: [padding.right, padding.bottom],
-  });
-}
-
-function showOverview() {
-  overview.value = true;
-  openFreeMap.showOverview();
-}
-
-function showStreet() {
-  overview.value = false;
-  openFreeMap.showStreet(selectedItem);
-}
-
 function mountTileMap() {
   map = createMap(mapElement.value, {
     attributionControl: false,
     zoomControl: false,
+    dragging: false,
     scrollWheelZoom: false,
+    doubleClickZoom: false,
+    touchZoom: false,
+    boxZoom: false,
+    keyboard: false,
     minZoom: 10,
     maxZoom: 16,
   });
@@ -100,10 +70,11 @@ function mountTileMap() {
     .addTo(map);
 
   for (const item of sampleItems) {
-    const card = createItemMapCard(item, showItem);
+    const card = createItemMapCard(item);
 
-    const pin = marker(item.coordinates, {
+    marker(item.coordinates, {
       keyboard: false,
+      interactive: false,
       icon: divIcon({
         className: 'item-map-card',
         html: card.element,
@@ -113,7 +84,7 @@ function mountTileMap() {
     })
       .addTo(map);
 
-    markers.set(item.id, { card, pin });
+    cards.push(card);
   }
 }
 
@@ -122,25 +93,22 @@ onMounted(async () => {
     openFreeMap = await mountOpenFreeMap(
       mapElement.value,
       sampleItems,
-      showItem,
       controller.signal,
       getPadding,
     );
     if (controller.signal.aborted) return;
 
-    mode.value = '3d';
     emit('provider-change', 'openfreemap');
   } catch {
     if (controller.signal.aborted) return;
 
-    mode.value = '2d';
     mountTileMap();
     emit('provider-change', 'gsi');
   }
 
   if (props.viewport && typeof ResizeObserver === 'function') {
     viewportObserver = new ResizeObserver(() => {
-      if (openFreeMap && overview.value) openFreeMap.showOverview(0);
+      if (openFreeMap) openFreeMap.resize();
       else if (map) {
         map.invalidateSize({ pan: false });
         fitTileMap();
@@ -153,25 +121,16 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   if (viewportObserver) viewportObserver.disconnect();
   controller.abort();
-  markers.forEach(({ card }) => card.remove());
+  cards.forEach((card) => card.remove());
   if (map) map.remove();
 });
 </script>
 
 <template>
-  <section class="neighborhood-map" aria-labelledby="map-title">
+  <section class="neighborhood-map" aria-label="近くのアイテム例">
     <div ref="mapElement" class="map-canvas" role="region" aria-label="東京のアイテムマップ" />
     <Teleport v-if="viewport" :to="viewport">
-      <div class="map-heading">
-        <h2 id="map-title" class="map-title">近くのアイテム例</h2>
-        <div v-if="mode === '3d'" class="map-views" role="group" aria-label="地図の表示">
-          <button type="button" :aria-pressed="!overview" @click="showStreet">3D</button>
-          <button type="button" :aria-pressed="overview" @click="showOverview">全体</button>
-        </div>
-        <span v-else-if="mode === '2d'" class="map-mode" role="status">2D 地図</span>
-      </div>
-      <p v-if="mode === 'loading'" class="map-status" role="status">3D マップを読み込んでいます</p>
-      <p v-else-if="tilesUnavailable" class="map-status" role="status">地図を読み込めませんでした</p>
+      <p v-if="tilesUnavailable" class="map-status" role="status">地図を読み込めませんでした</p>
     </Teleport>
   </section>
 </template>
@@ -181,6 +140,7 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  cursor: default;
 }
 
 .map-canvas {
@@ -189,65 +149,14 @@ onBeforeUnmount(() => {
   background: #e8eee4;
 }
 
+.map-canvas,
+.map-canvas :deep(*) {
+  pointer-events: none !important;
+}
+
 .map-canvas :deep(.openfreemap-canvas) {
   width: 100%;
   height: 100%;
-}
-
-.map-heading {
-  position: absolute;
-  z-index: 500;
-  top: 8px;
-  left: 50%;
-  width: max-content;
-  transform: translateX(-50%);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.map-title,
-.map-status,
-.map-mode {
-  margin: 0;
-  padding: 7px 11px;
-  border: 1px solid #dbe8db;
-  border-radius: 20px;
-  background: #fff;
-  box-shadow: 0 2px 9px #294b301b;
-  color: #2c563c;
-  font-size: .74rem;
-  font-weight: 750;
-  pointer-events: none;
-}
-
-.map-views {
-  display: flex;
-  padding: 3px;
-  border: 1px solid #dbe8db;
-  border-radius: 20px;
-  background: #fff;
-  box-shadow: 0 2px 9px #294b301b;
-  pointer-events: auto;
-}
-
-.map-views button {
-  padding: 3px 9px;
-  border: 0;
-  border-radius: 14px;
-  background: transparent;
-  color: #2c563c;
-  font-size: .72rem;
-  font-weight: 750;
-}
-
-.map-views button[aria-pressed='true'] {
-  background: #246b45;
-  color: #fff;
 }
 
 .map-status {
@@ -258,6 +167,16 @@ onBeforeUnmount(() => {
   width: max-content;
   max-width: calc(100% - 24px);
   transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 7px 11px;
+  border: 1px solid #dbe8db;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 2px 9px #294b301b;
+  color: #2c563c;
+  font-size: .74rem;
+  font-weight: 750;
+  pointer-events: none;
 }
 
 @media (max-width: 440px) {
