@@ -12,6 +12,18 @@ export const itemTransactionsApi = {
     });
   },
 
+  saveMeeting(uid, data, expectedUid) {
+    return request(`/api/transactions/${encodeURIComponent(uid)}/meeting`, {
+      method: 'PUT', data, authenticated: true, expectedUid,
+    });
+  },
+
+  completeHandover(uid, expectedUid) {
+    return request(`/api/transactions/${encodeURIComponent(uid)}/handover-completion`, {
+      method: 'PUT', authenticated: true, expectedUid,
+    });
+  },
+
   getDetail(uid, expectedUid) {
     return request(`/api/transactions/${encodeURIComponent(uid)}`, { authenticated: true, expectedUid });
   },

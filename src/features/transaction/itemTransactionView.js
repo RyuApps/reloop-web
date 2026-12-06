@@ -10,6 +10,21 @@ const dateTimeFormat = new Intl.DateTimeFormat('ja-JP', {
   hourCycle: 'h23',
 });
 
+function handoverView(meetingAt, meetingPlace) {
+  if (!meetingAt) return null;
+  const date = new Date(meetingAt);
+  const parts = Object.fromEntries(dateTimeFormat.formatToParts(date).map(({ type, value }) => [type, value]));
+  const month = parts.month.padStart(2, '0');
+  const day = parts.day.padStart(2, '0');
+
+  return {
+    dateTime: `${parts.year}-${month}-${day}T${parts.hour}:${parts.minute}`,
+    dateLabel: dateTimeFormat.format(date),
+    timestamp: meetingAt,
+    place: meetingPlace,
+  };
+}
+
 export function itemTransactionView(entry) {
   const fee = shippingFeeOptions(entry.tradeType).find(({ id }) => id === entry.shippingFee);
 
@@ -24,6 +39,7 @@ export function itemTransactionView(entry) {
     exchangeItem: entry.offeredItemTitle,
     applicationMessage: entry.applicationMessage,
     handoverMethod: entry.handoverMethod,
+    handover: handoverView(entry.meetingAt, entry.meetingPlace),
     shippingFeeLabel: fee ? fee.label : '',
     item: {
       id: entry.itemUid,

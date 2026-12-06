@@ -64,7 +64,10 @@ const item = computed(() => {
 const actions = computed(() => {
   if (preview.value) return allowedTransactionStatuses(preview.value);
   const entry = serverTransaction.value;
-  return entry && entry.status === 'pending' ? allowedTransactionStatuses(entry) : [];
+  if (!entry) return [];
+  if (entry.status === 'pending') return allowedTransactionStatuses(entry);
+  return entry.status === 'approved' && entry.handoverMethod === 'in-person' && entry.handover
+    && entry.direction === 'outgoing' ? ['completed'] : [];
 });
 const backQuery = computed(() => {
   if (route.query.view || route.query.page) return { view: route.query.view, page: route.query.page };
@@ -99,6 +102,10 @@ const nextStep = computed(() => {
   if (entry.status === 'pending') {
     return entry.direction === 'incoming' ? '内容を確認し、申請を承認または拒否してください。' : '出品者の承認をお待ちください。';
   }
+  if (entry.status === 'approved' && !preview.value && entry.handoverMethod === 'in-person' && entry.handover
+    && entry.direction === 'incoming') {
+    return '受け渡し後に、申請者が取引の完了を確認します。';
+  }
   if (entry.status === 'approved' && preview.value) {
     return entry.handover ? 'アイテムを受け渡したら、完了を確認してください。' : '受け渡しの日時と場所を入力してください。';
   }
@@ -107,6 +114,9 @@ const nextStep = computed(() => {
 const notice = ref('');
 const actionError = ref('');
 const updating = ref(false);
+const savingMeeting = ref(false);
+const meetingNotice = ref('');
+const meetingError = ref('');
 const pendingStatus = ref('');
 const pendingAction = computed(() => transactionActions[pendingStatus.value]);
 const confirmation = ref(null);
@@ -133,7 +143,9 @@ async function confirmStatus() {
     if (preview.value) {
       store.commit('transactions/changeStatus', { id, status: nextStatus });
     } else {
-      const result = await itemTransactionsApi.updateStatus(id, nextStatus, uid);
+      const result = nextStatus === 'completed'
+        ? await itemTransactionsApi.completeHandover(id, uid)
+        : await itemTransactionsApi.updateStatus(id, nextStatus, uid);
       if (!isCurrent()) return;
       if (!result || result.uid !== id || result.status !== nextStatus) {
         throw new Error('取引更新の応答形式が不正です。');
@@ -154,6 +166,38 @@ async function confirmStatus() {
     }
   } finally {
     updating.value = false;
+  }
+}
+
+async function saveMeeting({ dateTime, place }) {
+  if (savingMeeting.value || updating.value) return;
+  const id = transaction.value.id;
+  const uid = store.state.auth.firebaseUid;
+  const isCurrent = () => id === route.params.id && uid === store.state.auth.firebaseUid;
+  meetingNotice.value = '';
+  meetingError.value = '';
+  savingMeeting.value = true;
+
+  try {
+    if (preview.value) {
+      store.commit('transactions/saveHandover', { id, dateTime, place });
+    } else {
+      const result = await itemTransactionsApi.saveMeeting(id, {
+        meetingAt: `${dateTime}+09:00`,
+        meetingPlace: place,
+      }, uid);
+      if (!isCurrent()) return;
+      if (!result || result.uid !== id || !result.meetingAt) throw new Error('予定の応答形式が不正です。');
+      serverTransaction.value = itemTransactionView(result);
+    }
+    meetingNotice.value = '受け渡しの予定を保存しました。';
+  } catch (error) {
+    if (isCurrent()) {
+      meetingError.value = error.type === 'VALIDATION_FAILED' ? 'これからの日時と待ち合わせ場所を入力してください。'
+        : error.status && error.status < 500 ? error.message : '受け渡しの予定を保存できませんでした。';
+    }
+  } finally {
+    savingMeeting.value = false;
   }
 }
 </script>
@@ -195,7 +239,15 @@ async function confirmStatus() {
             </dl>
           </section>
 
-          <TransactionHandover v-if="preview" class="detail-card" :transaction="transaction"/>
+          <TransactionHandover
+            v-if="preview || transaction.handoverMethod === 'in-person'"
+            class="detail-card"
+            :transaction="transaction"
+            :saving="savingMeeting || updating"
+            :notice="meetingNotice"
+            :error="meetingError"
+            @save="saveMeeting"
+          />
           <section v-else class="detail-card" aria-labelledby="transaction-handover">
             <h2 id="transaction-handover">受け渡し方法</h2>
             <dl class="transaction-facts">
@@ -232,6 +284,7 @@ async function confirmStatus() {
                 :key="action"
                 type="button"
                 :class="action === 'approved' || action === 'completed' ? 'primary-button' : 'secondary-button'"
+                :disabled="savingMeeting || updating"
                 @click="askToChangeStatus(action)"
               >{{ transactionActions[action].label }}</button>
             </div>

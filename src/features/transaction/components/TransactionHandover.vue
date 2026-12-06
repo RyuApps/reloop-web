@@ -1,32 +1,28 @@
 <script setup>
-import { computed, ref } from 'vue';
-import { useStore } from 'vuex';
+import { computed, ref, watch } from 'vue';
 
-const props = defineProps({ transaction: { type: Object, required: true } });
-const store = useStore();
+const props = defineProps({
+  transaction: { type: Object, required: true },
+  saving: { type: Boolean, default: false },
+  notice: { type: String, default: '' },
+  error: { type: String, default: '' },
+});
+const emit = defineEmits(['save']);
 const handoverMessage = computed(() => {
   if (props.transaction.status === 'pending') return '申請が承認されたら、日時と場所を調整できます。';
   if (props.transaction.status === 'approved') return '受け渡しの予定はまだ登録されていません。';
   return '登録された受け渡しの予定はありません。';
 });
-const initialHandover = props.transaction.handover;
-const dateTime = ref(initialHandover ? initialHandover.dateTime : '');
-const place = ref(initialHandover ? initialHandover.place : '');
-const handoverNotice = ref('');
+const dateTime = ref('');
+const place = ref('');
+
+watch(() => props.transaction.handover, (handover) => {
+  dateTime.value = handover ? handover.dateTime : '';
+  place.value = handover ? handover.place : '';
+}, { immediate: true });
 
 function saveHandover() {
-  const location = place.value.trim();
-  if (!location) {
-    handoverNotice.value = '受け渡し場所を入力してください。';
-    return;
-  }
-  store.commit('transactions/saveHandover', { id: props.transaction.id, dateTime: dateTime.value, place: location });
-  const saved = props.transaction.handover;
-  if (saved && saved.dateTime === dateTime.value && saved.place === location) {
-    handoverNotice.value = '受け渡しの予定を保存しました。';
-  } else {
-    handoverNotice.value = '受け渡しの予定を保存できませんでした。';
-  }
+  if (!props.saving && place.value.trim()) emit('save', { dateTime: dateTime.value, place: place.value.trim() });
 }
 </script>
 
@@ -34,22 +30,25 @@ function saveHandover() {
   <section aria-labelledby="handover-title">
     <h2 id="handover-title">受け渡しの予定</h2>
     <dl v-if="transaction.handover" class="transaction-facts">
-      <div><dt>日時</dt><dd><time :datetime="transaction.handover.dateTime">{{ transaction.handover.dateTime.replace('T', ' ') }}</time></dd></div>
+      <div><dt>日時</dt><dd><time :datetime="transaction.handover.timestamp || transaction.handover.dateTime">{{ transaction.handover.dateLabel || transaction.handover.dateTime.replace('T', ' ') }}</time></dd></div>
       <div><dt>場所</dt><dd>{{ transaction.handover.place }}</dd></div>
     </dl>
     <p v-else class="handover-empty">{{ handoverMessage }}</p>
     <form v-if="transaction.status === 'approved'" class="handover-form" @submit.prevent="saveHandover">
       <label>
-        日時
-        <input v-model="dateTime" type="datetime-local" required>
+        日時（日本時間）
+        <input v-model="dateTime" type="datetime-local" :disabled="saving" required>
       </label>
       <label>
         場所
-        <input v-model="place" maxlength="100" placeholder="例：駅の改札前" required>
+        <input v-model="place" maxlength="256" :disabled="saving" placeholder="例：駅の改札前" required>
       </label>
-      <button class="primary-button" type="submit">{{ transaction.handover ? '予定を更新する' : '予定を保存する' }}</button>
+      <button class="primary-button" type="submit" :disabled="saving || !place.trim()">
+        {{ saving ? '保存中…' : transaction.handover ? '予定を更新する' : '予定を保存する' }}
+      </button>
     </form>
-    <p v-if="handoverNotice" class="notice" role="status">{{ handoverNotice }}</p>
+    <p v-if="error" class="notice error" role="alert">{{ error }}</p>
+    <p v-else-if="notice" class="notice" role="status">{{ notice }}</p>
   </section>
 </template>
 
@@ -91,6 +90,10 @@ dd {
 
 .notice {
   margin-top: 10px;
+}
+
+.error {
+  color: #983e39;
 }
 
 .handover-form {
