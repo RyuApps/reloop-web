@@ -5,6 +5,10 @@ export const metadataApi = {
     return request('/api/metadata/item-categories');
   },
 
+  listTransactionSections() {
+    return request('/api/metadata/transaction-sections');
+  },
+
   listListingStatuses() {
     return request('/api/metadata/listing-statuses');
   },

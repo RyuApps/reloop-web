@@ -5,6 +5,7 @@ import ItemPhoto from '../../item/components/ItemPhoto.vue';
 defineProps({
   transaction: { type: Object, required: true },
   item: { type: Object, required: true },
+  returnQuery: { type: Object, default: () => ({}) },
 });
 </script>
 
@@ -19,12 +20,12 @@ defineProps({
         <span aria-hidden="true"> ・ </span>
         {{ transaction.person }}さん{{ transaction.direction === 'incoming' ? 'からの申請' : 'への申請' }}
         <span aria-hidden="true"> ・ </span>
-        <time :datetime="transaction.date">{{ transaction.date.replace(/-/g, '/') }}</time>
+        <time :datetime="transaction.date">{{ transaction.dateLabel }}</time>
       </p>
     </div>
     <RouterLink
       class="transaction-link"
-      :to="{ name: 'transaction-detail', params: { id: transaction.id } }"
+      :to="{ name: 'transaction-detail', params: { id: transaction.id }, query: returnQuery }"
       :aria-label="item.name + 'の取引詳細'"
     >
       取引の詳細

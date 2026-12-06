@@ -4,7 +4,7 @@ import { computed } from 'vue';
 const props = defineProps({ transaction: { type: Object, required: true } });
 
 const steps = computed(() => {
-  const { status, direction, handover } = props.transaction;
+  const { status, direction, handover, handoverMethod } = props.transaction;
   const application = {
     label: direction === 'incoming' ? '申請を受け付けました' : '申請を送りました',
     state: 'done',
@@ -22,11 +22,11 @@ const steps = computed(() => {
     application,
     approval,
     {
-      label: '日時・場所の調整',
+      label: handoverMethod === 'shipping' ? '配送の準備' : '日時・場所の調整',
       state: status === 'completed' || handover ? 'done' : status === 'approved' ? 'current' : 'upcoming',
     },
     {
-      label: '受け渡し完了',
+      label: handoverMethod === 'shipping' ? '受取確認' : '受け渡し完了',
       state: status === 'completed' ? 'done' : handover ? 'current' : 'upcoming',
     },
   ];

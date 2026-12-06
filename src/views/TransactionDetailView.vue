@@ -1,8 +1,11 @@
 <script setup>
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 
+import { itemTransactionsApi } from '../api/itemTransactions';
+import { useListingCategories } from '../features/item/useListingCategories';
+import { itemTransactionView } from '../features/transaction/itemTransactionView';
 import ItemPhoto from '../features/item/components/ItemPhoto.vue';
 import { listingSamples } from '../features/item/listingSamples';
 import SellerAvatar from '../features/item/components/SellerAvatar.vue';
@@ -20,10 +23,47 @@ const actionLabels = {
 };
 const route = useRoute();
 const store = useStore();
-const transaction = computed(() => store.state.transactions.entries.find(({ id }) => id === route.params.id));
-const item = computed(() => transaction.value && listingSamples.find(({ id }) => id === transaction.value.itemId));
-const actions = computed(() => transaction.value ? allowedTransactionStatuses(transaction.value) : []);
-const backQuery = computed(() => transaction.value ? { view: transactionSection(transaction.value) } : {});
+const { categories } = useListingCategories();
+const preview = computed(() => store.state.transactions.entries.find(({ id }) => id === route.params.id));
+const serverTransaction = ref(null);
+const status = ref('loading');
+let version = 0;
+const transaction = computed(() => preview.value || serverTransaction.value);
+const item = computed(() => {
+  if (preview.value) return listingSamples.find(({ id }) => id === preview.value.itemId);
+  if (!serverTransaction.value) return null;
+  const listing = serverTransaction.value.item;
+  const category = categories.value.find(({ id }) => id === listing.category);
+  return { ...listing, category: category ? category.label : '' };
+});
+const actions = computed(() => preview.value ? allowedTransactionStatuses(preview.value) : []);
+const backQuery = computed(() => {
+  if (route.query.view || route.query.page) return { view: route.query.view, page: route.query.page };
+  return transaction.value ? { view: transactionSection(transaction.value) } : {};
+});
+const dateLabel = computed(() => preview.value ? preview.value.date.replace(/-/g, '/') : transaction.value.dateLabel);
+
+async function loadTransaction() {
+  const current = ++version;
+  const id = route.params.id;
+  const uid = store.state.auth.firebaseUid;
+  const isCurrent = () => current === version && id === route.params.id && uid === store.state.auth.firebaseUid;
+  serverTransaction.value = null;
+  status.value = 'loading';
+  if (preview.value || !uid) return;
+  try {
+    const result = await itemTransactionsApi.getDetail(id, uid);
+    if (!isCurrent()) return;
+    if (!result || result.uid !== id) throw new Error('取引詳細の応答形式が不正です。');
+    serverTransaction.value = itemTransactionView(result);
+    status.value = 'ready';
+  } catch (error) {
+    if (isCurrent()) status.value = error.status === 404 ? 'missing' : 'error';
+  }
+}
+
+watch([() => route.params.id, () => store.state.auth.firebaseUid], loadTransaction, { immediate: true });
+onBeforeUnmount(() => { version++; });
 const nextStep = computed(() => {
   const entry = transaction.value;
   if (!entry) return '';
@@ -66,7 +106,7 @@ async function confirmStatus() {
     <header class="detail-header">
       <div>
         <h1>取引詳細</h1>
-        <p v-if="transaction">{{ transaction.direction === 'incoming' ? '届いた申請' : '送った申請' }} ・ <time :datetime="transaction.date">{{ transaction.date.replace(/-/g, '/') }}</time></p>
+        <p v-if="transaction">{{ transaction.direction === 'incoming' ? '届いた申請' : '送った申請' }} ・ <time :datetime="transaction.date">{{ dateLabel }}</time></p>
       </div>
       <TransactionStatusBadge v-if="transaction && item" :status="transaction.status" show-dot/>
     </header>
@@ -76,22 +116,37 @@ async function confirmStatus() {
         <div class="detail-column">
           <section class="detail-card" aria-labelledby="transaction-item">
             <h2 id="transaction-item">取引アイテム</h2>
-            <RouterLink class="item-link" :to="{ name: 'item-detail', params: { id: item.id } }">
+            <component
+              :is="preview || item.published ? 'RouterLink' : 'div'"
+              class="item-link"
+              :to="preview || item.published ? { name: 'item-detail', params: { id: item.id } } : undefined"
+            >
               <div class="item-cover"><ItemPhoto :item="item"/></div>
               <div>
                 <span class="trade-type">{{ item.type === 'exchange' ? '物々交換' : '無償譲渡' }}</span>
                 <strong>{{ item.name }}</strong>
-                <p>{{ item.category }} ・ {{ item.area }}</p>
+                <p v-if="item.category || item.area">{{ [item.category, item.area].filter(Boolean).join(' ・ ') }}</p>
               </div>
-              <span class="item-arrow" aria-hidden="true">›</span>
-            </RouterLink>
+              <span v-if="preview || item.published" class="item-arrow" aria-hidden="true">›</span>
+            </component>
 
             <dl v-if="transaction.exchangeItem" class="transaction-facts exchange-item">
               <div><dt>交換アイテム</dt><dd>{{ transaction.exchangeItem }}</dd></div>
             </dl>
           </section>
 
-          <TransactionHandover class="detail-card" :transaction="transaction"/>
+          <TransactionHandover v-if="preview" class="detail-card" :transaction="transaction"/>
+          <section v-else class="detail-card" aria-labelledby="transaction-handover">
+            <h2 id="transaction-handover">受け渡し方法</h2>
+            <dl class="transaction-facts">
+              <div><dt>方法</dt><dd>{{ transaction.handoverMethod === 'shipping' ? '配送' : '直接手渡し' }}</dd></div>
+              <div v-if="transaction.shippingFeeLabel"><dt>送料の負担</dt><dd>{{ transaction.shippingFeeLabel }}</dd></div>
+            </dl>
+          </section>
+          <section v-if="transaction.applicationMessage" class="detail-card" aria-labelledby="application-message">
+            <h2 id="application-message">申し込みメッセージ</h2>
+            <p class="application-message">{{ transaction.applicationMessage }}</p>
+          </section>
         </div>
 
         <div class="detail-column">
@@ -100,7 +155,7 @@ async function confirmStatus() {
           <section class="detail-card" aria-labelledby="partner-title">
             <h2 id="partner-title">取引相手</h2>
             <div class="transaction-partner">
-              <SellerAvatar :name="transaction.person" decorative/>
+              <SellerAvatar :name="transaction.person" :src="transaction.avatarUrl || ''" decorative/>
               <div>
                 <strong>{{ transaction.person }}さん</strong>
                 <p>{{ transaction.direction === 'incoming' ? '申請者' : '出品者' }}</p>
@@ -135,6 +190,16 @@ async function confirmStatus() {
       </dialog>
     </template>
 
+    <template v-else-if="status === 'loading'">
+      <span class="visually-hidden" role="status">取引詳細を読み込み中…</span>
+      <div class="detail-panels" aria-hidden="true">
+        <div v-for="panel in 2" :key="panel" class="detail-card detail-skeleton"><span/><span/><span/></div>
+      </div>
+    </template>
+    <section v-else-if="status === 'error'" class="detail-card">
+      <h2 role="alert">取引を読み込めませんでした</h2>
+      <button class="secondary-button" type="button" @click="loadTransaction">再読み込み</button>
+    </section>
     <section v-else class="detail-card">
       <h2>取引が見つかりません</h2>
       <p class="notice">取引一覧から項目を選び直してください。</p>
@@ -205,6 +270,29 @@ h2 {
   padding: clamp(15px, 2.5vw, 24px);
   border-radius: 14px;
   background: #fff;
+}
+
+.application-message {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.detail-skeleton {
+  display: grid;
+  gap: 14px;
+}
+
+.detail-skeleton span {
+  width: 65%;
+  height: 14px;
+  border-radius: 6px;
+  background: #e8efe7;
+}
+
+.detail-skeleton span:first-child {
+  width: 38%;
+  height: 22px;
 }
 
 .action-row {
@@ -294,6 +382,29 @@ h2 {
 
 dt { color: var(--reloop-muted); }
 dd { margin: 0; overflow-wrap: anywhere; }
+
+.application-message {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.detail-skeleton {
+  display: grid;
+  gap: 14px;
+}
+
+.detail-skeleton span {
+  width: 65%;
+  height: 14px;
+  border-radius: 6px;
+  background: #e8efe7;
+}
+
+.detail-skeleton span:first-child {
+  width: 38%;
+  height: 22px;
+}
 
 .action-row { margin-top: 12px; }
 
