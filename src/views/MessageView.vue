@@ -1,5 +1,6 @@
 <script setup>
-import { computed, nextTick, reactive, ref } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
+import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 
 import SellerAvatar from '../features/item/components/SellerAvatar.vue';
@@ -7,10 +8,12 @@ import { listingSamples } from '../features/item/listingSamples';
 import MessageThread from '../features/message/components/MessageThread.vue';
 
 const store = useStore();
+const route = useRoute();
 const itemsById = new Map(listingSamples.map((item) => [item.id, item]));
 const activeId = ref('');
 const mobileThread = ref(false);
 const thread = ref(null);
+const conversationTitle = ref(null);
 const drafts = reactive({});
 let lastConversationButton;
 const draft = computed({
@@ -46,8 +49,14 @@ async function openConversation(id, button) {
 async function closeConversation() {
   mobileThread.value = false;
   await nextTick();
-  if (lastConversationButton) lastConversationButton.focus();
+  const target = lastConversationButton || conversationTitle.value;
+  if (target) target.focus();
 }
+
+onMounted(() => {
+  const id = route.query.conversation;
+  if (conversations.value.some((conversation) => conversation.id === id)) openConversation(id, null);
+});
 
 function sendMessage(text) {
   store.commit('messages/sendMessage', { id: activeId.value, text });
@@ -59,7 +68,7 @@ function sendMessage(text) {
     <h1>メッセージ</h1>
     <div class="message-layout" :class="{ 'show-thread': mobileThread }">
       <section class="conversation-panel" aria-labelledby="conversation-title">
-        <h2 id="conversation-title">会話一覧</h2>
+        <h2 id="conversation-title" ref="conversationTitle" tabindex="-1">会話一覧</h2>
         <ul>
           <li v-for="conversation in conversations" :key="conversation.id">
             <button

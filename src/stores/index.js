@@ -1,6 +1,7 @@
 import { createStore } from 'vuex';
 
 import messages from '../features/message/messageStore';
+import notifications from '../features/notification/notificationStore';
 import transactions from '../features/transaction/transactionStore';
 import user from '../features/user/profileStore';
 
@@ -29,6 +30,6 @@ export default createStore({
       else state.favoriteIds.splice(index, 1);
     },
   },
-  modules: { messages, transactions, user },
+  modules: { messages, notifications, transactions, user },
   strict: process.env.NODE_ENV !== 'production',
 });

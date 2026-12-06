@@ -8,6 +8,7 @@ const route = useRoute();
 const router = useRouter();
 const activeMenu = computed(() => {
   if (route.name === 'member-profile') return 'profile';
+  if (route.name === 'notifications') return 'notifications';
   if (route.name === 'messages') return 'messages';
   if (route.name === 'transaction-list' || route.name === 'transaction-detail') return 'transactions';
   if (route.name === 'my-listings' || route.name === 'item-edit') return 'listings';
@@ -17,6 +18,7 @@ const activeMenu = computed(() => {
 });
 
 function selectNavigation(id) {
+  if (id === 'notifications') return router.push({ name: 'notifications' });
   if (id === 'messages') return router.push({ name: 'messages' });
   if (id === 'transactions') return router.push({ name: 'transaction-list' });
   if (id === 'listings') return router.push({ name: 'my-listings' });

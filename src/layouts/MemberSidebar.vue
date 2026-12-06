@@ -6,6 +6,7 @@ import MemberAvatar from '../features/user/components/MemberAvatar.vue';
 
 const store = useStore();
 const profile = computed(() => store.state.user.profile);
+const notificationCount = computed(() => store.getters['notifications/unreadCount']);
 
 defineProps({
   activeMenu: { type: String, required: true },
@@ -28,7 +29,7 @@ const navigation = [
     entries: [
       { id: 'transactions', label: '取引管理', icon: 'M3 8h17l-4-4M21 16H4l4 4', available: true },
       { id: 'messages', label: 'メッセージ', icon: 'M4 5h16v11H9l-5 4V5ZM8 9h8M8 12h5', available: true },
-      { id: 'notifications', label: 'お知らせ', icon: 'M5 17h14l-2-3V9a5 5 0 0 0-10 0v5l-2 3Zm5 3h4' },
+      { id: 'notifications', label: 'お知らせ', icon: 'M5 17h14l-2-3V9a5 5 0 0 0-10 0v5l-2 3Zm5 3h4', available: true },
     ],
   },
   {
@@ -61,6 +62,9 @@ const navigation = [
             <path :d="entry.icon"/>
           </svg>
           {{ entry.label }}
+          <span v-if="entry.id === 'notifications' && notificationCount" class="notification-count">
+            <span class="visually-hidden">未読</span>{{ notificationCount }}
+          </span>
         </button>
       </div>
     </nav>
@@ -157,6 +161,22 @@ const navigation = [
 
 .member-nav .active {
   font-weight: 700;
+}
+
+.notification-count {
+  display: inline-grid;
+  min-width: 19px;
+  min-height: 19px;
+  flex: 0 0 auto;
+  place-items: center;
+  margin-inline-start: auto;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--reloop-green);
+  color: #fff;
+  font-size: .72rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .member-profile {
