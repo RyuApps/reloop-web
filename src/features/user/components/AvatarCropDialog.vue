@@ -3,6 +3,8 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
 import Cropper from 'cropperjs';
 import 'cropperjs/dist/cropper.css';
 
+import { compressAvatar } from '../avatarCompression';
+
 const props = defineProps({ file: { type: File, required: true } });
 const emit = defineEmits(['cancel', 'crop']);
 
@@ -10,6 +12,7 @@ const dialog = ref(null);
 const image = ref(null);
 const ready = ref(false);
 const error = ref('');
+const compressing = ref(false);
 const imageUrl = URL.createObjectURL(props.file);
 let cropper;
 
@@ -41,10 +44,15 @@ onBeforeUnmount(() => {
   URL.revokeObjectURL(imageUrl);
 });
 
-function applyCrop() {
-  if (!ready.value) return;
+async function applyCrop() {
+  if (!ready.value || compressing.value) return;
+  compressing.value = true;
+  error.value = '';
   try {
     const canvas = cropper.getCroppedCanvas({
+      width: 512,
+      height: 512,
+      fillColor: '#fff',
       maxWidth: 512,
       maxHeight: 512,
       imageSmoothingQuality: 'high',
@@ -53,15 +61,17 @@ function applyCrop() {
       error.value = '画像を切り抜けませんでした。';
       return;
     }
-    emit('crop', canvas.toDataURL('image/webp', .9));
+    emit('crop', await compressAvatar(canvas));
   } catch {
-    error.value = '画像を切り抜けませんでした。';
+    error.value = '画像を1MB未満に圧縮できませんでした。別の画像を選択してください。';
+  } finally {
+    compressing.value = false;
   }
 }
 </script>
 
 <template>
-  <dialog ref="dialog" class="crop-dialog" aria-labelledby="crop-title" @cancel.prevent="$emit('cancel')">
+  <dialog ref="dialog" class="crop-dialog" aria-labelledby="crop-title" @cancel.prevent="!compressing && $emit('cancel')">
     <h2 id="crop-title">プロフィール画像を調整</h2>
     <p class="crop-help">画像や枠をドラッグして、切り抜く範囲を調整してください。</p>
 
@@ -71,8 +81,8 @@ function applyCrop() {
 
     <p v-if="error" class="crop-error" role="alert">{{ error }}</p>
     <div class="crop-actions">
-      <button type="button" autofocus @click="$emit('cancel')">キャンセル</button>
-      <button type="button" class="apply-button" :disabled="!ready" @click="applyCrop">切り抜きを適用</button>
+      <button type="button" autofocus :disabled="compressing" @click="$emit('cancel')">キャンセル</button>
+      <button type="button" class="apply-button" :disabled="!ready || compressing" @click="applyCrop">{{ compressing ? '圧縮中…' : '切り抜きを適用' }}</button>
     </div>
   </dialog>
 </template>

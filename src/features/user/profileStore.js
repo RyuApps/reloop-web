@@ -19,6 +19,9 @@ export default {
       state.accountUid = null;
       state.profile = emptyProfile();
     },
+    setAvatar(state, avatar) {
+      state.profile.avatar = avatar;
+    },
     setProfile(state, { name, area, bio, avatar }) {
       state.profile = { name, area: area || '', bio: bio || '', avatar: avatar || '' };
     },
@@ -29,6 +32,14 @@ export default {
       const profile = await profileApi.get(uid);
       if (rootState.auth.firebaseUid !== uid) return false;
       commit('setProfile', profile);
+      return true;
+    },
+
+    async saveAvatar({ commit, rootState }, image) {
+      const uid = rootState.auth.firebaseUid;
+      const profile = await profileApi.updateAvatar(image, uid);
+      if (rootState.auth.firebaseUid !== uid) return false;
+      commit('setAvatar', profile.avatar);
       return true;
     },
 

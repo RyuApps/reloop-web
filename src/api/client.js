@@ -22,7 +22,8 @@ export async function request(path, { method = 'GET', data, authenticated = fals
     headers.Authorization = `Bearer ${await user.getIdToken()}`;
   }
 
-  if (data !== undefined) {
+  const multipart = data instanceof FormData;
+  if (data !== undefined && !multipart) {
     headers['Content-Type'] = 'application/json';
   }
   const controller = new AbortController();
@@ -31,7 +32,7 @@ export async function request(path, { method = 'GET', data, authenticated = fals
     const response = await fetch(`${baseURL}${path}`, {
       method,
       headers,
-      body: data === undefined ? undefined : JSON.stringify(data),
+      body: multipart || data === undefined ? data : JSON.stringify(data),
       signal: controller.signal,
     });
     const contentType = response.headers.get('content-type') || '';

@@ -16,12 +16,11 @@ const notice = ref('');
 const loading = ref(false);
 const loaded = ref(false);
 const saving = ref(false);
-const busy = computed(() => loading.value || saving.value);
+const uploadingAvatar = ref(false);
+const busy = computed(() => loading.value || saving.value || uploadingAvatar.value);
 const avatarTypes = ['image/jpeg', 'image/png', 'image/webp'];
-const maxAvatarBytes = 5 * 1024 * 1024;
 
 const changed = computed(() => ['name', 'area', 'bio'].some((field) => form[field] !== profile.value[field]));
-const avatarChanged = computed(() => form.avatar !== profile.value.avatar);
 
 function selectAvatar(event) {
   const [file] = event.target.files;
@@ -30,23 +29,40 @@ function selectAvatar(event) {
 
   notice.value = '';
   imageError.value = '';
-  if (!avatarTypes.includes(file.type) || file.size === 0 || file.size > maxAvatarBytes) {
-    imageError.value = 'JPEG・PNG・WebP の画像を5MB以内で選択してください。';
+  if (!avatarTypes.includes(file.type) || file.size === 0) {
+    imageError.value = 'JPEG、PNG、WebP 形式の画像を選択してください。';
     return;
   }
   cropFile.value = file;
 }
 
-async function closeCrop() {
+function closeCrop() {
   cropFile.value = null;
+  focusAvatarPicker();
+}
+
+async function focusAvatarPicker() {
   await nextTick();
   if (imagePicker.value) imagePicker.value.focus();
 }
 
-function applyAvatar(avatar) {
-  form.avatar = avatar;
-  imageError.value = '画像の変更はプレビューにのみ反映されます。';
-  closeCrop();
+async function applyAvatar(image) {
+  if (busy.value || !cropFile.value) return;
+  cropFile.value = null;
+  uploadingAvatar.value = true;
+  imageError.value = '';
+  notice.value = '';
+  try {
+    if (await store.dispatch('user/saveAvatar', image)) {
+      form.avatar = profile.value.avatar;
+      notice.value = 'プロフィール画像を更新しました。';
+    }
+  } catch {
+    imageError.value = 'プロフィール画像を更新できませんでした。再度お試しください。';
+  } finally {
+    uploadingAvatar.value = false;
+    await focusAvatarPicker();
+  }
 }
 
 function resetForm() {
@@ -116,9 +132,10 @@ async function saveProfile() {
           </div>
           <p id="profile-avatar-help" class="avatar-help">
             カメラアイコンから、プロフィール画像を変更できます。<br>
-            JPEG、PNG、WebP 形式の画像を1枚、5MB以内で選択してください。
+            JPEG、PNG、WebP 形式の画像を選択できます。切り抜き後に1MB未満に圧縮して保存します。
           </p>
         </div>
+        <p v-if="uploadingAvatar" class="avatar-help" role="status">画像を保存中…</p>
         <p v-if="imageError" class="form-error" role="alert">{{ imageError }}</p>
       </section>
 
@@ -143,7 +160,7 @@ async function saveProfile() {
       <div class="profile-actions">
         <p v-if="loading || notice" class="save-notice" role="status">{{ loading ? '読み込み中…' : notice }}</p>
         <button v-if="!loaded && !loading" type="button" class="secondary-button" @click="loadProfile">再読み込み</button>
-        <button type="button" class="secondary-button" :disabled="!loaded || busy || (!changed && !avatarChanged)" @click="resetForm">変更を元に戻す</button>
+        <button type="button" class="secondary-button" :disabled="!loaded || busy || !changed" @click="resetForm">変更を元に戻す</button>
         <button type="submit" class="primary-button" :disabled="!loaded || busy || !changed">{{ saving ? '保存中…' : '変更を保存' }}</button>
       </div>
     </form>

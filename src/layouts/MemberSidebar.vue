@@ -78,9 +78,9 @@ const navigation = [
       <button class="publish-button" type="button" @click="$emit('select', 'publish')">
         <span aria-hidden="true">＋</span> アイテムを出品
       </button>
-      <RouterLink class="member-profile" :to="{ name: 'member-profile' }" aria-label="マイプロフィール">
+      <RouterLink class="member-profile" :to="{ name: 'member-profile' }" :aria-label="`${profile.name}のプロフィール`">
         <MemberAvatar :name="profile.name" :src="profile.avatar"/>
-        <span class="profile-label">マイプロフィール</span>
+        <span class="profile-label" :title="profile.name">{{ profile.name }}</span>
       </RouterLink>
     </div>
   </aside>
@@ -202,6 +202,13 @@ const navigation = [
   gap: 9px;
   color: var(--reloop-muted);
   font-size: .87rem;
+}
+
+.profile-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .member-profile:hover,
