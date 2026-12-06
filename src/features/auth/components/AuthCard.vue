@@ -3,6 +3,7 @@ import { computed, nextTick, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 
+import LoadingSpinner from '../../../components/ui/LoadingSpinner.vue';
 import { getFirebaseAuth } from '../firebaseAuth';
 
 const modes = {
@@ -26,12 +27,16 @@ const store = useStore();
 const mode = ref(route.query.mode === 'reset' ? 'reset' : 'login');
 const email = ref('');
 const username = ref('');
-const submitting = ref(false);
+const pendingAction = ref('');
+const submitting = computed(() => Boolean(pendingAction.value));
+const formPending = computed(() => pendingAction.value === 'form');
+const googlePending = computed(() => pendingAction.value === 'google');
 const password = ref('');
 const showPassword = ref(false);
 const status = ref(route.query.session === 'unavailable' ? 'ログイン状態を確認できませんでした。' : '');
 const heading = ref(null);
 const current = computed(() => modes[mode.value]);
+const submitLabel = computed(() => mode.value === 'reset' ? '再設定メールを送る' : current.value.title);
 
 async function open(nextMode) {
   if (submitting.value) return;
@@ -59,9 +64,9 @@ const authMessages = {
 
 getFirebaseAuth().catch(() => {});
 
-async function run(action) {
+async function run(action, source = 'form') {
   if (submitting.value) return false;
-  submitting.value = true;
+  pendingAction.value = source;
   status.value = '';
   try {
     await action();
@@ -72,7 +77,7 @@ async function run(action) {
       || '認証処理を完了できませんでした。時間をおいて再度お試しください。';
     return false;
   } finally {
-    submitting.value = false;
+    pendingAction.value = '';
     password.value = '';
     showPassword.value = false;
   }
@@ -117,7 +122,7 @@ async function submit() {
 }
 
 async function signInWithGoogle() {
-  if (await run(() => store.dispatch('auth/loginWithGoogle'))) {
+  if (await run(() => store.dispatch('auth/loginWithGoogle'), 'google')) {
     await router.replace({ name: 'member-home' });
   }
 }
@@ -187,23 +192,27 @@ async function signInWithGoogle() {
         </div>
       </div>
 
-      <button type="submit" class="submit" :disabled="submitting">
-        {{ submitting ? '処理中…' : mode === 'reset' ? '再設定メールを送る' : current.title }}
+      <button type="submit" class="submit" :disabled="submitting" :aria-busy="formPending" :aria-label="submitLabel">
+        <LoadingSpinner v-if="formPending"/>
+        <span v-else>{{ submitLabel }}</span>
       </button>
       <button
         v-if="mode === 'login'"
         type="button"
         class="google-action"
+        aria-label="Google でログイン"
+        :aria-busy="googlePending"
         :disabled="submitting"
         @click="signInWithGoogle"
       >
-        <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
+        <LoadingSpinner v-if="googlePending"/>
+        <svg v-else viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
           <path fill="#4285F4" d="M43.61 24.46c0-1.36-.12-2.67-.35-3.93H24v7.43h11a9.4 9.4 0 0 1-4.08 6.16v5h6.6c3.86-3.56 6.09-8.8 6.09-14.66Z"/>
           <path fill="#34A853" d="M24 44c5.51 0 10.13-1.82 13.51-4.88l-6.6-5C29.09 35.34 26.75 36 24 36c-5.32 0-9.82-3.59-11.43-8.42H5.76v5.2A20 20 0 0 0 24 44Z"/>
           <path fill="#FBBC05" d="M12.57 27.58a12 12 0 0 1 0-7.16v-5.2H5.76a20 20 0 0 0 0 17.56l6.81-5.2Z"/>
           <path fill="#EA4335" d="M24 12c3 0 5.69 1.03 7.81 3.06l5.86-5.86A19.64 19.64 0 0 0 24 4 20 20 0 0 0 5.76 15.22l6.81 5.2C14.18 15.59 18.68 12 24 12Z"/>
         </svg>
-        <span>Google でログイン</span>
+        <span v-if="!googlePending">Google でログイン</span>
       </button>
       <p v-if="status" class="auth-status" role="status">{{ status }}</p>
     </form>
