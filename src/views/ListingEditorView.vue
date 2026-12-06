@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 
@@ -54,10 +54,15 @@ const conditionOptions = [
 ];
 const editReady = ref(false);
 const editUpdatedAt = ref(null);
+const editListingTitle = ref('');
 const loadingEdit = ref(false);
 const editError = ref('');
 const editConflict = ref(false);
 const savedEdit = ref(false);
+const withdrawn = ref(false);
+const withdrawDialog = ref(null);
+const withdrawing = ref(false);
+const withdrawError = ref('');
 let editorVersion = 0;
 const publishedItem = ref(null);
 const publishedPreviews = useListingImagePreviews(() => publishedItem.value ? publishedItem.value.images : []);
@@ -83,9 +88,14 @@ async function loadEditor() {
   errors.value = [];
   editReady.value = false;
   editUpdatedAt.value = null;
+  editListingTitle.value = '';
   editError.value = '';
   editConflict.value = false;
   savedEdit.value = false;
+  withdrawn.value = false;
+  withdrawError.value = '';
+  withdrawing.value = false;
+  if (withdrawDialog.value && withdrawDialog.value.open) withdrawDialog.value.close();
   publishedItem.value = null;
   saving.value = false;
   loadingEdit.value = isEditing.value;
@@ -115,6 +125,7 @@ async function loadEditor() {
       },
     }));
     editUpdatedAt.value = item.updatedAt;
+    editListingTitle.value = item.title;
     editReady.value = true;
   } catch (error) {
     if (version !== editorVersion) return;
@@ -126,9 +137,43 @@ async function loadEditor() {
 }
 
 watch([() => route.name, () => route.params.id, () => store.state.auth.firebaseUid], loadEditor, { immediate: true });
+onBeforeUnmount(() => {
+  editorVersion++;
+});
+
+function openWithdrawDialog() {
+  if (!editReady.value || saving.value || withdrawing.value) return;
+
+  withdrawError.value = '';
+  withdrawDialog.value.showModal();
+}
+
+async function confirmWithdrawal() {
+  if (withdrawing.value || !editReady.value) return;
+
+  const version = editorVersion;
+  const expectedUid = store.state.auth.firebaseUid;
+  withdrawing.value = true;
+  withdrawError.value = '';
+  try {
+    await itemsApi.withdraw(route.params.id, expectedUid);
+    if (version !== editorVersion || expectedUid !== store.state.auth.firebaseUid) return;
+
+    withdrawDialog.value.close();
+    withdrawn.value = true;
+    await nextTick();
+    if (feedback.value) feedback.value.focus();
+  } catch (error) {
+    if (version === editorVersion && expectedUid === store.state.auth.firebaseUid) {
+      withdrawError.value = (error.type && error.message) || '出品を取り消せませんでした。再度お試しください。';
+    }
+  } finally {
+    if (version === editorVersion) withdrawing.value = false;
+  }
+}
 
 async function saveListing() {
-  if (saving.value || editConflict.value || (isEditing.value && !editReady.value)) return;
+  if (saving.value || withdrawing.value || editConflict.value || (isEditing.value && !editReady.value)) return;
   errors.value = [];
   if (!form.images.length) errors.value.push('商品画像を1枚以上追加してください。');
   if (!form.name.trim()) errors.value.push('アイテム名を入力してください。');
@@ -268,9 +313,9 @@ async function saveListing() {
       </div>
     </section>
 
-    <section v-else-if="savedEdit" class="editor-card success-card" aria-labelledby="saved-title">
-      <h2 id="saved-title" ref="feedback" tabindex="-1">変更を保存しました</h2>
-      <p>{{ form.name }}</p>
+    <section v-else-if="savedEdit || withdrawn" class="editor-card success-card" aria-labelledby="saved-title">
+      <h2 id="saved-title" ref="feedback" tabindex="-1">{{ withdrawn ? '出品を取り消しました' : '変更を保存しました' }}</h2>
+      <p>{{ withdrawn ? editListingTitle : form.name }}</p>
       <RouterLink class="save-button" :to="{ name: 'my-listings' }">出品したアイテムへ</RouterLink>
     </section>
 
@@ -320,10 +365,26 @@ async function saveListing() {
       </div>
 
       <div class="editor-actions">
+        <button v-if="isEditing" class="withdraw-link" type="button" :disabled="saving || withdrawing" @click="openWithdrawDialog">
+          出品を取り消す
+        </button>
         <RouterLink class="cancel-link" :to="{ name: 'my-listings' }">キャンセル</RouterLink>
         <button class="save-button" type="submit" :disabled="saving || editConflict">{{ saving ? '保存中…' : isEditing ? '変更を保存する' : '出品する' }}</button>
       </div>
     </form>
+
+    <dialog ref="withdrawDialog" class="withdraw-dialog" aria-labelledby="withdraw-title"
+      @cancel.prevent="!withdrawing && withdrawDialog.close()">
+      <h2 id="withdraw-title">出品を取り消しますか？</h2>
+      <p>取り消し後は、他のユーザーから閲覧・申し込みができなくなります。</p>
+      <p v-if="withdrawError" class="withdraw-error" role="alert">{{ withdrawError }}</p>
+      <div class="editor-actions">
+        <button class="cancel-link" type="button" autofocus :disabled="withdrawing" @click="withdrawDialog.close()">戻る</button>
+        <button class="save-button withdraw-confirm" type="button" :disabled="withdrawing" @click="confirmWithdrawal">
+          {{ withdrawing ? '処理中…' : '取り消す' }}
+        </button>
+      </div>
+    </dialog>
   </div>
 </template>
 
@@ -560,6 +621,59 @@ fieldset {
 
 .cancel-link:hover {
   background: #edf5eb;
+}
+
+.withdraw-link {
+  align-self: center;
+  margin-right: auto;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: #983e39;
+  font-size: .85rem;
+}
+
+.withdraw-link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.withdraw-dialog {
+  width: min(calc(100% - 32px), 420px);
+  padding: 24px;
+  border: 0;
+  border-radius: 14px;
+  color: var(--reloop-ink);
+}
+
+.withdraw-dialog::backdrop {
+  background: #1b332580;
+}
+
+.withdraw-dialog p {
+  margin: 10px 0 16px;
+  color: var(--reloop-muted);
+  overflow-wrap: anywhere;
+}
+
+.withdraw-dialog .cancel-link {
+  background: transparent;
+}
+
+.withdraw-dialog .withdraw-error {
+  color: #983e39;
+}
+
+.withdraw-dialog .withdraw-confirm {
+  background: #983e39;
+}
+
+.withdraw-dialog .withdraw-confirm:hover:not(:disabled) {
+  background: #79302d;
+}
+
+.withdraw-dialog button:disabled,
+.withdraw-link:disabled {
+  opacity: .55;
 }
 
 .publish-complete {
