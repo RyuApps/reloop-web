@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, reactive, ref } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { useStore } from 'vuex';
 
 import AvatarCropDialog from '../features/user/components/AvatarCropDialog.vue';
@@ -13,10 +13,15 @@ const cropFile = ref(null);
 const imagePicker = ref(null);
 const imageError = ref('');
 const notice = ref('');
+const loading = ref(false);
+const loaded = ref(false);
+const saving = ref(false);
+const busy = computed(() => loading.value || saving.value);
 const avatarTypes = ['image/jpeg', 'image/png', 'image/webp'];
 const maxAvatarBytes = 5 * 1024 * 1024;
 
-const changed = computed(() => ['name', 'area', 'bio', 'avatar'].some((field) => form[field] !== profile.value[field]));
+const changed = computed(() => ['name', 'area', 'bio'].some((field) => form[field] !== profile.value[field]));
+const avatarChanged = computed(() => form.avatar !== profile.value.avatar);
 
 function selectAvatar(event) {
   const [file] = event.target.files;
@@ -40,6 +45,7 @@ async function closeCrop() {
 
 function applyAvatar(avatar) {
   form.avatar = avatar;
+  imageError.value = '画像の変更はプレビューにのみ反映されます。';
   closeCrop();
 }
 
@@ -49,15 +55,45 @@ function resetForm() {
   notice.value = '';
 }
 
-function saveProfile() {
-  if (!changed.value || !form.name.trim() || !form.area.trim()) return;
+async function loadProfile() {
+  loading.value = true;
+  notice.value = '';
+  try {
+    if (await store.dispatch('user/loadProfile')) {
+      Object.assign(form, profile.value);
+      loaded.value = true;
+    }
+  } catch {
+    notice.value = 'プロフィールを読み込めませんでした。';
+  } finally {
+    loading.value = false;
+  }
+}
 
-  const previousProfile = profile.value;
-  store.commit('user/updateProfile', form);
-  if (profile.value === previousProfile) return;
+onMounted(loadProfile);
 
-  Object.assign(form, profile.value);
-  notice.value = 'プロフィールを更新しました。';
+async function saveProfile() {
+  if (!loaded.value || busy.value || !changed.value) return;
+  const name = form.name.trim();
+  const area = form.area.trim();
+  if (!name || !area) {
+    notice.value = '表示名と地域を入力してください。';
+    return;
+  }
+
+  saving.value = true;
+  notice.value = '';
+  try {
+    if (await store.dispatch('user/saveProfile', { name, area, bio: form.bio.trim() })) {
+      Object.assign(form, profile.value);
+      imageError.value = '';
+      notice.value = 'プロフィールを更新しました。';
+    }
+  } catch {
+    notice.value = 'プロフィールを更新できませんでした。再度お試しください。';
+  } finally {
+    saving.value = false;
+  }
 }
 </script>
 
@@ -71,7 +107,7 @@ function saveProfile() {
           <div class="avatar-picker">
             <MemberAvatar class="profile-preview" :name="form.name" :src="form.avatar"/>
             <label class="avatar-edit">
-              <input ref="imagePicker" class="visually-hidden" type="file" :accept="avatarTypes.join(',')" aria-label="プロフィール画像を変更" aria-describedby="profile-avatar-help" @change="selectAvatar">
+              <input ref="imagePicker" class="visually-hidden" type="file" :disabled="!loaded || busy" :accept="avatarTypes.join(',')" aria-label="プロフィール画像を変更" aria-describedby="profile-avatar-help" @change="selectAvatar">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4 7h4l2-3h4l2 3h4a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/>
                 <circle cx="12" cy="13" r="3"/>
@@ -90,24 +126,25 @@ function saveProfile() {
         <h2 id="profile-info-title">基本情報</h2>
         <label>
           ニックネーム
-          <input v-model="form.name" :maxlength="profileLimits.name" required pattern=".*\S.*" autocomplete="nickname">
+          <input v-model="form.name" :disabled="!loaded || busy" :maxlength="profileLimits.name" required pattern=".*\S.*" autocomplete="nickname">
         </label>
         <label>
           お住まいのエリア
-          <input v-model="form.area" :maxlength="profileLimits.area" required pattern=".*\S.*" placeholder="例：世田谷区">
+          <input v-model="form.area" :disabled="!loaded || busy" :maxlength="profileLimits.area" required pattern=".*\S.*" placeholder="例：世田谷区">
           <span>市区町村まで入力してください。</span>
         </label>
         <label>
           自己紹介（任意）
-          <textarea v-model="form.bio" rows="4" :maxlength="profileLimits.bio" placeholder="趣味やリユースで大切にしていることなど"></textarea>
+          <textarea v-model="form.bio" :disabled="!loaded || busy" rows="4" :maxlength="profileLimits.bio" placeholder="趣味やリユースで大切にしていることなど"></textarea>
           <span>{{ form.bio.length }} / {{ profileLimits.bio }}</span>
         </label>
       </section>
 
       <div class="profile-actions">
-        <p v-if="notice" class="save-notice" role="status">{{ notice }}</p>
-        <button type="button" class="secondary-button" :disabled="!changed" @click="resetForm">変更を元に戻す</button>
-        <button type="submit" class="primary-button" :disabled="!changed">変更を保存</button>
+        <p v-if="loading || notice" class="save-notice" role="status">{{ loading ? '読み込み中…' : notice }}</p>
+        <button v-if="!loaded && !loading" type="button" class="secondary-button" @click="loadProfile">再読み込み</button>
+        <button type="button" class="secondary-button" :disabled="!loaded || busy || (!changed && !avatarChanged)" @click="resetForm">変更を元に戻す</button>
+        <button type="submit" class="primary-button" :disabled="!loaded || busy || !changed">{{ saving ? '保存中…' : '変更を保存' }}</button>
       </div>
     </form>
     <AvatarCropDialog v-if="cropFile" :file="cropFile" @crop="applyAvatar" @cancel="closeCrop"/>

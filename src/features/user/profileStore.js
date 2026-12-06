@@ -1,3 +1,5 @@
+import { profileApi } from '../../api/profile';
+
 export const profileLimits = { name: 30, area: 60, bio: 300 };
 
 function emptyProfile() {
@@ -17,12 +19,25 @@ export default {
       state.accountUid = null;
       state.profile = emptyProfile();
     },
-    updateProfile(state, { name, area, bio, avatar }) {
-      const fields = { name: name.trim(), area: area.trim(), bio: bio.trim() };
-      if (!fields.name || !fields.area || Object.keys(profileLimits).some((field) => fields[field].length > profileLimits[field])) {
-        return;
-      }
-      state.profile = { ...fields, avatar: avatar || state.profile.avatar };
+    setProfile(state, { name, area, bio, avatar }) {
+      state.profile = { name, area: area || '', bio: bio || '', avatar: avatar || '' };
+    },
+  },
+  actions: {
+    async loadProfile({ commit, rootState }) {
+      const uid = rootState.auth.firebaseUid;
+      const profile = await profileApi.get(uid);
+      if (rootState.auth.firebaseUid !== uid) return false;
+      commit('setProfile', profile);
+      return true;
+    },
+
+    async saveProfile({ commit, rootState }, { name, area, bio }) {
+      const uid = rootState.auth.firebaseUid;
+      const profile = await profileApi.update({ name, area, bio }, uid);
+      if (rootState.auth.firebaseUid !== uid) return false;
+      commit('setProfile', profile);
+      return true;
     },
   },
 };
