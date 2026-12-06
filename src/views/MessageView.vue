@@ -1,47 +1,133 @@
 <script setup>
-import { computed, nextTick, onMounted, reactive, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 
+import { transactionMessagesApi } from '../api/transactionMessages';
 import SellerAvatar from '../features/item/components/SellerAvatar.vue';
-import { listingSamples } from '../features/item/listingSamples';
 import MessageThread from '../features/message/components/MessageThread.vue';
 
 const store = useStore();
 const route = useRoute();
-const itemsById = new Map(listingSamples.map((item) => [item.id, item]));
+const accountUid = computed(() => store.state.auth.firebaseUid);
 const activeId = ref('');
 const mobileThread = ref(false);
 const thread = ref(null);
 const conversationTitle = ref(null);
-const drafts = reactive({});
+const drafts = reactive(Object.create(null));
+const conversations = ref([]);
+const messages = ref([]);
+const listStatus = ref('loading');
+const threadStatus = ref('loading');
+const sendingId = ref('');
+const sendError = ref('');
 let lastConversationButton;
+let session = 0;
+let threadVersion = 0;
+let listPending = false;
+let threadPending = false;
+let lastReadUid = '';
+let timer;
+
 const draft = computed({
   get: () => drafts[activeId.value] || '',
   set: (value) => { drafts[activeId.value] = value; },
 });
-const dateFormat = new Intl.DateTimeFormat('ja-JP', { month: 'numeric', day: 'numeric' });
-const timeFormat = new Intl.DateTimeFormat('ja-JP', { hour: '2-digit', minute: '2-digit' });
+const dateFormat = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric' });
+const timeFormat = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+const dayKey = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric' });
 
 function previewTime(sentAt) {
   const date = new Date(sentAt);
-  return date.toDateString() === new Date().toDateString() ? timeFormat.format(date) : dateFormat.format(date);
+  return dayKey.format(date) === dayKey.format(new Date()) ? timeFormat.format(date) : dateFormat.format(date);
 }
 
-const conversations = computed(() => store.state.messages.conversations
-  .filter(({ itemId }) => itemsById.has(itemId))
-  .map((conversation) => ({
-    ...conversation,
-    latest: conversation.messages[conversation.messages.length - 1],
-  }))
-  .sort((left, right) => new Date(right.latest.sentAt) - new Date(left.latest.sentAt)));
-const activeConversation = computed(() => conversations.value.find(({ id }) => id === activeId.value));
+const activeConversation = computed(() => {
+  const entry = conversations.value.find(({ uid }) => uid === activeId.value);
+  return entry && { id: entry.uid, person: entry.partnerName, avatarUrl: entry.partnerAvatarUrl, messages: messages.value };
+});
+const canSend = computed(() => conversations.value.some(({ uid, canSend }) => uid === activeId.value && canSend));
+
+function toMessage(entry) {
+  return { id: entry.uid, text: entry.text, sentAt: entry.sentAt, sender: entry.outgoing ? 'self' : 'partner' };
+}
+
+function isThreadVisible() {
+  return !document.hidden && (mobileThread.value || !window.matchMedia('(max-width: 850px)').matches);
+}
+
+async function loadConversations() {
+  const uid = accountUid.value;
+  if (!uid || listPending) return;
+  const current = session;
+  listPending = true;
+  try {
+    const result = await transactionMessagesApi.listConversations(uid);
+    if (current !== session || uid !== accountUid.value) return;
+    if (!Array.isArray(result)) throw new Error('会話一覧の応答形式が不正です。');
+    conversations.value = result;
+    listStatus.value = 'ready';
+    if (activeId.value && !result.some(({ uid: id }) => id === activeId.value)) {
+      activeId.value = '';
+      mobileThread.value = false;
+      threadVersion++;
+      threadPending = false;
+    }
+    const target = route.query.conversation;
+    if (!activeId.value && target && result.some(({ uid: id }) => id === target)) openConversation(target, null);
+  } catch {
+    if (current === session && uid === accountUid.value && listStatus.value !== 'ready') listStatus.value = 'error';
+  } finally {
+    if (current === session) listPending = false;
+  }
+}
+
+async function loadMessages() {
+  const uid = accountUid.value;
+  const id = activeId.value;
+  if (!uid || !id || threadPending || sendingId.value === id || !isThreadVisible()) return;
+  const version = threadVersion;
+  const isCurrent = () => version === threadVersion && uid === accountUid.value && id === activeId.value;
+  threadPending = true;
+  try {
+    const result = await transactionMessagesApi.listMessages(id, uid);
+    if (!isCurrent()) return;
+    if (!Array.isArray(result)) throw new Error('メッセージ一覧の応答形式が不正です。');
+    messages.value = result.map(toMessage);
+    threadStatus.value = 'ready';
+    const latest = [...result].reverse().find((entry) => !entry.outgoing);
+    if (latest && latest.uid !== lastReadUid && isThreadVisible()) {
+      try {
+        await transactionMessagesApi.markRead(id, latest.uid, uid);
+        if (!isCurrent()) return;
+        lastReadUid = latest.uid;
+        await loadConversations();
+      } catch {
+        // 次回の取得時に既読操作を再試行する。
+      }
+    }
+  } catch {
+    if (isCurrent() && threadStatus.value !== 'ready') threadStatus.value = 'error';
+  } finally {
+    if (isCurrent()) threadPending = false;
+  }
+}
 
 async function openConversation(id, button) {
   lastConversationButton = button;
-  activeId.value = id;
   mobileThread.value = true;
-  store.commit('messages/markRead', id);
+  if (id !== activeId.value) {
+    activeId.value = id;
+    threadVersion++;
+    threadPending = false;
+    lastReadUid = '';
+    messages.value = [];
+    threadStatus.value = 'loading';
+    sendError.value = '';
+  }
+  loadMessages();
   await nextTick();
   if (window.matchMedia('(max-width: 850px)').matches && thread.value) thread.value.focusHeading();
 }
@@ -53,14 +139,69 @@ async function closeConversation() {
   if (target) target.focus();
 }
 
-onMounted(() => {
-  const id = route.query.conversation;
-  if (conversations.value.some((conversation) => conversation.id === id)) openConversation(id, null);
-});
-
-function sendMessage(text) {
-  store.commit('messages/sendMessage', { id: activeId.value, text });
+async function sendMessage(text) {
+  const id = activeId.value;
+  const uid = accountUid.value;
+  const current = session;
+  if (!id || !uid || sendingId.value || !canSend.value || threadStatus.value !== 'ready') return;
+  sendingId.value = id;
+  sendError.value = '';
+  // 送信前に開始した取得結果で会話を上書きしない。
+  threadVersion++;
+  threadPending = false;
+  try {
+    const result = await transactionMessagesApi.send(id, text, uid);
+    if (current !== session || uid !== accountUid.value) return;
+    if (!result || !result.uid) throw new Error('送信結果の応答形式が不正です。');
+    if (drafts[id] === text || (drafts[id] || '').trim() === text) drafts[id] = '';
+    if (activeId.value === id) messages.value = [...messages.value, toMessage(result)];
+    loadConversations();
+  } catch (error) {
+    if (current === session && uid === accountUid.value && id === activeId.value) {
+      sendError.value = (error.status && error.status < 500 && error.message)
+        || 'メッセージを送信できませんでした。';
+    }
+  } finally {
+    if (current === session) sendingId.value = '';
+  }
 }
+
+function refreshVisible() {
+  if (!document.hidden) {
+    loadConversations();
+    loadMessages();
+  }
+}
+
+watch(accountUid, () => {
+  session++;
+  threadVersion++;
+  listPending = false;
+  threadPending = false;
+  sendingId.value = '';
+  conversations.value = [];
+  messages.value = [];
+  activeId.value = '';
+  mobileThread.value = false;
+  lastReadUid = '';
+  lastConversationButton = null;
+  sendError.value = '';
+  listStatus.value = 'loading';
+  threadStatus.value = 'loading';
+  Object.keys(drafts).forEach((id) => { delete drafts[id]; });
+  loadConversations();
+}, { immediate: true });
+
+onMounted(() => {
+  timer = window.setInterval(refreshVisible, 5000);
+  document.addEventListener('visibilitychange', refreshVisible);
+});
+onBeforeUnmount(() => {
+  session++;
+  threadVersion++;
+  window.clearInterval(timer);
+  document.removeEventListener('visibilitychange', refreshVisible);
+});
 </script>
 
 <template>
@@ -69,22 +210,32 @@ function sendMessage(text) {
     <div class="message-layout" :class="{ 'show-thread': mobileThread }">
       <section class="conversation-panel" aria-labelledby="conversation-title">
         <h2 id="conversation-title" ref="conversationTitle" tabindex="-1">会話一覧</h2>
-        <ul>
-          <li v-for="conversation in conversations" :key="conversation.id">
+        <template v-if="listStatus === 'loading'">
+          <span class="visually-hidden" role="status">会話を読み込み中…</span>
+          <ul class="conversation-skeleton" aria-hidden="true">
+            <li v-for="row in 4" :key="row"><span/><div><span/><span/></div></li>
+          </ul>
+        </template>
+        <div v-else-if="listStatus === 'error'" class="conversation-state">
+          <p role="alert">会話を読み込めませんでした。</p>
+          <button type="button" @click="loadConversations">再読み込み</button>
+        </div>
+        <p v-else-if="!conversations.length" class="conversation-state">取引が成立すると、ここに会話が表示されます。</p>
+        <ul v-else>
+          <li v-for="conversation in conversations" :key="conversation.uid">
             <button
               type="button"
               class="conversation"
-              :aria-pressed="activeId === conversation.id"
-              @click="openConversation(conversation.id, $event.currentTarget)"
+              :aria-pressed="activeId === conversation.uid"
+              @click="openConversation(conversation.uid, $event.currentTarget)"
             >
-              <SellerAvatar :name="conversation.person" decorative/>
+              <SellerAvatar :name="conversation.partnerName" :src="conversation.partnerAvatarUrl || ''" decorative/>
               <span class="conversation-copy">
                 <span class="conversation-heading">
-                  <strong>{{ conversation.person }}さん</strong>
-                  <time :datetime="conversation.latest.sentAt">{{ previewTime(conversation.latest.sentAt) }}</time>
+                  <strong>{{ conversation.partnerName }}さん</strong>
+                  <time v-if="conversation.latestSentAt" :datetime="conversation.latestSentAt">{{ previewTime(conversation.latestSentAt) }}</time>
                 </span>
-                <span class="conversation-item">{{ itemsById.get(conversation.itemId).name }}</span>
-                <span class="last-message">{{ conversation.latest.text }}</span>
+                <span class="last-message">{{ conversation.latestText || 'メッセージはまだありません' }}</span>
               </span>
               <span v-if="conversation.unread" class="unread"><span class="visually-hidden">未読</span></span>
             </button>
@@ -98,7 +249,11 @@ function sendMessage(text) {
         ref="thread"
         v-model:draft="draft"
         :conversation="activeConversation"
-        :item="itemsById.get(activeConversation.itemId)"
+        :can-send="canSend"
+        :status="threadStatus"
+        :sending="Boolean(sendingId)"
+        :error="sendError"
+        @retry="loadMessages"
         @back="closeConversation"
         @send="sendMessage"
       />
@@ -151,6 +306,42 @@ h1 {
   margin: 4px 10px 13px;
   font-size: .94rem;
   font-weight: 750;
+}
+
+.conversation-skeleton li {
+  display: grid;
+  min-height: 76px;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 11px;
+  padding: 9px 10px;
+}
+
+.conversation-skeleton span {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: #e8efe7;
+}
+
+.conversation-skeleton li > span {
+  height: 40px;
+  border-radius: 50%;
+}
+
+.conversation-skeleton li div span:first-child {
+  width: 52%;
+  margin-bottom: 7px;
+}
+
+.conversation-skeleton li div span:last-child {
+  width: 72%;
+}
+
+.conversation-state {
+  margin: 10px;
+  color: var(--reloop-muted);
+  font-size: .85rem;
 }
 
 .conversation-panel ul {
@@ -213,21 +404,15 @@ h1 {
 }
 
 .conversation-heading strong,
-.conversation-item,
 .last-message {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.conversation-item,
 .last-message {
   color: var(--reloop-muted);
   font-size: .76rem;
-}
-
-.conversation-item {
-  color: var(--reloop-green);
 }
 
 .last-message {

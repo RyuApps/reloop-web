@@ -34,6 +34,7 @@ export function itemTransactionView(entry) {
     direction: entry.direction,
     date: entry.createdAt,
     dateLabel: dateTimeFormat.format(new Date(entry.createdAt)),
+    partnerUid: entry.partnerUid,
     person: entry.partnerName,
     avatarUrl: entry.partnerAvatarUrl || '',
     exchangeItem: entry.offeredItemTitle,

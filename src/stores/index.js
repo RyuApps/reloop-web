@@ -2,7 +2,6 @@ import { createStore } from 'vuex';
 
 import favorites from '../features/item/favoriteStore';
 import auth from '../features/auth/authStore';
-import messages from '../features/message/messageStore';
 import notifications from '../features/notification/notificationStore';
 import transactions from '../features/transaction/transactionStore';
 import user from '../features/user/profileStore';
@@ -18,7 +17,6 @@ export default createStore({
     clearMemberPreview(state) {
       state.favoriteIds = [];
       state.previewListings = [];
-      state.messages = messages.state();
       state.notifications = notifications.state();
       state.transactions = transactions.state();
     },
@@ -39,6 +37,6 @@ export default createStore({
       else state.favoriteIds.splice(index, 1);
     },
   },
-  modules: { auth, favorites, messages, notifications, transactions, user },
+  modules: { auth, favorites, notifications, transactions, user },
   strict: process.env.NODE_ENV !== 'production',
 });
