@@ -320,7 +320,7 @@ function goBack() {
   align-items: center;
   gap: 6px;
   margin: 0 0 12px;
-  color: var(--reloop-muted);
+  color: var(--reloop-placeholder);
   font-size: .88rem;
   font-weight: 500;
 }
@@ -354,7 +354,7 @@ function goBack() {
 }
 
 .seller-arrow {
-  color: var(--reloop-muted);
+  color: var(--reloop-placeholder);
   font-size: 1.3rem;
   line-height: 1;
 }
@@ -366,7 +366,7 @@ function goBack() {
   margin: 14px 0 0;
   padding-top: 12px;
   border-top: 1px solid #e7ede6;
-  color: var(--reloop-muted);
+  color: var(--reloop-placeholder);
   font-size: .85rem;
 }
 
@@ -385,7 +385,7 @@ function goBack() {
 }
 
 .seller-area {
-  color: var(--reloop-muted);
+  color: var(--reloop-placeholder);
   font-size: .8rem;
 }
 

@@ -211,7 +211,7 @@ h1 {
   align-items: center;
   gap: 5px 12px;
   margin: -6px 0 12px;
-  color: var(--reloop-muted);
+  color: var(--reloop-placeholder);
   font-size: .83rem;
 }
 
@@ -244,7 +244,7 @@ dt {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  color: var(--reloop-muted);
+  color: var(--reloop-placeholder);
   font-weight: 500;
 }
 
@@ -305,7 +305,7 @@ dd {
 
 .action-notice {
   margin: 8px 0 0;
-  color: var(--reloop-muted);
+  color: var(--reloop-placeholder);
   font-size: .85rem;
 }
 
@@ -313,7 +313,7 @@ dd {
   display: flex;
   justify-content: flex-end;
   margin-top: 14px;
-  color: var(--reloop-muted);
+  color: var(--reloop-placeholder);
   font-size: .8rem;
 }
 
