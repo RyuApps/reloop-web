@@ -45,10 +45,6 @@ onBeforeUnmount(() => {
 const showFavoriteFeedback = computed(() => route.query.view === 'favorites'
   || route.name === 'item-search' || route.name === 'item-detail');
 
-function retryFavorites() {
-  store.dispatch('favorites/load', store.state.auth.firebaseUid);
-}
-
 const activeMenu = computed(() => {
   if (route.name === 'help-center') return 'help';
   if (route.name === 'settings') return 'settings';
@@ -81,9 +77,8 @@ function selectNavigation(id) {
   <div class="member-layout">
     <MemberSidebar :active-menu="activeMenu" @select="selectNavigation"/>
     <div :key="$route.name === 'seller-profile' ? $route.path : $route.fullPath" class="member-panel">
-      <div v-if="showFavoriteFeedback && store.state.favorites.status === 'error'" class="favorite-feedback">
+      <div v-if="$route.query.view !== 'favorites' && showFavoriteFeedback && store.state.favorites.status === 'error'" class="favorite-feedback">
         <p role="alert">お気に入りを読み込めませんでした。</p>
-        <button type="button" @click="retryFavorites">再読み込み</button>
       </div>
       <p v-else-if="showFavoriteFeedback && store.state.favorites.error" class="favorite-feedback" role="alert">
         {{ store.state.favorites.error }}

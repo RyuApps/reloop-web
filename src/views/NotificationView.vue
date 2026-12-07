@@ -1,12 +1,18 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useStore } from 'vuex';
 
 import NotificationRow from '../features/notification/components/NotificationRow.vue';
 
+import { usePageLoadError } from '../router/usePageLoadError';
+
+const { showPageLoadError } = usePageLoadError();
 const store = useStore();
 const unreadOnly = ref(false);
 const inbox = computed(() => store.state.notifications);
+watch(() => inbox.value.status, (status) => {
+  if (status === 'error') showPageLoadError('お知らせを読み込めませんでした');
+});
 const unreadCount = computed(() => store.getters['notifications/unreadCount']);
 const entries = computed(() => inbox.value.entries.filter(({ unread }) => !unreadOnly.value || unread));
 const dateFormat = new Intl.DateTimeFormat('ja-JP', {
@@ -45,10 +51,6 @@ const dateFormat = new Intl.DateTimeFormat('ja-JP', {
         <li v-for="entry in 3" :key="entry" class="notification-skeleton"><span/><div><span/><span/></div></li>
       </ul>
     </template>
-    <div v-else-if="inbox.status === 'error'" class="notification-empty">
-      <p role="alert">お知らせを読み込めませんでした。</p>
-      <button class="read-button" type="button" @click="store.dispatch('notifications/load')">再読み込み</button>
-    </div>
     <ul v-else-if="entries.length" class="notification-list" aria-label="お知らせ一覧">
       <li v-for="entry in entries" :key="entry.id">
         <NotificationRow
@@ -59,7 +61,7 @@ const dateFormat = new Intl.DateTimeFormat('ja-JP', {
       </li>
     </ul>
 
-    <p v-else class="notification-empty" role="status">
+    <p v-else-if="inbox.status === 'ready'" class="notification-empty" role="status">
       {{ unreadOnly ? '未読のお知らせはありません。' : 'お知らせはありません。' }}
     </p>
   </div>

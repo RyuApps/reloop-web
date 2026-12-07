@@ -8,11 +8,13 @@ import ListingSuccessView from '../features/item/components/ListingSuccessView.v
 import OwnedListingCard from '../features/item/components/OwnedListingCard.vue';
 import { useListingCategories } from '../features/item/useListingCategories';
 
+import { usePageLoadError } from '../router/usePageLoadError';
+
+const { showPageLoadError, retryFilters } = usePageLoadError();
 const store = useStore();
 const statusFilters = ref([]);
-const statusFiltersFailed = ref(false);
-const selectedStatus = ref('all');
-const page = ref(1);
+const selectedStatus = ref(retryFilters ? retryFilters.status : 'all');
+const page = ref(retryFilters ? retryFilters.page : 1);
 const listings = ref([]);
 const totalPages = ref(0);
 const totalElements = ref(0);
@@ -44,19 +46,18 @@ const visibleListings = computed(() => listings.value.map((listing) => ({
 })));
 
 async function loadStatusFilters() {
-  statusFiltersFailed.value = false;
   try {
     const options = await metadataApi.listListingStatuses();
     if (!Array.isArray(options)) throw new Error('出品状態一覧の形式が正しくありません。');
     statusFilters.value = options;
   } catch {
-    statusFiltersFailed.value = true;
+    showPageLoadError('出品状態を読み込めませんでした', { status: selectedStatus.value, page: page.value });
   }
 }
 
 onMounted(loadStatusFilters);
 
-async function loadListings() {
+async function loadListings(allowErrorPage = true) {
   const version = ++requestVersion;
   const expectedUid = store.state.auth.firebaseUid;
   const requestedPage = page.value;
@@ -85,7 +86,11 @@ async function loadListings() {
     totalPages.value = result.totalPages;
     totalElements.value = result.totalElements;
   } catch {
-    if (isCurrentRequest()) loadFailed.value = true;
+    if (isCurrentRequest()) {
+      if (allowErrorPage) showPageLoadError('出品一覧を読み込めませんでした', { status: requestedStatus, page: requestedPage });
+      else relistError.value = '再出品後の一覧を更新できませんでした。';
+      loadFailed.value = true;
+    }
   } finally {
     if (isCurrentRequest()) loading.value = false;
   }
@@ -142,7 +147,7 @@ async function relistListing(listing) {
     if (!isCurrentRequest() || !relistDialog.value) return;
 
     relistDialog.value.showModal();
-    await loadListings();
+    await loadListings(false);
   } catch (error) {
     if (isCurrentRequest()) {
       relistError.value = (error.type && error.message) || '再出品できませんでした。再度お試しください。';
@@ -174,10 +179,6 @@ function statusLabel(status) {
       <button v-for="status in statusFilters" :key="status.id" type="button" :aria-pressed="selectedStatus === status.id" @click="selectStatus(status.id)">
         {{ status.label }}
       </button>
-      <p v-if="statusFiltersFailed" class="filter-error" role="status">
-        出品状態を読み込めませんでした。
-        <button class="retry-button" type="button" @click="loadStatusFilters">再読み込み</button>
-      </p>
     </div>
 
     <section aria-labelledby="my-listings-results" :aria-busy="loading">
@@ -197,10 +198,6 @@ function statusLabel(status) {
           </div>
         </div>
       </template>
-      <div v-if="loadFailed" class="empty-listings">
-        <p role="status">出品一覧を読み込めませんでした。</p>
-        <button class="retry-button" type="button" @click="loadListings">再読み込み</button>
-      </div>
 
       <div v-if="visibleListings.length" class="listing-results" :class="{ 'paginated-results': totalPages > 1 }">
         <OwnedListingCard
@@ -321,13 +318,6 @@ h1 {
   opacity: .5;
 }
 
-.retry-button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--reloop-green);
-  text-decoration: underline;
-}
 
 .primary-button:hover {
   background: var(--reloop-green-hover);
@@ -337,13 +327,6 @@ h1 {
 .status-filters {
   min-height: 38px;
   margin-bottom: 20px;
-}
-
-.filter-error {
-  margin: 0;
-  align-self: center;
-  color: var(--reloop-muted);
-  font-size: .85rem;
 }
 
 .status-filters > button {

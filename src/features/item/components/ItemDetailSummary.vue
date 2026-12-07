@@ -7,6 +7,9 @@ import ItemFactIcon from './ItemFactIcon.vue';
 import ItemReportDialog from './ItemReportDialog.vue';
 import ItemFavoriteIcon from './ItemFavoriteIcon.vue';
 
+import { usePageLoadError } from '../../../router/usePageLoadError';
+
+const { retryFilters } = usePageLoadError();
 const props = defineProps({ item: { type: Object, required: true } });
 const store = useStore();
 const now = ref(Date.now());
@@ -54,8 +57,9 @@ async function toggleFavorite() {
   await store.dispatch('favorites/toggle', props.item.publishedItem);
   if (favorite.value !== wasFavorite) favoriteCountAdjustment.value += favorite.value ? 1 : -1;
 }
-const applicationOpen = ref(false);
-const reportOpen = ref(false);
+const applicationOpen = ref(Boolean(retryFilters && retryFilters.dialog === 'application'
+  && props.item.publishedItem && props.item.ownListing === false));
+const reportOpen = ref(Boolean(retryFilters && retryFilters.dialog === 'report'));
 const reported = ref(false);
 
 function onReported() {

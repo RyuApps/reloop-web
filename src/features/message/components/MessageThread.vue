@@ -11,7 +11,7 @@ const props = defineProps({
   error: { type: String, default: '' },
   draft: { type: String, default: '' },
 });
-const emit = defineEmits(['back', 'send', 'retry', 'update:draft']);
+const emit = defineEmits(['back', 'send', 'update:draft']);
 
 const heading = ref(null);
 const draftInput = computed({
@@ -68,14 +68,10 @@ function send() {
           <span/><span/><span/>
         </div>
       </template>
-      <div v-else-if="status === 'error'" class="thread-state">
-        <p role="alert">メッセージを読み込めませんでした。</p>
-        <button type="button" @click="$emit('retry')">再読み込み</button>
-      </div>
-      <p v-else-if="!formattedMessages.length" class="thread-state thread-empty-message">
+      <p v-else-if="status === 'ready' && !formattedMessages.length" class="thread-state thread-empty-message">
         {{ canSend ? 'メッセージを送って、会話を始めましょう。' : 'この会話にはメッセージの履歴がありません。' }}
       </p>
-      <ol v-else>
+      <ol v-else-if="status === 'ready'">
         <li v-for="message in formattedMessages" :key="message.id">
           <p v-if="message.dayLabel" class="message-date">{{ message.dayLabel }}</p>
           <div class="message-row" :class="{ sent: message.sender === 'self' }">

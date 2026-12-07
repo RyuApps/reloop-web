@@ -15,6 +15,9 @@ import { listingConditions } from '../features/item/listingOptions';
 import { publishedListingCard } from '../features/item/publishedListingCard';
 import { useListingCategories } from '../features/item/useListingCategories';
 
+import { usePageLoadError } from '../router/usePageLoadError';
+
+const { showPageLoadError } = usePageLoadError();
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
@@ -114,7 +117,8 @@ async function loadDetail() {
     loadSuggestions(result, expectedUid, isCurrentRequest);
   } catch (error) {
     if (isCurrentRequest()) {
-      detailStatus.value = error.status === 404 ? 'missing' : 'error';
+      if (error.status === 404) detailStatus.value = 'missing';
+      else showPageLoadError('アイテムを読み込めませんでした');
     }
   }
 }
@@ -251,27 +255,14 @@ function goBack() {
       </div>
     </template>
 
-    <section v-else class="unavailable">
-      <template v-if="detailStatus === 'error'">
-        <h1>アイテムを読み込めませんでした</h1>
-        <button class="retry-detail" type="button" @click="loadDetail">再読み込み</button>
-      </template>
-      <template v-else>
-        <h1>アイテムが見つかりません</h1>
-        <p>アイテム一覧から別の出品をお探しください。</p>
-      </template>
+    <section v-else-if="detailStatus === 'missing'" class="unavailable">
+      <h1>アイテムが見つかりません</h1>
+      <p>アイテム一覧から別の出品をお探しください。</p>
     </section>
   </div>
 </template>
 
 <style scoped>
-.retry-detail {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--reloop-green);
-  text-decoration: underline;
-}
 
 .item-detail {
   --detail-gallery-size: 400px;

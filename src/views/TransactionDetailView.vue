@@ -16,6 +16,9 @@ import TransactionProgress from '../features/transaction/components/TransactionP
 import TransactionStatusBadge from '../features/transaction/components/TransactionStatusBadge.vue';
 import { allowedTransactionStatuses, transactionSection } from '../features/transaction/transactionWorkflow';
 
+import { usePageLoadError } from '../router/usePageLoadError';
+
+const { showPageLoadError } = usePageLoadError();
 const transactionActions = {
   approved: {
     label: '申請を承認する',
@@ -75,7 +78,7 @@ const backQuery = computed(() => {
 });
 const dateLabel = computed(() => transaction.value.dateLabel);
 
-async function loadTransaction() {
+async function loadTransaction(allowErrorPage = true) {
   const current = ++version;
   const id = route.params.id;
   const uid = store.state.auth.firebaseUid;
@@ -91,11 +94,15 @@ async function loadTransaction() {
     serverTransaction.value = itemTransactionView(result);
     status.value = 'ready';
   } catch (error) {
-    if (isCurrent()) status.value = error.status === 404 ? 'missing' : 'error';
+    if (isCurrent()) {
+      if (error.status === 404) status.value = 'missing';
+      else if (allowErrorPage) showPageLoadError('取引を読み込めませんでした');
+      else status.value = 'refresh-error';
+    }
   }
 }
 
-watch([() => route.params.id, () => store.state.auth.firebaseUid], loadTransaction, { immediate: true });
+watch([() => route.params.id, () => store.state.auth.firebaseUid], () => loadTransaction(), { immediate: true });
 onBeforeUnmount(() => { version++; });
 const nextStep = computed(() => {
   const entry = transaction.value;
@@ -197,7 +204,7 @@ async function confirmStatus() {
       ? error.message : '取引状況を更新できませんでした。もう一度お試しください。';
     if (error.type === 'ITEM_TRANSACTION_STATUS_CONFLICT') {
       confirmation.value.close();
-      await loadTransaction();
+      await loadTransaction(false);
     }
   } finally {
     updating.value = false;
@@ -249,7 +256,10 @@ async function loadMeetingCandidates() {
     }));
     candidateStatus.value = 'ready';
   } catch {
-    if (entry === serverTransaction.value && uid === store.state.auth.firebaseUid) candidateStatus.value = 'error';
+    if (entry === serverTransaction.value && uid === store.state.auth.firebaseUid) {
+      showPageLoadError('候補日時を読み込めませんでした');
+      candidateStatus.value = 'error';
+    }
   }
 }
 
@@ -281,7 +291,7 @@ async function selectMeeting() {
     if (!isCurrent()) return;
     if (error.type === 'ITEM_TRANSACTION_MEETING_CONFIRMED') {
       meetingConfirmation.value.close();
-      await loadTransaction();
+      await loadTransaction(false);
     } else {
       meetingError.value = error.status && error.status < 500
         ? error.message : '受け渡しの予定を確定できませんでした。';
@@ -345,11 +355,7 @@ async function selectMeeting() {
                   </ul>
                 </div>
               </template>
-              <div v-else-if="candidateStatus === 'error'">
-                <p class="notice" role="alert">候補日時を読み込めませんでした。</p>
-                <button class="secondary-button" type="button" @click="loadMeetingCandidates">再読み込み</button>
-              </div>
-              <template v-else-if="meetingCandidates.length">
+              <template v-else-if="candidateStatus === 'ready' && meetingCandidates.length">
                 <p class="notice">待ち合わせ場所：{{ meetingCandidates[0].place }}</p>
                 <template v-if="transaction.direction === 'outgoing'">
                   <ul class="candidate-times candidate-options">
@@ -518,11 +524,10 @@ async function selectMeeting() {
         <div v-for="panel in 2" :key="panel" class="detail-card detail-skeleton"><span/><span/><span/></div>
       </div>
     </template>
-    <section v-else-if="status === 'error'" class="detail-card">
-      <h2 role="alert">取引を読み込めませんでした</h2>
-      <button class="secondary-button" type="button" @click="loadTransaction">再読み込み</button>
+    <section v-else-if="status === 'refresh-error'" class="detail-card">
+      <h2 role="alert">最新の取引状況を確認できませんでした</h2>
     </section>
-    <section v-else class="detail-card">
+    <section v-else-if="status === 'missing'" class="detail-card">
       <h2>取引が見つかりません</h2>
       <p class="notice">取引一覧から項目を選び直してください。</p>
     </section>

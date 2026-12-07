@@ -16,6 +16,9 @@ import { prepareListingImage } from '../features/item/prepareListingImage';
 import { useListingImagePreviews } from '../features/item/useListingImagePreviews';
 import { useListingCategories } from '../features/item/useListingCategories';
 
+import { usePageLoadError } from '../router/usePageLoadError';
+
+const { showPageLoadError } = usePageLoadError();
 const route = useRoute();
 const store = useStore();
 const isEditing = computed(() => route.name === 'item-edit');
@@ -39,7 +42,10 @@ watch(() => form.type, (type) => {
     form.handover.shippingFee = '';
   }
 });
-const { categories, categoryStatus, loadCategories } = useListingCategories();
+const { categories, categoryStatus } = useListingCategories();
+watch(categoryStatus, (status) => {
+  if (status === 'error') showPageLoadError('カテゴリーを読み込めませんでした');
+}, { immediate: true });
 watch(categories, (options) => {
   const previous = options.find(({ label }) => label === form.category);
   if (previous && !options.some(({ id }) => id === form.category)) form.category = previous.id;
@@ -126,8 +132,8 @@ async function loadEditor() {
     editReady.value = true;
   } catch (error) {
     if (version !== editorVersion) return;
-    editError.value = error.status === 404 ? '編集する出品が見つかりません。'
-      : (error.type && error.message) || '出品内容を読み込めませんでした。';
+    if (error.status === 404) editError.value = '編集する出品が見つかりません。';
+    else showPageLoadError('出品内容を読み込めませんでした');
   } finally {
     if (version === editorVersion) loadingEdit.value = false;
   }
@@ -251,7 +257,9 @@ async function saveListing() {
   } catch (error) {
     if (version === editorVersion) {
       editConflict.value = error.type === 'ITEM_LISTING_EDIT_CONFLICT';
-      saveError.value = (error.type && error.message) || '出品内容を保存できませんでした。再度お試しください。';
+      saveError.value = editConflict.value
+        ? '別の画面で出品内容が更新されました。入力内容を控えてから、出品一覧で編集画面を開き直してください。'
+        : (error.type && error.message) || '出品内容を保存できませんでした。再度お試しください。';
     }
   } finally {
     if (version === editorVersion) saving.value = false;
@@ -318,8 +326,7 @@ async function saveListing() {
     </template>
 
     <section v-else-if="isEditing && !editReady" class="editor-card">
-      <p role="status">{{ editError }}</p>
-      <button class="cancel-link" type="button" @click="loadEditor">再読み込み</button>
+      <p v-if="editError" role="status">{{ editError }}</p>
       <RouterLink class="cancel-link" :to="{ name: 'my-listings' }">出品したアイテムへ</RouterLink>
     </section>
 
@@ -365,7 +372,7 @@ async function saveListing() {
             <template #label-suffix><FieldRequirement/></template>
           </FilterDropdown>
         </div>
-        <ListingCategoryStatus :status="categoryStatus" @retry="loadCategories"/>
+        <ListingCategoryStatus :status="categoryStatus"/>
         <label>
           <span class="field-label-with-requirement">アイテムの説明<FieldRequirement/></span>
           <textarea id="listing-description" v-model="form.description"
@@ -394,7 +401,6 @@ async function saveListing() {
 
       <div v-if="saveError" ref="feedback" class="editor-errors" tabindex="-1" role="alert">
         <p>{{ saveError }}</p>
-        <button v-if="editConflict" class="cancel-link" type="button" @click="loadEditor">再読み込み</button>
       </div>
 
       <div class="editor-actions">

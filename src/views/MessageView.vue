@@ -7,6 +7,9 @@ import { transactionMessagesApi } from '../api/transactionMessages';
 import SellerAvatar from '../features/item/components/SellerAvatar.vue';
 import MessageThread from '../features/message/components/MessageThread.vue';
 
+import { usePageLoadError } from '../router/usePageLoadError';
+
+const { showPageLoadError, retryFilters } = usePageLoadError();
 const store = useStore();
 const route = useRoute();
 const accountUid = computed(() => store.state.auth.firebaseUid);
@@ -55,7 +58,8 @@ const activeConversation = computed(() => {
   return entry && { id: entry.uid, person: entry.partnerName, avatarUrl: entry.partnerAvatarUrl, messages: messages.value };
 });
 const canSend = computed(() => displayedConversations.value.some(({ uid, canSend }) => uid === activeId.value && canSend));
-const requestedConversation = computed(() => typeof route.query.conversation === 'string' ? route.query.conversation : '');
+const requestedConversation = computed(() => retryFilters && retryFilters.conversation
+  ? retryFilters.conversation : typeof route.query.conversation === 'string' ? route.query.conversation : '');
 const requestedConversationUnavailable = computed(() => listStatus.value === 'ready' && requestedConversation.value
   && !displayedConversations.value.some(({ uid }) => uid === requestedConversation.value));
 const isInboxEmpty = computed(() => listStatus.value === 'ready' && !displayedConversations.value.length
@@ -101,7 +105,10 @@ async function loadConversations() {
       openConversation(target, null);
     }
   } catch {
-    if (current === session && uid === accountUid.value && listStatus.value !== 'ready') listStatus.value = 'error';
+    if (current === session && uid === accountUid.value && listStatus.value !== 'ready') {
+      showPageLoadError('会話一覧を読み込めませんでした');
+      listStatus.value = 'error';
+    }
   } finally {
     if (current === session) listPending = false;
   }
@@ -132,7 +139,10 @@ async function loadMessages() {
       }
     }
   } catch {
-    if (isCurrent() && threadStatus.value !== 'ready') threadStatus.value = 'error';
+    if (isCurrent() && threadStatus.value !== 'ready') {
+      showPageLoadError('メッセージを読み込めませんでした', { conversation: id });
+      threadStatus.value = 'error';
+    }
   } finally {
     if (isCurrent()) threadPending = false;
   }
@@ -253,10 +263,6 @@ onBeforeUnmount(() => {
             <li v-for="row in 4" :key="row"><span/><div><span/><span/></div></li>
           </ul>
         </template>
-        <div v-else-if="listStatus === 'error'" class="conversation-state">
-          <p role="alert">会話を読み込めませんでした。</p>
-          <button type="button" @click="loadConversations">再読み込み</button>
-        </div>
         <ul v-else-if="displayedConversations.length">
           <li v-for="conversation in displayedConversations" :key="conversation.uid">
             <button
@@ -289,7 +295,6 @@ onBeforeUnmount(() => {
         :status="threadStatus"
         :sending="Boolean(sendingId)"
         :error="sendError"
-        @retry="loadMessages"
         @back="closeConversation"
         @send="sendMessage"
       />

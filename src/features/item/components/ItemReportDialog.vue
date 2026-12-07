@@ -7,6 +7,9 @@ import { useFieldErrors } from '../../../components/ui/useFieldErrors';
 import { reportItem } from '../../../api/itemReports';
 import { metadataApi } from '../../../api/metadata';
 
+import { usePageLoadError } from '../../../router/usePageLoadError';
+
+const { showPageLoadError } = usePageLoadError();
 const props = defineProps({ item: { type: Object, required: true } });
 const emit = defineEmits(['close', 'reported']);
 const store = useStore();
@@ -30,6 +33,7 @@ async function loadReasons() {
     options.value = result;
     status.value = 'ready';
   } catch {
+    if (expectedUid === store.state.auth.firebaseUid) showPageLoadError('通報理由を読み込めませんでした', { dialog: 'report' });
     status.value = 'error';
   }
 }
@@ -81,11 +85,7 @@ onMounted(() => {
           <span class="skeleton-textarea"/>
         </div>
       </template>
-      <div v-else-if="status === 'error'">
-        <p role="alert">通報理由を読み込めませんでした。</p>
-        <button type="button" @click="loadReasons">再読み込み</button>
-      </div>
-      <template v-else>
+      <template v-else-if="status === 'ready'">
         <label for="report-reason" class="field-label-with-requirement">通報理由<FieldRequirement/></label>
         <select id="report-reason" v-model="reason" required
           :aria-invalid="fieldErrors.reason ? true : undefined"

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 
@@ -11,13 +11,19 @@ import { listingSortOptions, listingTypes } from '../features/item/listingOption
 import { publishedListingCard } from '../features/item/publishedListingCard';
 import { useListingCategories } from '../features/item/useListingCategories';
 
+import { usePageLoadError } from '../router/usePageLoadError';
+
+const { showPageLoadError, retryFilters } = usePageLoadError();
 const route = useRoute();
 const store = useStore();
 const memberArea = computed(() => store.state.user.profile.area.trim());
-const filter = ref('all');
-const sort = ref('newest');
+const filter = ref(retryFilters ? retryFilters.filter : 'all');
+const sort = ref(retryFilters ? retryFilters.sort : 'newest');
 const favoritesOnly = computed(() => route.query.view === 'favorites');
-const { categories, categoryStatus, loadCategories } = useListingCategories();
+const { categories, categoryStatus } = useListingCategories();
+watch(categoryStatus, (status) => {
+  if (status === 'error') showPageLoadError('カテゴリーを読み込めませんでした', { filter: filter.value, sort: sort.value });
+}, { immediate: true });
 const listingFilters = computed(() => [
   { id: 'all', label: 'すべて' },
   ...listingTypes,
@@ -25,6 +31,16 @@ const listingFilters = computed(() => [
 ]);
 
 const favorites = computed(() => store.state.favorites);
+onMounted(() => {
+  if (favoritesOnly.value && favorites.value.status === 'error') {
+    store.dispatch('favorites/load', store.state.auth.firebaseUid);
+  }
+});
+watch(() => favorites.value.status, (status) => {
+  if (favoritesOnly.value && status === 'error') {
+    showPageLoadError('お気に入りを読み込めませんでした', { filter: filter.value, sort: sort.value });
+  }
+});
 const categoryLabels = computed(() => new Map(categories.value.map(({ id, label }) => [id, label])));
 const homeItems = ref([]);
 const homeStatus = ref('loading');
@@ -83,7 +99,10 @@ async function loadHomeItems() {
     homeItems.value = result.items;
     homeStatus.value = 'ready';
   } catch {
-    if (isCurrent()) homeStatus.value = 'error';
+    if (isCurrent()) {
+      showPageLoadError('アイテム一覧を読み込めませんでした', { filter: filter.value, sort: sort.value });
+      homeStatus.value = 'error';
+    }
   }
 }
 
@@ -113,7 +132,7 @@ onBeforeUnmount(() => { requestVersion++; });
       </button>
     </div>
 
-    <ListingCategoryStatus :status="categoryStatus" @retry="loadCategories"/>
+    <ListingCategoryStatus :status="categoryStatus"/>
     <section aria-labelledby="listing-title">
       <div class="listing-heading">
         <h2 id="listing-title">
@@ -128,12 +147,8 @@ onBeforeUnmount(() => { requestVersion++; });
           :show-label="false"
         />
       </div>
-      <div v-if="!favoritesOnly && homeStatus === 'error'" class="home-error">
-        <p role="alert">アイテムを読み込めませんでした。</p>
-        <button type="button" @click="loadHomeItems">再読み込み</button>
-      </div>
       <ItemListingGrid
-        v-else-if="!favoritesOnly || favorites.status !== 'error'"
+        v-if="favoritesOnly ? favorites.status !== 'error' : homeStatus !== 'error'"
         :items="visibleItems"
         two-loading-rows
         :loading="favoritesOnly ? favorites.status === 'loading' : homeStatus === 'loading'"
@@ -223,28 +238,6 @@ onBeforeUnmount(() => { requestVersion++; });
   font-size: .65em;
   font-weight: 400;
   white-space: nowrap;
-}
-
-.home-error {
-  padding: 20px;
-  border-radius: 12px;
-  background: #fff;
-  color: var(--reloop-muted);
-}
-
-.home-error p {
-  margin: 0 0 8px;
-}
-
-.home-error button {
-  color: var(--reloop-green);
-  font-weight: 650;
-}
-
-.home-error button {
-  padding: 0;
-  border: 0;
-  background: transparent;
 }
 
 @media (max-width: 420px) {

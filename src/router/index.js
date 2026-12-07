@@ -14,6 +14,7 @@ import MemberProfileView from '../views/MemberProfileView.vue';
 import SellerProfileView from '../views/SellerProfileView.vue';
 import MessageView from '../views/MessageView.vue';
 import NotificationView from '../views/NotificationView.vue';
+import PageLoadErrorView from '../views/PageLoadErrorView.vue';
 import SettingsView from '../views/SettingsView.vue';
 import TransactionDetailView from '../views/TransactionDetailView.vue';
 import TransactionListView from '../views/TransactionListView.vue';
@@ -31,6 +32,7 @@ const router = createRouter({
           component: MemberLayout,
           meta: { requiresAuth: true },
           children: [
+            { path: 'error', name: 'page-load-error', component: PageLoadErrorView },
             { path: 'help', name: 'help-center', component: HelpCenterView },
             { path: 'settings', name: 'settings', component: SettingsView },
             { path: 'profile', name: 'member-profile', component: MemberProfileView },

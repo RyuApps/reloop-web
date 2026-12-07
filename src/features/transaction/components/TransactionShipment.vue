@@ -4,6 +4,9 @@ import { useStore } from 'vuex';
 
 import { itemTransactionsApi } from '../../../api/itemTransactions';
 
+import { usePageLoadError } from '../../../router/usePageLoadError';
+
+const { showPageLoadError } = usePageLoadError();
 const props = defineProps({ transaction: { type: Object, required: true } });
 const emit = defineEmits(['updated', 'shipments']);
 const store = useStore();
@@ -39,7 +42,10 @@ async function loadShipments() {
     status.value = 'ready';
     emit('shipments', result);
   } catch {
-    if (current === version && uid === store.state.auth.firebaseUid) status.value = 'error';
+    if (current === version && uid === store.state.auth.firebaseUid) {
+      showPageLoadError('配送状況を読み込めませんでした');
+      status.value = 'error';
+    }
   }
 }
 
@@ -87,11 +93,7 @@ onBeforeUnmount(() => { mounted = false; version++; });
         </li>
       </ul>
     </template>
-    <div v-else-if="status === 'error'">
-      <p role="alert">配送状況を読み込めませんでした。</p>
-      <button type="button" class="retry" @click="loadShipments">再読み込み</button>
-    </div>
-    <ul v-else>
+    <ul v-else-if="status === 'ready'">
       <li v-for="outgoing in directions" :key="String(outgoing)">
         <div>
           <strong>{{ outgoing ? '自分が送る荷物' : '相手から届く荷物' }}</strong>
@@ -183,9 +185,6 @@ button:disabled {
   opacity: .55;
 }
 
-.retry {
-  margin-top: 8px;
-}
 
 .shipment-error {
   color: #983e39;

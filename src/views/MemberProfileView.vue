@@ -9,6 +9,9 @@ import AvatarCropDialog from '../features/user/components/AvatarCropDialog.vue';
 import MemberAvatar from '../features/user/components/MemberAvatar.vue';
 import { profileLimits } from '../features/user/profileStore';
 
+import { usePageLoadError } from '../router/usePageLoadError';
+
+const { showPageLoadError } = usePageLoadError();
 const store = useStore();
 const profile = computed(() => store.state.user.profile);
 const form = reactive({ ...profile.value });
@@ -97,7 +100,7 @@ async function loadProfile() {
       loaded.value = true;
     }
   } catch {
-    notice.value = 'プロフィールを読み込めませんでした。';
+    showPageLoadError('プロフィールを読み込めませんでした');
   } finally {
     loading.value = false;
   }
@@ -205,7 +208,6 @@ async function saveProfile(event) {
 
       <div class="profile-actions">
         <p v-if="notice" class="save-notice" role="status">{{ notice }}</p>
-        <button v-if="!loaded && !loading" type="button" class="secondary-button" @click="loadProfile">再読み込み</button>
         <button type="button" class="secondary-button" :disabled="!loaded || busy || !changed" @click="resetForm">変更を元に戻す</button>
         <button type="submit" class="primary-button profile-save-button" :disabled="!loaded || busy || !changed"
           :aria-busy="saving" aria-label="変更を保存する">

@@ -6,6 +6,9 @@ import FieldRequirement from '../../../components/ui/FieldRequirement.vue';
 import { useFieldErrors } from '../../../components/ui/useFieldErrors';
 import { itemApplicationsApi } from '../../../api/itemApplications';
 
+import { usePageLoadError } from '../../../router/usePageLoadError';
+
+const { showPageLoadError } = usePageLoadError();
 const props = defineProps({ item: { type: Object, required: true } });
 const emit = defineEmits(['cancel', 'submitted']);
 const store = useStore();
@@ -30,6 +33,7 @@ async function loadOffers() {
     offers.value = await itemApplicationsApi.listOffers(expectedUid);
     offerStatus.value = 'ready';
   } catch {
+    if (expectedUid === store.state.auth.firebaseUid) showPageLoadError('交換に出せるアイテムを読み込めませんでした', { dialog: 'application' });
     offerStatus.value = 'error';
   }
 }
@@ -85,15 +89,11 @@ onMounted(() => {
           <span class="visually-hidden" role="status">公開中の出品を読み込み中…</span>
           <span class="offer-skeleton" aria-hidden="true"/>
         </template>
-        <p v-else-if="offerStatus === 'error'" role="alert">
-          出品を読み込めませんでした。
-          <button type="button" @click="loadOffers">再読み込み</button>
-        </p>
-        <p v-else-if="!offers.length">
+        <p v-else-if="offerStatus === 'ready' && !offers.length">
           交換に出せるアイテムがありません。
           <RouterLink :to="{ name: 'item-publish' }">アイテムを出品する</RouterLink>
         </p>
-        <select v-else id="application-offer" v-model="offeredItemUid"
+        <select v-else-if="offerStatus === 'ready'" id="application-offer" v-model="offeredItemUid"
           :aria-invalid="fieldErrors.offer ? true : undefined"
           :aria-describedby="fieldErrors.offer ? 'application-offer-error' : undefined"
           @change="clearFieldError('offer')" required :disabled="submitting">

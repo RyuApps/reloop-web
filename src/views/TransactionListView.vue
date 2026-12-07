@@ -8,6 +8,9 @@ import { metadataApi } from '../api/metadata';
 import TransactionListCard from '../features/transaction/components/TransactionListCard.vue';
 import { itemTransactionView } from '../features/transaction/itemTransactionView';
 
+import { usePageLoadError } from '../router/usePageLoadError';
+
+const { showPageLoadError } = usePageLoadError();
 const sections = ref([]);
 const sectionsStatus = ref('loading');
 const route = useRoute();
@@ -57,7 +60,10 @@ async function loadTransactions() {
     totalElements.value = result.totalElements;
     status.value = 'ready';
   } catch {
-    if (isCurrent()) status.value = 'error';
+    if (isCurrent()) {
+      showPageLoadError('取引一覧を読み込めませんでした');
+      status.value = 'error';
+    }
   }
 }
 
@@ -71,6 +77,7 @@ async function loadSections() {
     sections.value = options;
     sectionsStatus.value = 'ready';
   } catch {
+    if (!sections.value.length) showPageLoadError('取引の絞り込みを読み込めませんでした');
     sectionsStatus.value = 'error';
   }
 }
@@ -87,11 +94,7 @@ onBeforeUnmount(() => { version++; });
     <div v-if="sectionsStatus === 'loading'" class="transaction-sections" aria-hidden="true">
       <span v-for="tab in 4" :key="tab" class="section-placeholder"/>
     </div>
-    <div v-else-if="sectionsStatus === 'error'" class="empty-transactions">
-      <p role="alert">取引の絞り込みを読み込めませんでした。</p>
-      <button type="button" @click="loadSections">再読み込み</button>
-    </div>
-    <div v-else class="transaction-sections" role="group" aria-label="取引の表示">
+    <div v-else-if="sectionsStatus === 'ready'" class="transaction-sections" role="group" aria-label="取引の表示">
       <button v-for="option in sections" :key="option.id" type="button" :aria-pressed="section.id === option.id" @click="selectPage(option.id)">
         {{ option.label }}
       </button>
@@ -107,11 +110,7 @@ onBeforeUnmount(() => { version++; });
           <div v-for="row in 3" :key="row" class="transaction-skeleton"><span/><div><span/><span/></div></div>
         </div>
       </template>
-      <div v-else-if="status === 'error'" class="empty-transactions">
-        <p role="alert">取引を読み込めませんでした。</p>
-        <button type="button" @click="loadTransactions">再読み込み</button>
-      </div>
-      <div v-else-if="transactions.length" class="transaction-results">
+      <div v-else-if="status === 'ready' && transactions.length" class="transaction-results">
         <TransactionListCard
           v-for="transaction in transactions"
           :key="transaction.id"
@@ -120,7 +119,7 @@ onBeforeUnmount(() => { version++; });
           :return-query="{ view: section.id, page: $route.query.page }"
         />
       </div>
-      <p v-else class="empty-transactions">該当する取引はありません。</p>
+      <p v-else-if="status === 'ready'" class="empty-transactions">該当する取引はありません。</p>
 
       <nav v-if="section && status === 'ready' && totalPages > 1" class="transaction-pagination" aria-label="取引一覧のページ">
         <button type="button" :disabled="page <= 1" @click="selectPage(section.id, page - 1)">前へ</button>
@@ -233,13 +232,6 @@ h1 {
 }
 
 .transaction-pagination button,
-.empty-transactions button {
-  padding: 7px 13px;
-  border: 1px solid var(--reloop-control-border);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--reloop-green);
-}
 
 .transaction-pagination button:disabled {
   opacity: .45;

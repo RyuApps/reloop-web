@@ -10,13 +10,16 @@ import { listingSortOptions, listingTypes } from '../features/item/listingOption
 import { publishedListingCard } from '../features/item/publishedListingCard';
 import { useListingCategories } from '../features/item/useListingCategories';
 
+import { usePageLoadError } from '../router/usePageLoadError';
+
+const { showPageLoadError, retryFilters } = usePageLoadError();
 const store = useStore();
-const keyword = ref('');
-const category = ref('');
-const area = ref('');
-const type = ref('');
-const sort = ref('newest');
-const page = ref(1);
+const keyword = ref(retryFilters ? retryFilters.keyword : '');
+const category = ref(retryFilters ? retryFilters.category : '');
+const area = ref(retryFilters ? retryFilters.area : '');
+const type = ref(retryFilters ? retryFilters.type : '');
+const sort = ref(retryFilters ? retryFilters.sort : 'newest');
+const page = ref(retryFilters ? retryFilters.page : 1);
 const items = ref([]);
 const areas = ref([]);
 const totalElements = ref(0);
@@ -25,7 +28,15 @@ const searchStatus = ref('loading');
 let requestVersion = 0;
 let searchTimer;
 
-const { categories, categoryStatus, loadCategories } = useListingCategories();
+const { categories, categoryStatus } = useListingCategories();
+watch(categoryStatus, (status) => {
+  if (status === 'error') {
+    showPageLoadError('カテゴリーを読み込めませんでした', {
+      keyword: keyword.value, category: category.value, area: area.value,
+      type: type.value, sort: sort.value, page: page.value,
+    });
+  }
+}, { immediate: true });
 const categoryOptions = computed(() => [
   { id: '', label: 'すべてのカテゴリー' },
   ...categories.value,
@@ -72,7 +83,13 @@ async function loadResults(version) {
     totalPages.value = result.totalPages;
     searchStatus.value = 'loaded';
   } catch {
-    if (version === requestVersion && expectedUid === store.state.auth.firebaseUid) searchStatus.value = 'error';
+    if (version === requestVersion && expectedUid === store.state.auth.firebaseUid) {
+      showPageLoadError('検索結果を読み込めませんでした', {
+        keyword: keyword.value, category: category.value, area: area.value,
+        type: type.value, sort: sort.value, page: page.value,
+      });
+      searchStatus.value = 'error';
+    }
   }
 }
 
@@ -80,7 +97,7 @@ watch([() => store.state.auth.firebaseUid, keyword, category, area, type, sort, 
   clearTimeout(searchTimer);
   const version = ++requestVersion;
 
-  if (current.slice(0, -1).some((value, index) => value !== previous[index])) {
+  if (previous.length && current.slice(0, -1).some((value, index) => value !== previous[index])) {
     items.value = [];
     totalPages.value = 0;
     totalElements.value = 0;
@@ -133,17 +150,13 @@ function clearFilters() {
         <FilterDropdown id="search-type" v-model="type" label="取引方法" :options="typeOptions"/>
         <button class="clear-button" type="button" @click="clearFilters">条件をクリア</button>
       </div>
-      <ListingCategoryStatus :status="categoryStatus" @retry="loadCategories"/>
+      <ListingCategoryStatus :status="categoryStatus"/>
     </section>
 
     <section aria-labelledby="search-results" :aria-busy="searchStatus === 'loading'">
       <div class="results-heading">
         <h2 id="search-results">検索結果 <span v-if="searchStatus === 'loaded' || totalElements">{{ totalElements }}件</span></h2>
         <FilterDropdown id="search-sort" v-model="sort" label="アイテムの並び順" :options="listingSortOptions" :show-label="false"/>
-      </div>
-      <div v-if="searchStatus === 'error'" class="search-feedback">
-        <p role="alert">アイテムを読み込めませんでした。</p>
-        <button class="clear-button" type="button" @click="loadResults(++requestVersion)">再読み込み</button>
       </div>
       <ItemListingGrid v-if="results.length || searchStatus !== 'error'" :items="results" :loading="searchStatus === 'loading'"/>
       <nav v-if="totalPages > 1 && searchStatus !== 'error'" class="search-pagination" aria-label="検索結果のページ">
@@ -156,15 +169,6 @@ function clearFilters() {
 </template>
 
 <style scoped>
-.search-feedback {
-  margin: 0;
-  padding: 24px 16px;
-  border-radius: 12px;
-  background: #fff;
-  color: var(--reloop-muted);
-  text-align: center;
-}
-
 .search-pagination {
   display: flex;
   align-items: center;

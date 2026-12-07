@@ -8,6 +8,9 @@ import ItemFactIcon from '../features/item/components/ItemFactIcon.vue';
 import ItemPhoto from '../features/item/components/ItemPhoto.vue';
 import SellerAvatar from '../features/item/components/SellerAvatar.vue';
 
+import { usePageLoadError } from '../router/usePageLoadError';
+
+const { showPageLoadError } = usePageLoadError();
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
@@ -72,7 +75,8 @@ async function loadProfile() {
     profileStatus.value = 'ready';
   } catch (error) {
     if (version === profileVersion) {
-      profileStatus.value = error.status === 404 ? 'missing' : 'error';
+      if (error.status === 404) profileStatus.value = 'missing';
+      else showPageLoadError('出品者情報を読み込めませんでした');
     }
   }
 }
@@ -100,8 +104,11 @@ async function loadListings() {
     loadedFilter.value = filter;
     loadedPage.value = page;
     listingStatus.value = 'ready';
-  } catch {
-    if (version === listingVersion) listingStatus.value = 'error';
+  } catch (error) {
+    if (version === listingVersion) {
+      if (error.status !== 404) showPageLoadError('出品一覧を読み込めませんでした');
+      listingStatus.value = 'error';
+    }
   }
 }
 
@@ -161,10 +168,7 @@ onBeforeUnmount(() => {
         <span class="seller-skeleton skeleton-bio"/>
       </div>
     </div>
-    <div v-else class="seller-feedback" role="alert">
-      <p>{{ profileStatus === 'missing' ? '出品者が見つかりませんでした。' : '出品者情報を読み込めませんでした。' }}</p>
-      <button v-if="profileStatus === 'error'" type="button" @click="loadProfile">再読み込み</button>
-    </div>
+    <p v-else-if="profileStatus === 'missing'" class="seller-feedback" role="alert">出品者が見つかりませんでした。</p>
 
     <section v-if="profileStatus !== 'missing'" class="seller-listings"
       aria-labelledby="seller-listings-title" :aria-busy="listingStatus === 'loading'">
@@ -189,14 +193,10 @@ onBeforeUnmount(() => {
           </li>
         </ul>
       </template>
-      <div v-else-if="listingStatus === 'error'" class="seller-feedback" role="alert">
-        <p>出品一覧を読み込めませんでした。</p>
-        <button type="button" @click="loadListings">再読み込み</button>
-      </div>
-      <p v-else-if="!listings.items.length" class="seller-feedback">
+      <p v-else-if="listingStatus === 'ready' && !listings.items.length" class="seller-feedback">
         {{ activeFilter === 'published' ? '出品中のアイテムはありません。' : '取引が完了したアイテムはありません。' }}
       </p>
-      <ul v-else class="seller-grid">
+      <ul v-else-if="listingStatus === 'ready'" class="seller-grid">
         <li v-for="item in listings.items" :key="item.uid" class="seller-listing-card">
           <div class="seller-listing-image">
             <ItemPhoto :item="{ imageUrl: item.coverUrl }" :alt="item.title"/>
@@ -515,11 +515,6 @@ h3 {
   color: var(--reloop-muted);
 }
 
-.seller-feedback p {
-  margin: 0 0 6px;
-}
-
-.seller-feedback button,
 .seller-pagination button {
   padding: 6px 10px;
   border: 1px solid var(--reloop-control-border);
