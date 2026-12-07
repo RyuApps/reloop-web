@@ -43,7 +43,7 @@ export function normalizeListingHandover(handover) {
     method: handover.method,
     prefecture: inPerson ? handover.prefecture.trim() : '',
     municipality: inPerson ? handover.municipality.trim() : '',
-    note: inPerson ? handover.note.trim() : '',
+    note: handover.note.trim(),
     shippingFee: inPerson ? '' : handover.shippingFee,
   };
 }

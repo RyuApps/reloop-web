@@ -61,10 +61,6 @@ function update(field, value) {
           </label>
         </div>
       </fieldset>
-      <label class="note-field">
-        受け渡しに関する補足（任意）
-        <textarea :value="modelValue.note" rows="2" maxlength="300" placeholder="最寄り駅や都合のよい時間帯など" @input="update('note', $event.target.value)"></textarea>
-      </label>
     </div>
 
     <div v-if="modelValue.method === 'shipping'" class="handover-details">
@@ -86,6 +82,16 @@ function update(field, value) {
       <p v-if="tradeType === 'exchange'" class="help">双方元払いを選ぶと、それぞれが自分の発送分の送料を負担します。</p>
       <p class="help">配送先の住所は、取引成立後に共有してください。</p>
     </div>
+    <label class="note-field">
+      受け渡しに関する補足（任意）
+      <textarea
+        :value="modelValue.note"
+        rows="2"
+        maxlength="300"
+        :placeholder="modelValue.method === 'shipping' ? '発送までの日数や梱包方法など' : '最寄り駅や都合のよい時間帯など'"
+        @input="update('note', $event.target.value)"
+      ></textarea>
+    </label>
   </section>
 </template>
 
