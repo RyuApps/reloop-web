@@ -248,7 +248,6 @@ function goBack() {
 .unavailable {
   margin-top: 18px;
   padding: clamp(14px, 2vw, 22px);
-  border: 1px solid #dfe6dc;
   border-radius: 13px;
   background: #fff;
 }
@@ -256,7 +255,6 @@ function goBack() {
 .item-description {
   grid-area: description;
   margin-top: 0;
-  border: 0;
 }
 
 .item-description h2 {

@@ -196,7 +196,6 @@ h1 {
   gap: 16px;
   margin-bottom: 24px;
   padding: clamp(14px, 2vw, 24px);
-  border: 1px solid #dfe6dc;
   border-radius: 15px;
   background: #fff;
 }

@@ -51,7 +51,6 @@ function toggleFavorite(item) {
 
 .listing-placeholder {
   padding: 6px 6px 12px;
-  border: 1px solid #dfe6dc;
   border-radius: 14px;
   background: #fff;
 }

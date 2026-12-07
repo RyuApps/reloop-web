@@ -60,7 +60,6 @@ defineEmits(['favorite']);
   min-width: 0;
   overflow: hidden;
   padding: 6px;
-  border: 1px solid #dfe6dc;
   border-radius: 14px;
   background: #fff;
 }

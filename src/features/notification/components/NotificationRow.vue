@@ -53,17 +53,11 @@ function openNotification(event) {
   align-items: center;
   gap: 11px;
   padding: 13px 14px;
-  border: 1px solid #e2e8df;
+  border: 0;
   border-radius: 12px;
   background: #fff;
   color: var(--reloop-ink);
   text-decoration: none;
-}
-
-.notification-row:hover {
-  border-color: #b8cdb8;
-  background: #fff;
-  color: var(--reloop-ink);
 }
 
 .notification-icon {
