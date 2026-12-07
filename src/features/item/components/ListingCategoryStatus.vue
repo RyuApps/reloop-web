@@ -3,24 +3,20 @@ defineProps({ status: { type: String, required: true } });
 </script>
 
 <template>
-  <div v-if="status === 'loading'" class="category-status">
+  <div v-if="status === 'loading'" class="category-status flex-wrap align-items-baseline gap-2">
     <span class="visually-hidden" role="status">カテゴリーを読み込み中…</span>
-    <span class="category-skeleton" aria-hidden="true"/>
+    <span class="category-skeleton d-block" aria-hidden="true"/>
   </div>
 </template>
 
 <style scoped>
 .category-status {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
   color: var(--reloop-muted);
   font-size: .86rem;
 }
 
 .category-skeleton {
-  display: block;
   width: min(150px, 100%);
   height: 14px;
   border-radius: 6px;

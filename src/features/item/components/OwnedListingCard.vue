@@ -25,8 +25,8 @@ const tradeLabel = computed(() => {
 </script>
 
 <template>
-  <article class="owned-listing" :class="{ clickable: canEdit && !canManage }">
-    <div class="listing-cover">
+  <article class="owned-listing position-relative" :class="{ clickable: canEdit && !canManage }">
+    <div class="listing-cover d-grid w-100 overflow-hidden">
       <img v-if="coverUrl" :src="coverUrl" alt="">
       <span v-else>画像なし</span>
     </div>
@@ -35,10 +35,10 @@ const tradeLabel = computed(() => {
       <h2>{{ listing.name }}</h2>
       <p>{{ [tradeLabel, listing.category, listing.area].filter(Boolean).join(' ・ ') }}</p>
     </div>
-    <div v-if="canEdit || canManage || canRelist" class="listing-actions">
+    <div v-if="canEdit || canManage || canRelist" class="listing-actions d-flex flex-wrap gap-2">
       <RouterLink
         v-if="canEdit || canManage"
-        class="listing-action edit-link"
+        class="listing-action edit-link d-inline-flex align-items-center text-decoration-none text-nowrap gap-1"
         :to="{ name: 'item-edit', params: { id: listing.id } }"
         :aria-label="listing.name + 'の出品内容を編集'"
       >
@@ -47,10 +47,10 @@ const tradeLabel = computed(() => {
           <path d="m8 5 5 5-5 5"/>
         </svg>
       </RouterLink>
-      <button v-if="canManage && listing.status === 'active'" type="button" class="listing-action withdraw" @click="$emit('withdraw', listing)">
+      <button v-if="canManage && listing.status === 'active'" type="button" class="listing-action withdraw d-inline-flex align-items-center text-decoration-none text-nowrap" @click="$emit('withdraw', listing)">
         出品を取り消す
       </button>
-      <button v-if="canRelist" type="button" class="listing-action relist-action"
+      <button v-if="canRelist" type="button" class="listing-action relist-action d-inline-flex align-items-center text-decoration-none text-nowrap justify-content-center text-center"
         :disabled="relistDisabled" @click="$emit('relist', listing)" :aria-busy="relisting">
         <LoadingButtonContent :loading="relisting">再出品する</LoadingButtonContent>
       </button>
@@ -60,7 +60,6 @@ const tradeLabel = computed(() => {
 
 <style scoped>
 .owned-listing {
-  position: relative;
   display: grid;
   grid-template-columns: var(--listing-cover-size, 88px) minmax(0, 1fr) auto;
   align-items: center;
@@ -72,11 +71,8 @@ const tradeLabel = computed(() => {
 }
 
 .listing-cover {
-  display: grid;
-  width: 100%;
   aspect-ratio: 1;
   place-items: center;
-  overflow: hidden;
   border-radius: 9px;
   background: #f1f3ef;
   color: var(--reloop-muted);
@@ -130,24 +126,17 @@ const tradeLabel = computed(() => {
 }
 
 .listing-actions {
-  display: flex;
-  flex-wrap: wrap;
   justify-self: end;
-  gap: 8px;
 }
 
 .listing-action {
-  display: inline-flex;
   min-height: 38px;
-  align-items: center;
   padding: 6px 11px;
   border: 1px solid var(--reloop-control-border);
   border-radius: 8px;
   background: #fff;
   color: var(--reloop-green);
   font-size: .82rem;
-  text-decoration: none;
-  white-space: nowrap;
 }
 
 .listing-action:hover {
@@ -157,7 +146,6 @@ const tradeLabel = computed(() => {
 
 .edit-link {
   min-height: 0;
-  gap: 4px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -185,8 +173,6 @@ const tradeLabel = computed(() => {
 
 .relist-action {
   min-width: 103px;
-  justify-content: center;
-  text-align: center;
 }
 
 .relist-action:disabled {

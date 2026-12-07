@@ -239,19 +239,20 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="message-page">
+  <div class="message-page d-grid w-100 h-100 mx-auto">
     <h1>メッセージ</h1>
-    <section v-if="isInboxEmpty" class="inbox-empty" aria-labelledby="inbox-empty-title">
-      <div class="inbox-empty-icon" aria-hidden="true">
+    <section v-if="isInboxEmpty" class="inbox-empty d-grid text-center" aria-labelledby="inbox-empty-title">
+      <div class="inbox-empty-icon d-grid mb-1" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 5h16v11H9l-5 4V5Zm4 4h8m-8 3h5"/>
         </svg>
       </div>
-      <h2 id="inbox-empty-title">会話はまだありません</h2>
-      <p>詳細ページから出品者に問い合わせてみましょう。</p>
-      <RouterLink :to="{ name: 'item-search' }">アイテムを探す</RouterLink>
+      <h2 id="inbox-empty-title" class="m-0 fw-bold">会話はまだありません</h2>
+      <p class="m-0">詳細ページから出品者に問い合わせてみましょう。</p>
+      <RouterLink class="btn inbox-empty-action d-inline-flex align-items-center justify-content-center mt-2"
+        :to="{ name: 'item-search' }">アイテムを探す</RouterLink>
     </section>
-    <div v-else class="message-layout" :class="{ 'show-thread': mobileThread }">
+    <div v-else class="message-layout d-grid overflow-hidden bg-white" :class="{ 'show-thread': mobileThread }">
       <section class="conversation-panel" aria-labelledby="conversation-title">
         <h2 id="conversation-title" ref="conversationTitle" tabindex="-1">会話一覧</h2>
         <p v-if="requestedConversationUnavailable" class="conversation-state" role="status">
@@ -259,27 +260,27 @@ onBeforeUnmount(() => {
         </p>
         <template v-if="listStatus === 'loading'">
           <span class="visually-hidden" role="status">会話を読み込み中…</span>
-          <ul class="conversation-skeleton" aria-hidden="true">
-            <li v-for="row in 4" :key="row"><span/><div><span/><span/></div></li>
+          <ul class="conversation-skeleton d-grid list-unstyled m-0" aria-hidden="true">
+            <li v-for="row in 4" :key="row" class="d-grid align-items-center"><span/><div><span/><span/></div></li>
           </ul>
         </template>
-        <ul v-else-if="displayedConversations.length">
+        <ul v-else-if="displayedConversations.length" class="d-grid list-unstyled m-0">
           <li v-for="conversation in displayedConversations" :key="conversation.uid">
             <button
               type="button"
-              class="conversation"
+              class="conversation position-relative d-grid w-100 align-items-center border-0 text-start"
               :aria-pressed="activeId === conversation.uid"
               @click="openConversation(conversation.uid, $event.currentTarget)"
             >
               <SellerAvatar :name="conversation.partnerName" :src="conversation.partnerAvatarUrl || ''" decorative/>
-              <span class="conversation-copy">
-                <span class="conversation-heading">
-                  <strong>{{ conversation.partnerName }}さん</strong>
+              <span class="conversation-copy d-grid gap-1">
+                <span class="conversation-heading d-grid align-items-baseline">
+                  <strong class="text-truncate">{{ conversation.partnerName }}さん</strong>
                   <time v-if="conversation.latestSentAt" :datetime="conversation.latestSentAt">{{ previewTime(conversation.latestSentAt) }}</time>
                 </span>
-                <span class="last-message">{{ conversation.latestText || 'メッセージはまだありません' }}</span>
+                <span class="last-message text-truncate">{{ conversation.latestText || 'メッセージはまだありません' }}</span>
               </span>
-              <span v-if="conversation.unread" class="unread"><span class="visually-hidden">未読</span></span>
+              <span v-if="conversation.unread" class="unread position-absolute rounded-circle"><span class="visually-hidden">未読</span></span>
             </button>
           </li>
         </ul>
@@ -298,11 +299,11 @@ onBeforeUnmount(() => {
         @back="closeConversation"
         @send="sendMessage"
       />
-      <div v-else class="thread-empty">
+      <div v-else class="thread-empty p-3 text-center">
         <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 5h16v11H9l-5 4V5Zm4 4h8m-8 3h5"/>
         </svg>
-        <p>会話を選択すると、メッセージが表示されます。</p>
+        <p class="m-0">会話を選択すると、メッセージが表示されます。</p>
       </div>
     </div>
   </div>
@@ -310,13 +311,9 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .message-page {
-  display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  width: 100%;
   max-width: 1100px;
-  height: 100%;
   min-height: 340px;
-  margin-inline: auto;
 }
 
 h1 {
@@ -327,66 +324,55 @@ h1 {
 
 .message-layout {
   --message-panel-background: #fbfcf9;
-  display: grid;
   grid-template-columns: clamp(235px, 28%, 290px) minmax(0, 1fr);
   min-height: 0;
-  overflow: hidden;
   border: 1px solid #dce7da;
   border-radius: 24px;
-  background: #fff;
   box-shadow: 0 12px 36px #243f2810;
 }
 
 .inbox-empty {
-  display: grid;
   align-self: safe center;
   justify-items: center;
   gap: 14px;
   padding: clamp(36px, 7vw, 84px) clamp(16px, 4vw, 32px);
   border-radius: 18px;
   background: radial-gradient(ellipse at top, #edf5eb, #fff 72%);
-  text-align: center;
 }
 
 .inbox-empty-icon {
-  display: grid;
   width: 68px;
   aspect-ratio: 1;
   place-items: center;
-  margin-bottom: 4px;
   border-radius: 22px;
   background: #dfede0;
   color: var(--reloop-green);
 }
 
 .inbox-empty h2 {
-  margin: 0;
   font-size: clamp(1.2rem, 2.5vw, 1.5rem);
-  font-weight: 700;
 }
 
 .inbox-empty p {
   max-width: 29em;
-  margin: 0;
   color: var(--reloop-muted);
   font-size: .9rem;
   line-height: 1.65;
 }
 
-.inbox-empty a {
-  display: inline-grid;
+.inbox-empty-action {
+  --bs-btn-padding-y: 8px;
+  --bs-btn-padding-x: 20px;
+  --bs-btn-border-radius: 10px;
+  --bs-btn-border-width: 0;
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--reloop-green);
+  --bs-btn-hover-color: var(--bs-btn-color);
+  --bs-btn-hover-bg: var(--reloop-green-hover);
+  --bs-btn-active-color: var(--bs-btn-hover-color);
+  --bs-btn-active-bg: var(--bs-btn-hover-bg);
+  --bs-btn-focus-box-shadow: 0 0 0 3px var(--reloop-control-focus);
   min-height: 44px;
-  place-items: center;
-  margin-top: 8px;
-  padding: 8px 20px;
-  border-radius: 10px;
-  background: var(--reloop-green);
-  color: #fff;
-  text-decoration: none;
-}
-
-.inbox-empty a:hover {
-  background: var(--reloop-green-hover);
 }
 
 .conversation-panel {
@@ -405,10 +391,8 @@ h1 {
 }
 
 .conversation-skeleton li {
-  display: grid;
   min-height: 76px;
   grid-template-columns: 40px minmax(0, 1fr);
-  align-items: center;
   gap: 11px;
   padding: 9px 10px;
 }
@@ -441,27 +425,17 @@ h1 {
 }
 
 .conversation-panel ul {
-  display: grid;
   gap: 7px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .conversation {
-  position: relative;
-  display: grid;
-  width: 100%;
   min-height: 68px;
   grid-template-columns: 40px minmax(0, 1fr);
-  align-items: center;
   gap: 11px;
   padding: 9px 11px;
-  border: 0;
   border-radius: 15px;
   background: transparent;
   color: var(--reloop-ink);
-  text-align: left;
 }
 
 .conversation:hover {
@@ -489,18 +463,15 @@ h1 {
 
 .conversation-copy,
 .conversation-heading {
-  display: grid;
   min-width: 0;
 }
 
 .conversation-copy {
-  gap: 4px;
   font-size: .9rem;
 }
 
 .conversation-heading {
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
   gap: 6px;
 }
 
@@ -509,29 +480,17 @@ h1 {
   font-size: .69rem;
 }
 
-.conversation-heading strong,
-.last-message {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .last-message {
   color: var(--reloop-muted);
   font-size: .76rem;
-}
-
-.last-message {
   padding-inline-end: 13px;
 }
 
 .unread {
-  position: absolute;
   right: 11px;
   bottom: 14px;
   width: 7px;
   height: 7px;
-  border-radius: 50%;
   background: var(--reloop-green);
 }
 
@@ -542,10 +501,8 @@ h1 {
   place-content: center;
   justify-items: center;
   gap: 10px;
-  padding: 16px;
   background: #f8faf7;
   color: var(--reloop-muted);
-  text-align: center;
 }
 
 .thread-empty svg {
@@ -553,7 +510,6 @@ h1 {
 }
 
 .thread-empty p {
-  margin: 0;
   font-size: .88rem;
 }
 

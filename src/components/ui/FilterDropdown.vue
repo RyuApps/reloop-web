@@ -63,7 +63,7 @@ function select(id) {
     <button
       :id="id"
       ref="trigger"
-      class="dropdown-toggle filter-trigger"
+      class="dropdown-toggle filter-trigger d-flex align-items-center justify-content-between text-start"
       type="button"
       data-bs-toggle="dropdown"
       aria-expanded="false"
@@ -80,17 +80,17 @@ function select(id) {
         v-if="searchable"
         ref="searchField"
         v-model="query"
-        class="option-search"
+        class="option-search w-100"
         type="search"
         :aria-label="label + 'の選択肢を検索'"
         placeholder="選択肢を検索"
         @keydown.down.prevent="focusFirstOption"
       >
-      <ul class="filter-options" role="menu" :aria-labelledby="id">
+      <ul class="filter-options d-grid m-0 p-0" role="menu" :aria-labelledby="id">
         <li v-for="option in visibleOptions" :key="option.id" role="none">
           <button
             type="button"
-            class="dropdown-item filter-option"
+            class="dropdown-item filter-option d-flex align-items-center justify-content-between"
             role="menuitemradio"
             :aria-checked="option.id === modelValue"
             @click="select(option.id)"
@@ -102,7 +102,7 @@ function select(id) {
           </button>
         </li>
       </ul>
-      <p v-if="!visibleOptions.length" class="filter-empty" role="status">一致する選択肢がありません。</p>
+      <p v-if="!visibleOptions.length" class="filter-empty m-0" role="status">一致する選択肢がありません。</p>
     </div>
   </div>
 </template>
@@ -121,11 +121,8 @@ function select(id) {
 }
 
 .filter-trigger {
-  display: flex;
   min-width: 0;
   min-height: 46px;
-  align-items: center;
-  justify-content: space-between;
   gap: 12px;
   padding: 9px 13px;
   border: 1px solid var(--reloop-control-border);
@@ -133,7 +130,6 @@ function select(id) {
   background: #fff;
   color: var(--reloop-ink);
   font-size: .86rem;
-  text-align: left;
 }
 
 .filter-trigger span {
@@ -185,7 +181,6 @@ function select(id) {
 }
 
 .option-search {
-  width: 100%;
   min-height: 38px;
   margin-bottom: 7px;
   padding: 6px 10px 6px 32px;
@@ -203,24 +198,17 @@ function select(id) {
 }
 
 .filter-options {
-  display: grid;
   gap: 2px;
-  margin: 0;
-  padding: 0;
   list-style: none;
 }
 
 .filter-empty {
-  margin: 0;
   padding: 9px 8px;
   color: var(--reloop-muted);
   font-size: .8rem;
 }
 
 .filter-option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 12px;
   min-height: 38px;
   padding: 8px 10px;

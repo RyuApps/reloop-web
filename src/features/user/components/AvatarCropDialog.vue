@@ -76,14 +76,14 @@ async function applyCrop() {
     <h2 id="crop-title">プロフィール画像を調整</h2>
     <p class="crop-help">画像や枠をドラッグして、切り抜く範囲を調整してください。</p>
 
-    <div class="crop-stage">
+    <div class="crop-stage overflow-hidden">
       <img ref="image" :src="imageUrl" alt="切り抜く画像" @error="error = '画像を読み込めませんでした。'">
     </div>
 
     <p v-if="error" class="crop-error" role="alert">{{ error }}</p>
-    <div class="crop-actions">
-      <button type="button" autofocus :disabled="compressing" @click="$emit('cancel')">キャンセル</button>
-      <button type="button" class="apply-button" :disabled="!ready || compressing" @click="applyCrop" :aria-busy="compressing"><LoadingButtonContent :loading="compressing">切り抜きを適用</LoadingButtonContent></button>
+    <div class="crop-actions d-flex flex-wrap gap-2 justify-content-end">
+      <button type="button" class="btn crop-button" autofocus :disabled="compressing" @click="$emit('cancel')">キャンセル</button>
+      <button type="button" class="btn crop-button apply-button" :disabled="!ready || compressing" @click="applyCrop" :aria-busy="compressing"><LoadingButtonContent :loading="compressing">切り抜きを適用</LoadingButtonContent></button>
     </div>
   </dialog>
 </template>
@@ -121,7 +121,6 @@ h2 {
 
 .crop-stage {
   height: clamp(180px, 48vh, 400px);
-  overflow: hidden;
   border-radius: 9px;
   background: #e8efe5;
 }
@@ -143,31 +142,35 @@ h2 {
 }
 
 .crop-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
   margin-top: 12px;
-  justify-content: flex-end;
 }
 
-.crop-actions button {
+.crop-button {
+  --bs-btn-padding-y: 6px;
+  --bs-btn-padding-x: 11px;
+  --bs-btn-border-radius: 8px;
+  --bs-btn-font-size: .85rem;
+  --bs-btn-border-color: var(--reloop-control-border);
+  --bs-btn-bg: #fff;
+  --bs-btn-color: var(--reloop-ink);
+  --bs-btn-hover-color: var(--bs-btn-color);
+  --bs-btn-hover-bg: var(--bs-btn-bg);
+  --bs-btn-hover-border-color: var(--bs-btn-border-color);
+  --bs-btn-active-color: var(--bs-btn-color);
+  --bs-btn-active-bg: var(--bs-btn-bg);
+  --bs-btn-active-border-color: var(--bs-btn-border-color);
+  --bs-btn-disabled-color: var(--bs-btn-color);
+  --bs-btn-disabled-bg: var(--bs-btn-bg);
+  --bs-btn-disabled-border-color: var(--bs-btn-border-color);
+  --bs-btn-disabled-opacity: .55;
+  --bs-btn-focus-box-shadow: 0 0 0 3px var(--reloop-control-focus);
   min-width: 36px;
   min-height: 38px;
-  padding: 6px 11px;
-  border: 1px solid var(--reloop-control-border);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--reloop-ink);
-  font-size: .85rem;
 }
 
-.crop-actions .apply-button {
-  border-color: var(--reloop-green);
-  background: var(--reloop-green);
-  color: #fff;
-}
-
-button:disabled {
-  opacity: .55;
+.apply-button {
+  --bs-btn-border-color: var(--reloop-green);
+  --bs-btn-bg: var(--reloop-green);
+  --bs-btn-color: #fff;
 }
 </style>

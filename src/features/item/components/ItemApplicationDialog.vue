@@ -87,7 +87,7 @@ onMounted(() => {
         <span v-if="offerStatus !== 'ready' || !offers.length" class="field-label-with-requirement">交換に出すアイテム<FieldRequirement/></span>
         <template v-if="offerStatus === 'loading'">
           <span class="visually-hidden" role="status">公開中の出品を読み込み中…</span>
-          <span class="offer-skeleton" aria-hidden="true"/>
+          <span class="offer-skeleton d-block" aria-hidden="true"/>
         </template>
         <p v-else-if="offerStatus === 'ready' && !offers.length">
           交換に出せるアイテムがありません。
@@ -117,9 +117,9 @@ onMounted(() => {
                 :disabled="submitting" placeholder="アイテムについて伝えたいことがあれば入力してください。"/>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
 
-      <div class="dialog-actions">
-        <button type="button" :disabled="submitting" @click="$emit('cancel')">キャンセル</button>
-        <button class="submit" type="submit" :disabled="!canSubmit" :aria-busy="submitting"><LoadingButtonContent :loading="submitting">申し込む</LoadingButtonContent></button>
+      <div class="dialog-actions d-flex flex-wrap justify-content-end gap-2">
+        <button class="btn reloop-dialog-action border-0" type="button" :disabled="submitting" @click="$emit('cancel')">キャンセル</button>
+        <button class="btn reloop-dialog-action reloop-dialog-action-primary border-0" type="submit" :disabled="!canSubmit" :aria-busy="submitting"><LoadingButtonContent :loading="submitting">申し込む</LoadingButtonContent></button>
       </div>
     </form>
   </dialog>
@@ -169,7 +169,6 @@ textarea {
 }
 
 .offer-skeleton {
-  display: block;
   min-height: 42px;
   border-radius: 9px;
   background: #e8efe7;
@@ -184,29 +183,6 @@ textarea {
 }
 
 .dialog-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
   margin-top: 8px;
-}
-
-.dialog-actions button {
-  min-height: 42px;
-  padding: 8px 14px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--reloop-green);
-  font-weight: 650;
-}
-
-.dialog-actions .submit {
-  background: var(--reloop-green);
-  color: #fff;
-}
-
-.dialog-actions button:disabled {
-  opacity: .55;
 }
 </style>

@@ -40,20 +40,20 @@ function setCover(index) {
 
 <template>
   <section aria-labelledby="listing-images">
-    <div class="image-heading">
+    <div class="image-heading d-flex align-items-center justify-content-between">
       <h2 id="listing-images"><span class="field-label-with-requirement">商品画像<FieldRequirement/></span></h2>
       <span>{{ modelValue.length }} / {{ maxImages }}</span>
     </div>
     <p class="image-help">JPEG、PNG、WebP 形式の画像を1〜6枚追加できます。</p>
 
-    <div class="image-grid">
-      <div v-for="(preview, index) in previews" :key="preview.url" class="image-tile">
+    <div class="image-grid d-grid">
+      <div v-for="(preview, index) in previews" :key="preview.url" class="image-tile position-relative overflow-hidden">
         <img :src="preview.url" :alt="'商品画像 ' + (index + 1)">
-        <button type="button" class="remove-image" :aria-label="'画像 ' + (index + 1) + ' を削除'" @click="removeImage(index)">×</button>
-        <span v-if="index === 0" class="cover-label">メイン画像</span>
-        <button v-else type="button" class="cover-label" @click="setCover(index)">メインにする</button>
+        <button type="button" class="remove-image position-absolute border-0 d-grid" :aria-label="'画像 ' + (index + 1) + ' を削除'" @click="removeImage(index)">×</button>
+        <span v-if="index === 0" class="cover-label position-absolute border-0">メイン画像</span>
+        <button v-else type="button" class="cover-label position-absolute border-0" @click="setCover(index)">メインにする</button>
       </div>
-      <label v-if="modelValue.length < maxImages" class="upload-tile">
+      <label v-if="modelValue.length < maxImages" class="upload-tile position-relative overflow-hidden d-flex align-items-center justify-content-center flex-column">
         <input id="listing-images-input" class="visually-hidden" type="file"
           :aria-invalid="validationError ? true : undefined"
           :aria-describedby="validationError ? 'listing-images-error' : undefined" accept="image/jpeg,image/png,image/webp" multiple @change="addImages">
@@ -68,9 +68,6 @@ function setCover(index) {
 
 <style scoped>
 .image-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 12px;
 }
 
@@ -91,15 +88,12 @@ h2 {
 }
 
 .image-grid {
-  display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 112px), 1fr));
   gap: 10px;
 }
 
 .image-tile,
 .upload-tile {
-  position: relative;
-  overflow: hidden;
   aspect-ratio: 1;
   border-radius: 12px;
   background: #f3f7f1;
@@ -112,10 +106,6 @@ h2 {
 }
 
 .upload-tile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
   gap: 3px;
   border: 1px dashed #a7bba8;
   color: var(--reloop-green);
@@ -134,9 +124,7 @@ h2 {
 
 .remove-image,
 .cover-label {
-  position: absolute;
   padding: 3px 7px;
-  border: 0;
   border-radius: 6px;
   background: rgb(255 255 255 / 68%);
   -webkit-backdrop-filter: blur(8px);
@@ -148,7 +136,6 @@ h2 {
 .remove-image {
   top: 5px;
   right: 5px;
-  display: grid;
   width: 24px;
   height: 24px;
   place-items: center;

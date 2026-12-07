@@ -74,13 +74,13 @@ function selectNavigation(id) {
 </script>
 
 <template>
-  <div class="member-layout">
+  <div class="member-layout d-grid w-100 overflow-hidden">
     <MemberSidebar :active-menu="activeMenu" @select="selectNavigation"/>
-    <div :key="$route.name === 'seller-profile' ? $route.path : $route.fullPath" class="member-panel">
-      <div v-if="$route.query.view !== 'favorites' && showFavoriteFeedback && store.state.favorites.status === 'error'" class="favorite-feedback">
-        <p role="alert">お気に入りを読み込めませんでした。</p>
+    <div :key="$route.name === 'seller-profile' ? $route.path : $route.fullPath" class="member-panel overflow-auto">
+      <div v-if="$route.query.view !== 'favorites' && showFavoriteFeedback && store.state.favorites.status === 'error'" class="favorite-feedback mt-0 mx-0 mb-3">
+        <p class="d-inline" role="alert">お気に入りを読み込めませんでした。</p>
       </div>
-      <p v-else-if="showFavoriteFeedback && store.state.favorites.error" class="favorite-feedback" role="alert">
+      <p v-else-if="showFavoriteFeedback && store.state.favorites.error" class="favorite-feedback mt-0 mx-0 mb-3" role="alert">
         {{ store.state.favorites.error }}
       </p>
       <RouterView/>
@@ -90,29 +90,23 @@ function selectNavigation(id) {
 
 <style scoped>
 .member-layout {
-  display: grid;
   grid-template-columns: clamp(200px, 18vw, 254px) minmax(0, 1fr);
-  width: 100%;
   height: 100vh;
   height: 100dvh;
-  overflow: hidden;
   background: #f5f7f3;
 }
 
 .member-panel {
   min-height: 0;
-  overflow-y: auto;
   overscroll-behavior-y: contain;
   padding: clamp(16px, 3vw, 36px);
 }
 
 .favorite-feedback {
-  margin: 0 0 16px;
   color: var(--reloop-ink);
 }
 
 .favorite-feedback p {
-  display: inline;
   margin-right: 12px;
 }
 

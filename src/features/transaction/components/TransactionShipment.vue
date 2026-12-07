@@ -86,11 +86,11 @@ onBeforeUnmount(() => { mounted = false; version++; });
       <span class="visually-hidden" role="status">配送状況を読み込み中…</span>
       <ul aria-hidden="true">
         <li v-for="outgoing in directions" :key="String(outgoing)">
-          <div class="shipment-loading-copy">
-            <span class="shipment-placeholder"/>
-            <span class="shipment-placeholder shipment-status-placeholder"/>
+          <div class="shipment-loading-copy d-grid">
+            <span class="shipment-placeholder d-block"/>
+            <span class="shipment-placeholder shipment-status-placeholder d-block"/>
           </div>
-          <span v-if="transaction.status === 'approved' && outgoing" class="shipment-placeholder shipment-action-placeholder"/>
+          <span v-if="transaction.status === 'approved' && outgoing" class="shipment-placeholder shipment-action-placeholder d-block"/>
         </li>
       </ul>
     </template>
@@ -102,11 +102,11 @@ onBeforeUnmount(() => { mounted = false; version++; });
         </div>
         <template v-if="transaction.status === 'approved'">
           <button v-if="outgoing && (!shipmentFor(true) || !shipmentFor(true).shippedAt)"
-                  type="button" :disabled="Boolean(pending)" @click="updateShipment('dispatch')" :aria-busy="pending === 'dispatch'">
+                  type="button" class="btn shipment-action border-0" :disabled="Boolean(pending)" @click="updateShipment('dispatch')" :aria-busy="pending === 'dispatch'">
             <LoadingButtonContent :loading="pending === 'dispatch'">発送しました</LoadingButtonContent>
           </button>
           <button v-if="!outgoing && shipmentFor(false) && shipmentFor(false).shippedAt && !shipmentFor(false).receivedAt"
-                  type="button" :disabled="Boolean(pending)" @click="updateShipment('receipt')" :aria-busy="pending === 'receipt'">
+                  type="button" class="btn shipment-action border-0" :disabled="Boolean(pending)" @click="updateShipment('receipt')" :aria-busy="pending === 'receipt'">
             <LoadingButtonContent :loading="pending === 'receipt'">受け取りました</LoadingButtonContent>
           </button>
         </template>
@@ -149,13 +149,11 @@ li {
 }
 
 .shipment-loading-copy {
-  display: grid;
   gap: 7px;
   width: min(140px, 48%);
 }
 
 .shipment-placeholder {
-  display: block;
   height: 14px;
   border-radius: 6px;
   background: #e4ece3;
@@ -172,20 +170,23 @@ li {
   border-radius: 8px;
 }
 
-button {
+.shipment-action {
+  --bs-btn-padding-y: 7px;
+  --bs-btn-padding-x: 14px;
+  --bs-btn-border-radius: 8px;
+  --bs-btn-bg: var(--reloop-green);
+  --bs-btn-color: #fff;
+  --bs-btn-font-weight: 650;
+  --bs-btn-hover-color: var(--bs-btn-color);
+  --bs-btn-hover-bg: var(--bs-btn-bg);
+  --bs-btn-active-color: var(--bs-btn-color);
+  --bs-btn-active-bg: var(--bs-btn-bg);
+  --bs-btn-disabled-color: var(--bs-btn-color);
+  --bs-btn-disabled-bg: var(--bs-btn-bg);
+  --bs-btn-disabled-opacity: .55;
+  --bs-btn-focus-box-shadow: 0 0 0 3px var(--reloop-control-focus);
   min-height: 40px;
-  padding: 7px 14px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--reloop-green);
-  color: #fff;
-  font-weight: 650;
 }
-
-button:disabled {
-  opacity: .55;
-}
-
 
 .shipment-error {
   color: #983e39;

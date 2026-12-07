@@ -54,13 +54,13 @@ function send() {
 
 <template>
   <section class="message-thread" aria-labelledby="thread-title">
-    <header class="thread-header">
+    <header class="thread-header d-flex align-items-center">
       <button v-if="!floating" type="button" class="thread-back" @click="$emit('back')" aria-label="会話一覧に戻る">←</button>
       <SellerAvatar :name="conversation.person" :src="conversation.avatarUrl || ''" decorative/>
       <div class="thread-heading">
         <h2 id="thread-title" ref="heading" tabindex="-1">{{ conversation.person }}さん</h2>
       </div>
-      <button v-if="floating" type="button" class="thread-close" aria-label="閉じる"
+      <button v-if="floating" type="button" class="thread-close ms-auto" aria-label="閉じる"
         :disabled="sending" @click="$emit('back')">×</button>
     </header>
 
@@ -68,16 +68,16 @@ function send() {
          role="log" aria-label="メッセージ履歴" tabindex="0">
       <template v-if="status === 'loading'">
         <span class="visually-hidden" role="status">メッセージを読み込み中…</span>
-        <div class="thread-skeleton" aria-hidden="true">
+        <div class="thread-skeleton d-grid" aria-hidden="true">
           <span/><span/><span/>
         </div>
       </template>
-      <p v-else-if="status === 'ready' && !formattedMessages.length" class="thread-state thread-empty-message">
+      <p v-else-if="status === 'ready' && !formattedMessages.length" class="thread-state thread-empty-message text-center">
         {{ canSend ? 'メッセージを送って、会話を始めましょう。' : 'この会話にはメッセージの履歴がありません。' }}
       </p>
       <ol v-else-if="status === 'ready'">
         <li v-for="message in formattedMessages" :key="message.id">
-          <p v-if="message.dayLabel" class="message-date">{{ message.dayLabel }}</p>
+          <p v-if="message.dayLabel" class="message-date text-center">{{ message.dayLabel }}</p>
           <div class="message-row" :class="{ sent: message.sender === 'self' }">
             <span class="visually-hidden">{{ message.sender === 'self' ? '自分' : conversation.person }}</span>
             <p>{{ message.text }}</p>
@@ -87,10 +87,11 @@ function send() {
       </ol>
     </div>
 
-    <form v-if="canSend" class="message-form" @submit.prevent="send">
+    <form v-if="canSend" class="message-form d-grid align-items-stretch gap-2 bg-white" @submit.prevent="send">
       <p v-if="error" class="send-error" role="alert">{{ error }}</p>
       <textarea v-model="draftInput" rows="2" maxlength="1000" aria-label="メッセージ" placeholder="メッセージを入力"></textarea>
-      <button type="submit" :disabled="!draft.trim() || sending || status !== 'ready'" :aria-busy="sending">
+      <button type="submit" class="btn send-button d-flex align-items-center justify-content-center border-0 text-nowrap"
+        :disabled="!draft.trim() || sending || status !== 'ready'" :aria-busy="sending">
         <LoadingButtonContent :loading="sending">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m3 11 17-7-6 17-3-7-8-3Zm8 3 9-10"/>
@@ -113,7 +114,6 @@ function send() {
 }
 
 .thread-skeleton {
-  display: grid;
   gap: 12px;
 }
 
@@ -146,8 +146,6 @@ function send() {
 }
 
 .thread-header {
-  display: flex;
-  align-items: center;
   gap: 12px;
   min-height: 72px;
   padding: 13px clamp(14px, 2.5vw, 28px);
@@ -170,7 +168,6 @@ function send() {
   width: 36px;
   height: 36px;
   flex: none;
-  margin-inline-start: auto;
   padding: 0;
   border: 0;
   border-radius: 10px;
@@ -209,7 +206,6 @@ function send() {
 
 .thread-empty-message {
   margin: 0;
-  text-align: center;
 }
 
 .message-log:focus-visible {
@@ -234,7 +230,6 @@ function send() {
   box-shadow: 0 1px 3px #19352513;
   color: var(--reloop-muted);
   font-size: .72rem;
-  text-align: center;
 }
 
 .message-row {
@@ -274,15 +269,11 @@ function send() {
 }
 
 .message-form {
-  display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: stretch;
-  gap: 8px;
   margin: 8px clamp(10px, 2.5vw, 22px) 14px;
   padding: 6px;
   border: 1px solid #dde7da;
   border-radius: 17px;
-  background: #fff;
   box-shadow: 0 4px 16px #243f2810;
 }
 
@@ -307,27 +298,22 @@ function send() {
   outline-offset: -2px;
 }
 
-.message-form button {
-  display: flex;
+.send-button {
+  --bs-btn-padding-y: 7px;
+  --bs-btn-padding-x: 13px;
+  --bs-btn-border-radius: 9px;
+  --bs-btn-bg: var(--reloop-green);
+  --bs-btn-color: #fff;
+  --bs-btn-hover-color: var(--bs-btn-color);
+  --bs-btn-hover-bg: var(--reloop-green-hover);
+  --bs-btn-active-color: var(--bs-btn-hover-color);
+  --bs-btn-active-bg: var(--bs-btn-hover-bg);
+  --bs-btn-disabled-bg: #edf2eb;
+  --bs-btn-disabled-color: #647369;
+  --bs-btn-disabled-opacity: 1;
+  --bs-btn-focus-box-shadow: 0 0 0 3px var(--reloop-control-focus);
   min-height: 40px;
-  align-items: center;
-  justify-content: center;
   gap: 5px;
-  padding: 7px 13px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--reloop-green);
-  color: #fff;
-  white-space: nowrap;
-}
-
-.message-form button:enabled:hover {
-  background: var(--reloop-green-hover);
-}
-
-.message-form button:disabled {
-  background: #edf2eb;
-  color: #647369;
 }
 
 @media (max-width: 850px) {

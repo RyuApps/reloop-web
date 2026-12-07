@@ -11,15 +11,13 @@ const presentation = computed(() => transactionStatuses[props.status]);
 </script>
 
 <template>
-  <span v-if="presentation" class="status-tag" :class="{ 'with-dot': showDot }" :data-tone="presentation.tone">
+  <span v-if="presentation" class="status-tag d-inline-flex align-items-center" :class="{ 'with-dot': showDot }" :data-tone="presentation.tone">
     {{ presentation.label }}
   </span>
 </template>
 
 <style scoped>
 .status-tag {
-  display: inline-flex;
-  align-items: center;
   gap: 5px;
   padding: 3px 8px;
   border-radius: 6px;

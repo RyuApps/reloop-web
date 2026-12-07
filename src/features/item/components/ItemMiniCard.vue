@@ -16,23 +16,21 @@ const status = computed(() => isExchange.value ? '交換' : '無償');
 
 <template>
   <div
-    class="item-card"
+    class="item-card d-grid mw-100"
     :class="{ 'item-card-exchange': isExchange }"
   >
-    <span class="item-status">{{ status }}</span>
+    <span class="item-status position-absolute text-nowrap">{{ status }}</span>
     <ItemPhoto class="map-item-photo" :item="item"/>
-    <span class="item-name">{{ item.name }}</span>
+    <span class="item-name w-100 overflow-hidden text-center text-nowrap">{{ item.name }}</span>
   </div>
 </template>
 
 <style scoped>
 .item-card {
   position: relative;
-  display: grid;
   justify-items: center;
   gap: 3px;
   width: 62px;
-  max-width: 100%;
   padding: 4px 3px 5px;
   border: 1px solid #d5e1d5;
   border-bottom: 3px solid #43875d;
@@ -62,7 +60,6 @@ const status = computed(() => isExchange.value ? '交換' : '無償');
 }
 
 .item-status {
-  position: absolute;
   bottom: calc(100% + 3px);
   left: 50%;
   padding: 2px 7px;
@@ -73,7 +70,6 @@ const status = computed(() => isExchange.value ? '交換' : '無償');
   font-size: .62rem;
   font-weight: 750;
   line-height: 1.2;
-  white-space: nowrap;
   transform: translateX(-50%);
 }
 
@@ -89,14 +85,10 @@ const status = computed(() => isExchange.value ? '交換' : '無償');
 }
 
 .item-name {
-  width: 100%;
-  overflow: hidden;
   font-size: .59rem;
   font-weight: 750;
   line-height: 1.15;
-  text-align: center;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 @media (max-width: 440px) {

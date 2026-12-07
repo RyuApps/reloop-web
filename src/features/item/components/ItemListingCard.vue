@@ -13,14 +13,14 @@ defineEmits(['favorite']);
 </script>
 
 <template>
-  <article class="listing">
-    <div class="listing-media">
+  <article class="listing position-relative overflow-hidden">
+    <div class="listing-media position-relative d-grid align-content-center overflow-hidden">
       <ItemPhoto :item="item"/>
       <span class="listing-type" :class="{ exchange: item.type === 'exchange' }">
         {{ item.type === 'exchange' ? '交換' : '無償譲渡' }}
       </span>
       <button
-        class="favorite-button"
+        class="favorite-button d-grid p-0 border-0 rounded-circle bg-white"
         type="button"
         :aria-label="item.name + 'のお気に入り'"
         :aria-pressed="favorite"
@@ -30,20 +30,20 @@ defineEmits(['favorite']);
         <ItemFavoriteIcon :selected="favorite"/>
       </button>
     </div>
-    <div class="listing-copy">
+    <div class="listing-copy d-flex align-items-center justify-content-between gap-2">
       <div class="listing-text">
         <h3>
-          <RouterLink class="listing-link" :to="{ name: 'item-detail', params: { id: item.id } }">
+          <RouterLink class="listing-link text-decoration-none" :to="{ name: 'item-detail', params: { id: item.id } }">
             {{ item.name }}
           </RouterLink>
         </h3>
-        <p v-if="item.category || item.area" class="listing-details">
-          <span v-if="item.category" class="listing-detail">
+        <p v-if="item.category || item.area" class="listing-details d-flex align-items-center m-0">
+          <span v-if="item.category" class="listing-detail d-inline-flex align-items-center gap-1">
             <ItemFactIcon name="category" :size="15"/>
             <span>{{ item.category }}</span>
           </span>
           <span v-if="item.category && item.area" class="listing-detail-divider" aria-hidden="true"/>
-          <span v-if="item.area" class="listing-detail listing-detail-area">
+          <span v-if="item.area" class="listing-detail listing-detail-area d-inline-flex align-items-center gap-1">
             <ItemFactIcon name="area" :size="15"/>
             <span>{{ item.area }}</span>
           </span>
@@ -56,19 +56,13 @@ defineEmits(['favorite']);
 
 <style scoped>
 .listing {
-  position: relative;
   min-width: 0;
-  overflow: hidden;
   padding: 6px;
   border-radius: 14px;
   background: #fff;
 }
 
 .listing-media {
-  position: relative;
-  display: grid;
-  align-content: center;
-  overflow: hidden;
   aspect-ratio: 4 / 3;
   border-radius: 8px;
   background: #e9e2d8;
@@ -98,22 +92,13 @@ defineEmits(['favorite']);
 .favorite-button {
   z-index: 2;
   right: 8px;
-  display: grid;
   width: 36px;
   height: 36px;
   place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: #fff;
   color: var(--reloop-green);
 }
 
 .listing-copy {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
   padding: 10px 8px 8px;
 }
 
@@ -123,7 +108,6 @@ defineEmits(['favorite']);
 
 .listing-link {
   color: inherit;
-  text-decoration: none;
 }
 
 .listing-link::after {
@@ -141,19 +125,13 @@ h3 {
 }
 
 .listing-details {
-  display: flex;
-  align-items: center;
   gap: 7px;
-  margin: 0;
   color: var(--reloop-muted);
   font-size: .83rem;
 }
 
 .listing-detail {
-  display: inline-flex;
   min-width: 0;
-  align-items: center;
-  gap: 4px;
 }
 
 .listing-detail svg {

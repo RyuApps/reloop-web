@@ -26,7 +26,7 @@ function update(field, value) {
       <p class="help">直接手渡しと配送のどちらかを選択してください。</p>
     </div>
 
-    <fieldset class="method-options">
+    <fieldset class="method-options d-grid">
       <legend class="visually-hidden">受け渡し方法を選択</legend>
       <label class="method-option" :class="{ selected: modelValue.method === 'in-person' }">
         <span class="method-heading">
@@ -56,7 +56,7 @@ function update(field, value) {
     <div v-if="modelValue.method === 'in-person'" class="handover-details">
       <fieldset class="area-fields">
         <legend>受け渡しエリア</legend>
-        <div class="area-inputs">
+        <div class="area-inputs d-grid align-items-start">
           <FilterDropdown id="listing-prefecture" label="都道府県" placeholder="都道府県を選択"
             :model-value="modelValue.prefecture" :options="japanesePrefectureOptions" searchable
             :validation-error="fieldErrors['listing-prefecture']"
@@ -78,7 +78,7 @@ function update(field, value) {
       <fieldset>
         <legend><span class="field-label-with-requirement">送料の負担<FieldRequirement/></span></legend>
         <p class="help fee-description">申請者の配送先は、申請が届くと取引詳細に表示されます。</p>
-        <div class="fee-options">
+        <div class="fee-options d-flex flex-wrap gap-2">
           <label v-for="fee in fees" :key="fee.id" :class="{ selected: modelValue.shippingFee === fee.id }">
             <input
               :id="fee === fees[0] ? 'listing-shipping-fee' : undefined"
@@ -136,13 +136,8 @@ h2 {
 
 .method-options,
 .area-inputs {
-  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-}
-
-.area-inputs {
-  align-items: flex-start;
 }
 
 .method-option {
@@ -233,12 +228,6 @@ legend {
 
 .note-field textarea {
   resize: vertical;
-}
-
-.fee-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 .fee-options label {

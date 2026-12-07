@@ -10,38 +10,38 @@ const mapWindow = ref(null);
 </script>
 
 <template>
-  <div class="landing">
-    <RouterLink class="wordmark" to="/" aria-label="ReLoop ホーム">
-      <img src="../assets/images/reloop-logo.webp" alt="ReLoop" width="720" height="240">
+  <div class="landing position-relative d-grid align-items-center">
+    <RouterLink class="wordmark position-fixed" to="/" aria-label="ReLoop ホーム">
+      <img class="position-absolute top-50 start-50 translate-middle d-block h-auto pe-none" src="../assets/images/reloop-logo.webp" alt="ReLoop" width="720" height="240">
     </RouterLink>
 
-    <section class="hero" aria-labelledby="landing-title">
-      <div class="hero-content">
+    <section class="hero position-relative" aria-labelledby="landing-title">
+      <div class="hero-content w-100">
         <p class="tagline">捨てるより、つなげる。</p>
-        <h1 id="landing-title">
-          <span class="title-line"><span class="title-context">あなたの</span><span class="title-quote">「</span>いらない<span class="title-quote">」</span><span class="title-context">を、</span></span>
-          <span class="title-line title-accent"><span class="title-context">誰かの</span><span class="title-quote">「</span>ほしい<span class="title-quote">」</span><span class="title-context">へ。</span></span>
+        <h1 class="m-0" id="landing-title">
+          <span class="d-block text-nowrap"><span class="title-context">あなたの</span><span class="title-quote fw-normal">「</span>いらない<span class="title-quote fw-normal">」</span><span class="title-context">を、</span></span>
+          <span class="title-accent d-block text-nowrap"><span class="title-context">誰かの</span><span class="title-quote fw-normal">「</span>ほしい<span class="title-quote fw-normal">」</span><span class="title-context">へ。</span></span>
         </h1>
-        <p class="introduction">
+        <p class="introduction my-3">
           ReLoopは、不要になったアイテムを無償で譲ったり、物々交換したりできる地域型のWebアプリです。
         </p>
-        <ul class="feature-list" aria-label="ReLoop の特徴">
-          <li class="feature-gift">無償譲渡</li>
-          <li class="feature-exchange">物々交換</li>
+        <ul class="feature-list d-flex flex-wrap list-unstyled m-0" aria-label="ReLoop の特徴">
+          <li class="feature-gift rounded-pill">無償譲渡</li>
+          <li class="feature-exchange rounded-pill">物々交換</li>
         </ul>
       </div>
     </section>
 
     <NeighborhoodMap :viewport="mapWindow" @provider-change="mapProvider = $event" />
 
-    <div id="items" ref="mapWindow" class="map-window" tabindex="-1" aria-label="近くのアイテム例" />
+    <div id="items" ref="mapWindow" class="map-window position-relative align-self-stretch pe-none" tabindex="-1" aria-label="近くのアイテム例" />
 
-    <aside class="account-area" aria-label="アカウント">
+    <aside class="account-area position-relative d-grid gap-2" aria-label="アカウント">
       <AuthCard />
     </aside>
   </div>
 
-  <footer v-if="showMapCredit && mapProvider" class="map-credit" aria-label="地図データの出典">
+  <footer v-if="showMapCredit && mapProvider" class="map-credit text-end" aria-label="地図データの出典">
     <template v-if="mapProvider === 'openfreemap'">
       © OpenMapTiles.org（CC BY 4.0） · © OpenStreetMap contributors（ODbL）
     </template>
@@ -54,11 +54,8 @@ const mapWindow = ref(null);
   --logo-inset: max(clamp(10px, 1.3vw, 24px), env(safe-area-inset-top), env(safe-area-inset-left));
   --logo-height: clamp(43px, 3.75vw, 60px);
   --page-gutter: clamp(18px, 3vw, 64px);
-  position: relative;
   isolation: isolate;
-  display: grid;
   grid-template-columns: minmax(290px, .99fr) minmax(0, 1.3fr) minmax(285px, .9fr);
-  align-items: center;
   gap: clamp(14px, 2.2vw, 40px);
   min-height: 100vh;
   min-height: 100svh;
@@ -68,7 +65,6 @@ const mapWindow = ref(null);
 
 .hero,
 .account-area {
-  position: relative;
   z-index: 2;
   min-width: 0;
 }
@@ -90,22 +86,17 @@ const mapWindow = ref(null);
 
 .hero-content {
   container-type: inline-size;
-  width: 100%;
   max-width: 520px;
   padding: clamp(20px, 2.4vw, 44px);
 }
 
 .map-window {
-  position: relative;
   z-index: 1;
-  align-self: stretch;
   min-height: 445px;
   scroll-margin-top: 12px;
-  pointer-events: none;
 }
 
 .wordmark {
-  position: fixed;
   z-index: 5;
   top: var(--logo-inset);
   left: var(--logo-inset);
@@ -114,15 +105,8 @@ const mapWindow = ref(null);
 }
 
 .wordmark img {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: block;
   width: 142%;
   max-width: none;
-  height: auto;
-  pointer-events: none;
-  transform: translate(-50%, -50%);
 }
 
 .tagline {
@@ -134,16 +118,10 @@ const mapWindow = ref(null);
 }
 
 h1 {
-  margin: 0;
   font-size: clamp(1.45rem, 10cqw, 3.25rem);
   font-weight: 850;
   line-height: 1.22;
   letter-spacing: .025em;
-}
-
-.title-line {
-  display: block;
-  white-space: nowrap;
 }
 
 .title-accent {
@@ -158,30 +136,22 @@ h1 {
 
 .title-quote {
   font-size: .8em;
-  font-weight: 400;
 }
 
 .introduction {
   max-width: 37em;
-  margin: 16px 0;
   color: var(--reloop-muted);
   font-size: .95rem;
   line-height: 1.9;
 }
 
 .feature-list {
-  display: flex;
-  flex-wrap: wrap;
   gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .feature-list li {
   padding: 4px 11px;
   border: 1px solid;
-  border-radius: 999px;
   font-size: .72rem;
   font-weight: 750;
 }
@@ -199,9 +169,7 @@ h1 {
 }
 
 .account-area {
-  display: grid;
   justify-items: end;
-  gap: 8px;
 }
 
 .map-credit {
@@ -209,7 +177,6 @@ h1 {
   background: #f6f8f2;
   color: #40564a;
   font-size: .65rem;
-  text-align: right;
 }
 
 .map-credit a {

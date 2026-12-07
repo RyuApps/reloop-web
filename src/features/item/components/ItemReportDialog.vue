@@ -79,7 +79,7 @@ onMounted(() => {
     <form class="validated-form" novalidate @submit.prevent="submit">
       <template v-if="status === 'loading'">
         <span class="visually-hidden" role="status">通報理由を読み込み中…</span>
-        <div class="report-skeleton" aria-hidden="true">
+        <div class="report-skeleton d-grid" aria-hidden="true">
           <span class="skeleton-label"/>
           <span class="skeleton-select"/>
           <span class="skeleton-label"/>
@@ -106,9 +106,9 @@ onMounted(() => {
       </template>
 
       <p v-if="error" class="report-error" role="alert">{{ error }}</p>
-      <div class="report-actions">
-        <button type="button" :disabled="pending" @click="$emit('close')">キャンセル</button>
-        <button type="submit" class="primary" :disabled="!canSubmit" :aria-busy="pending">
+      <div class="report-actions d-flex flex-wrap justify-content-end gap-2">
+        <button class="btn reloop-dialog-action border-0" type="button" :disabled="pending" @click="$emit('close')">キャンセル</button>
+        <button type="submit" class="btn reloop-dialog-action reloop-dialog-action-primary border-0" :disabled="!canSubmit" :aria-busy="pending">
           <LoadingButtonContent :loading="pending">通報する</LoadingButtonContent>
         </button>
       </div>
@@ -147,7 +147,6 @@ form {
 }
 
 .report-skeleton {
-  display: grid;
   gap: 10px;
 }
 
@@ -198,29 +197,6 @@ textarea {
 }
 
 .report-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
   margin-top: 8px;
-}
-
-.report-actions button {
-  min-height: 42px;
-  padding: 8px 14px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--reloop-green);
-  font-weight: 650;
-}
-
-.report-actions .primary {
-  background: var(--reloop-green);
-  color: #fff;
-}
-
-button:disabled {
-  opacity: .55;
 }
 </style>

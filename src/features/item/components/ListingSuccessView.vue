@@ -18,24 +18,24 @@ defineExpose({ focusHeading: () => headingElement.value && headingElement.value.
 
 <template>
   <section class="publish-complete" :class="{ 'in-dialog': inDialog, 'without-photos': !images.length }" :aria-labelledby="titleId">
-    <div class="publish-complete__content">
+    <div class="publish-complete__content flex-column justify-content-center">
       <span class="publish-complete__icon" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="m5 12 4 4L19 6"/>
         </svg>
       </span>
-      <component :is="inDialog ? 'h2' : 'h1'" :id="titleId" ref="headingElement" class="publish-complete__heading" tabindex="-1">
+      <component :is="inDialog ? 'h2' : 'h1'" :id="titleId" ref="headingElement" class="publish-complete__heading m-0" tabindex="-1">
         {{ heading }}
       </component>
       <p class="publish-complete__item">{{ message }}</p>
-      <button class="publish-complete__action" type="button" :autofocus="inDialog" @click="$emit('action')">
+      <button class="publish-complete__action align-items-center justify-content-center" type="button" :autofocus="inDialog" @click="$emit('action')">
         {{ actionLabel }}
         <svg v-if="!inDialog" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 12h14m-6-6 6 6-6 6"/>
         </svg>
       </button>
     </div>
-    <div v-if="images.length" class="publish-complete__photos">
+    <div v-if="images.length" class="publish-complete__photos overflow-hidden">
       <img v-for="(photo, index) in images" :key="index" :src="photo.url" :alt="itemName + 'の画像 ' + (index + 1)">
     </div>
   </section>
@@ -55,9 +55,7 @@ defineExpose({ focusHeading: () => headingElement.value && headingElement.value.
 
 .publish-complete__content {
   display: flex;
-  flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
   min-width: 0;
   padding: clamp(24px, 4vw, 44px);
   container-type: inline-size;
@@ -75,7 +73,6 @@ defineExpose({ focusHeading: () => headingElement.value && headingElement.value.
 }
 
 .publish-complete__heading {
-  margin: 0;
   color: var(--reloop-ink);
   font-size: clamp(1.2rem, 2.2vw, 1.65rem);
   font-size: clamp(1.2rem, 9cqi, 1.75rem);
@@ -97,7 +94,6 @@ defineExpose({ focusHeading: () => headingElement.value && headingElement.value.
   position: relative;
   display: grid;
   min-height: 285px;
-  overflow: hidden;
   place-items: center;
   border-radius: 16px;
   background: radial-gradient(ellipse at 75% 20%, #f3f6ee 0%, #e5eee3 55%, #dce9dc 100%);
@@ -131,8 +127,6 @@ defineExpose({ focusHeading: () => headingElement.value && headingElement.value.
 .publish-complete__action {
   display: inline-flex;
   min-height: 44px;
-  align-items: center;
-  justify-content: center;
   gap: 14px;
   padding: 8px 18px;
   border: 0;

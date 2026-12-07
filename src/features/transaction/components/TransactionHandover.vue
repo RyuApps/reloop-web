@@ -154,11 +154,11 @@ async function selectMeeting() {
       <template v-if="candidateStatus === 'loading' || candidateStatus === 'idle'">
         <span class="visually-hidden" role="status">候補日時を読み込み中…</span>
         <div class="candidate-loading" aria-hidden="true">
-          <span class="candidate-placeholder candidate-place-placeholder"/>
-          <ul class="candidate-times candidate-options">
+          <span class="candidate-placeholder candidate-place-placeholder d-block"/>
+          <ul class="candidate-times candidate-options d-grid gap-2 p-0">
             <li v-for="candidate in 2" :key="candidate">
-              <span class="candidate-placeholder candidate-time-placeholder"/>
-              <span v-if="transaction.direction === 'outgoing'" class="candidate-placeholder candidate-action-placeholder"/>
+              <span class="candidate-placeholder candidate-time-placeholder d-block"/>
+              <span v-if="transaction.direction === 'outgoing'" class="candidate-placeholder candidate-action-placeholder d-block"/>
             </li>
           </ul>
         </div>
@@ -166,10 +166,10 @@ async function selectMeeting() {
       <template v-else-if="candidateStatus === 'ready' && meetingCandidates.length">
         <p class="notice">待ち合わせ場所：{{ meetingCandidates[0].place }}</p>
         <template v-if="transaction.direction === 'outgoing'">
-          <ul class="candidate-times candidate-options">
+          <ul class="candidate-times candidate-options d-grid gap-2 p-0">
             <li v-for="candidate in meetingCandidates" :key="candidate.uid">
               <time :datetime="candidate.timestamp">{{ candidate.dateLabel }}</time>
-              <button class="primary-button" type="button"
+              <button class="btn primary-button" type="button"
                       :disabled="saving || Date.parse(candidate.timestamp) <= Date.now()"
                       @click="askToSelectMeeting(candidate)">
                 この日時を選ぶ
@@ -190,12 +190,12 @@ async function selectMeeting() {
     </template>
     <template v-else>
       <h2 id="handover-title">受け渡しの予定</h2>
-      <dl v-if="transaction.handover" class="transaction-facts">
+      <dl v-if="transaction.handover" class="transaction-facts d-grid">
         <div><dt>日時</dt><dd><time :datetime="transaction.handover.timestamp || transaction.handover.dateTime">{{ transaction.handover.dateLabel || transaction.handover.dateTime.replace('T', ' ') }}</time></dd></div>
         <div><dt>場所</dt><dd>{{ transaction.handover.place }}</dd></div>
       </dl>
       <p v-else class="handover-empty">{{ handoverMessage }}</p>
-      <form v-if="transaction.status === 'approved' && editable" class="handover-form validated-form" novalidate @submit.prevent="saveHandover">
+      <form v-if="transaction.status === 'approved' && editable" class="handover-form validated-form d-grid align-items-end" novalidate @submit.prevent="saveHandover">
         <label>
           <span class="field-label-with-requirement">日時（日本時間）<FieldRequirement/></span>
           <input v-model="dateTime" type="datetime-local" :disabled="saving" required
@@ -212,25 +212,25 @@ async function selectMeeting() {
             @input="clearFieldError('place')">
           <span v-if="fieldErrors.place" id="handover-place-error" class="form-field-error" role="alert">{{ fieldErrors.place }}</span>
         </label>
-        <button class="primary-button" type="submit" :disabled="saving" :aria-busy="saving">
+        <button class="btn primary-button" type="submit" :disabled="saving" :aria-busy="saving">
           <LoadingButtonContent :loading="saving">{{ transaction.handover ? '予定を更新する' : '予定を保存する' }}</LoadingButtonContent>
         </button>
       </form>
       <p v-if="meetingError && !proposedCandidate" class="notice action-error" role="alert">{{ meetingError }}</p>
     </template>
 
-    <dialog ref="meetingConfirmation" class="confirmation" aria-labelledby="meeting-confirmation-title"
+    <dialog ref="meetingConfirmation" class="confirmation border-0" aria-labelledby="meeting-confirmation-title"
             @cancel.prevent="!saving && meetingConfirmation.close()" @close="proposedCandidate = null">
       <h2 id="meeting-confirmation-title">受け渡し日時を確定しますか？</h2>
-      <dl v-if="proposedCandidate" class="transaction-facts">
+      <dl v-if="proposedCandidate" class="transaction-facts d-grid">
         <div><dt>日時</dt><dd><time :datetime="proposedCandidate.timestamp">{{ proposedCandidate.dateLabel }}</time></dd></div>
         <div><dt>待ち合わせ場所</dt><dd>{{ proposedCandidate.place }}</dd></div>
       </dl>
       <p v-if="meetingError" class="action-error" role="alert">{{ meetingError }}</p>
-      <div class="action-row">
-        <button class="secondary-button" type="button" autofocus :disabled="saving"
+      <div class="action-row flex-wrap align-items-center justify-content-end">
+        <button class="btn secondary-button" type="button" autofocus :disabled="saving"
                 @click="meetingConfirmation.close()">戻る</button>
-        <button class="primary-button" type="button" :disabled="saving || !proposedCandidate" @click="selectMeeting" :aria-busy="saving">
+        <button class="btn primary-button" type="button" :disabled="saving || !proposedCandidate" @click="selectMeeting" :aria-busy="saving">
           <LoadingButtonContent :loading="saving">受け渡し日時を確定する</LoadingButtonContent>
         </button>
       </div>
@@ -246,7 +246,6 @@ h2 {
 }
 
 .transaction-facts {
-  display: grid;
   gap: 6px;
   margin: 12px 0 0;
 }
@@ -283,10 +282,8 @@ dd {
 }
 
 .handover-form {
-  display: grid;
   gap: 14px;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  align-items: end;
   margin-top: 12px;
 }
 
@@ -314,18 +311,30 @@ dd {
   color: var(--reloop-ink);
 }
 
-.primary-button {
+.primary-button,
+.secondary-button {
+  --bs-btn-padding-y: 7px;
+  --bs-btn-padding-x: 11px;
+  --bs-btn-border-radius: 8px;
+  --bs-btn-font-size: .85rem;
+  --bs-btn-hover-color: var(--bs-btn-color);
+  --bs-btn-hover-border-color: var(--bs-btn-border-color);
+  --bs-btn-active-color: var(--bs-btn-hover-color);
+  --bs-btn-active-bg: var(--bs-btn-hover-bg);
+  --bs-btn-active-border-color: var(--bs-btn-hover-border-color);
+  --bs-btn-disabled-color: var(--bs-btn-color);
+  --bs-btn-disabled-bg: var(--bs-btn-bg);
+  --bs-btn-disabled-border-color: var(--bs-btn-border-color);
+  --bs-btn-disabled-opacity: .55;
+  --bs-btn-focus-box-shadow: 0 0 0 3px var(--reloop-control-focus);
   min-height: 41px;
-  padding: 7px 11px;
-  border: 1px solid var(--reloop-green);
-  border-radius: 8px;
-  background: var(--reloop-green);
-  color: #fff;
-  font-size: .85rem;
 }
 
-.primary-button:hover {
-  background: var(--reloop-green-hover);
+.primary-button {
+  --bs-btn-border-color: var(--reloop-green);
+  --bs-btn-bg: var(--reloop-green);
+  --bs-btn-color: #fff;
+  --bs-btn-hover-bg: var(--reloop-green-hover);
 }
 
 .candidate-loading {
@@ -333,7 +342,6 @@ dd {
 }
 
 .candidate-placeholder {
-  display: block;
   height: 14px;
   border-radius: 6px;
   background: #e8efe7;
@@ -354,10 +362,7 @@ dd {
 }
 
 .candidate-options {
-  display: grid;
-  gap: 8px;
   margin: 12px 0 0;
-  padding: 0;
   list-style: none;
 }
 
@@ -374,23 +379,15 @@ dd {
 }
 
 .secondary-button {
-  min-height: 41px;
-  padding: 7px 11px;
-  border: 1px solid var(--reloop-control-border);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--reloop-ink);
-  font-size: .85rem;
-}
-
-.secondary-button:hover {
-  background: #f3f6f1;
+  --bs-btn-border-color: var(--reloop-control-border);
+  --bs-btn-bg: #fff;
+  --bs-btn-color: var(--reloop-ink);
+  --bs-btn-hover-bg: #f3f6f1;
 }
 
 .confirmation {
   width: min(calc(100% - 32px), 420px);
   padding: 22px;
-  border: 0;
   border-radius: 14px;
 }
 
@@ -408,9 +405,6 @@ dd {
 
 .action-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
   gap: 9px;
   margin-top: 12px;
 }

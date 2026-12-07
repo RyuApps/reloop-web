@@ -127,10 +127,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="neighborhood-map" aria-label="近くのアイテム例">
-    <div ref="mapElement" class="map-canvas" role="region" aria-label="東京のアイテムマップ" />
+  <section class="neighborhood-map overflow-hidden" aria-label="近くのアイテム例">
+    <div ref="mapElement" class="map-canvas w-100 h-100" role="region" aria-label="東京のアイテムマップ" />
     <Teleport v-if="viewport" :to="viewport">
-      <p v-if="tilesUnavailable" class="map-status" role="status">地図を読み込めませんでした</p>
+      <p v-if="tilesUnavailable" class="map-status position-absolute m-0 bg-white pe-none" role="status">地図を読み込めませんでした</p>
     </Teleport>
   </section>
 </template>
@@ -139,13 +139,10 @@ onBeforeUnmount(() => {
 .neighborhood-map {
   position: absolute;
   inset: 0;
-  overflow: hidden;
   cursor: default;
 }
 
 .map-canvas {
-  width: 100%;
-  height: 100%;
   background: #e8eee4;
 }
 
@@ -160,23 +157,19 @@ onBeforeUnmount(() => {
 }
 
 .map-status {
-  position: absolute;
   z-index: 500;
   top: 50%;
   left: 50%;
   width: max-content;
   max-width: calc(100% - 24px);
   transform: translate(-50%, -50%);
-  margin: 0;
   padding: 7px 11px;
   border: 1px solid #dbe8db;
   border-radius: 20px;
-  background: #fff;
   box-shadow: 0 2px 9px #294b301b;
   color: #2c563c;
   font-size: .74rem;
   font-weight: 750;
-  pointer-events: none;
 }
 
 @media (max-width: 440px) {

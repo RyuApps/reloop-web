@@ -1,5 +1,5 @@
 <template>
-  <span class="loading-spinner" aria-hidden="true"/>
+  <span class="loading-spinner d-inline-block flex-shrink-0 rounded-circle" aria-hidden="true"/>
 </template>
 
 <style scoped>
@@ -11,11 +11,8 @@
 
 .loading-spinner {
   --reloop-spinner-sweep: 115deg;
-  display: inline-block;
   width: 1.35em;
   height: 1.35em;
-  flex: none;
-  border-radius: 50%;
   background: conic-gradient(
     currentColor 0 var(--reloop-spinner-sweep),
     transparent var(--reloop-spinner-sweep) 180deg,

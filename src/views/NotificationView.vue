@@ -26,32 +26,34 @@ const dateFormat = new Intl.DateTimeFormat('ja-JP', {
 </script>
 
 <template>
-  <div class="notification-page">
-    <header class="page-heading">
-      <h1>お知らせ</h1>
+  <div class="notification-page mx-auto">
+    <header class="page-heading d-flex flex-wrap align-items-center justify-content-between">
+      <h1 class="m-0">お知らせ</h1>
       <button
-        class="read-button"
+        class="btn read-button"
         type="button"
         :disabled="!unreadCount || Boolean(inbox.pending)"
         @click="store.dispatch('notifications/markRead')"
       >すべて既読にする</button>
     </header>
 
-    <div class="notification-filters" role="group" aria-label="お知らせの表示">
-      <button type="button" :aria-pressed="!unreadOnly" @click="unreadOnly = false">すべて</button>
-      <button type="button" :aria-pressed="unreadOnly" @click="unreadOnly = true">
+    <div class="notification-filters d-flex gap-2" role="group" aria-label="お知らせの表示">
+      <button type="button" class="btn notification-filter rounded-pill" :class="{ active: !unreadOnly }"
+        :aria-pressed="!unreadOnly" @click="unreadOnly = false">すべて</button>
+      <button type="button" class="btn notification-filter rounded-pill" :class="{ active: unreadOnly }"
+        :aria-pressed="unreadOnly" @click="unreadOnly = true">
         未読 <span>{{ unreadCount }}</span>
       </button>
     </div>
 
-    <p v-if="inbox.error" class="notification-empty" role="alert">{{ inbox.error }}</p>
+    <p v-if="inbox.error" class="notification-empty text-center bg-white" role="alert">{{ inbox.error }}</p>
     <template v-if="inbox.status === 'loading'">
       <span class="visually-hidden" role="status">お知らせを読み込み中…</span>
-      <ul class="notification-list" aria-hidden="true">
-        <li v-for="entry in 3" :key="entry" class="notification-skeleton"><span/><div><span/><span/></div></li>
+      <ul class="notification-list d-grid gap-2 m-0 list-unstyled" aria-hidden="true">
+        <li v-for="entry in 3" :key="entry" class="notification-skeleton d-grid align-items-center bg-white"><span/><div><span/><span/></div></li>
       </ul>
     </template>
-    <ul v-else-if="entries.length" class="notification-list" aria-label="お知らせ一覧">
+    <ul v-else-if="entries.length" class="notification-list d-grid gap-2 m-0 list-unstyled" aria-label="お知らせ一覧">
       <li v-for="entry in entries" :key="entry.id">
         <NotificationRow
           :entry="entry"
@@ -61,7 +63,7 @@ const dateFormat = new Intl.DateTimeFormat('ja-JP', {
       </li>
     </ul>
 
-    <p v-else-if="inbox.status === 'ready'" class="notification-empty" role="status">
+    <p v-else-if="inbox.status === 'ready'" class="notification-empty text-center bg-white" role="status">
       {{ unreadOnly ? '未読のお知らせはありません。' : 'お知らせはありません。' }}
     </p>
   </div>
@@ -70,61 +72,58 @@ const dateFormat = new Intl.DateTimeFormat('ja-JP', {
 <style scoped>
 .notification-page {
   max-width: 900px;
-  margin-inline: auto;
 }
 
 .page-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
   gap: 10px;
   margin-bottom: 17px;
 }
 
 h1 {
-  margin: 0;
   font-size: clamp(1.55rem, 3vw, 2.15rem);
   font-weight: 750;
 }
 
+.read-button,
+.notification-filter {
+  --bs-btn-padding-y: 7px;
+  --bs-btn-font-size: .85rem;
+  --bs-btn-border-color: var(--reloop-control-border);
+  --bs-btn-bg: #fff;
+  --bs-btn-hover-color: var(--bs-btn-color);
+  --bs-btn-hover-border-color: var(--bs-btn-border-color);
+  --bs-btn-focus-box-shadow: 0 0 0 3px var(--reloop-control-focus);
+}
+
 .read-button {
+  --bs-btn-padding-x: 11px;
+  --bs-btn-border-radius: 9px;
+  --bs-btn-color: var(--reloop-green);
+  --bs-btn-hover-bg: #edf5eb;
+  --bs-btn-active-color: var(--bs-btn-hover-color);
+  --bs-btn-active-bg: var(--bs-btn-hover-bg);
+  --bs-btn-active-border-color: var(--bs-btn-hover-border-color);
+  --bs-btn-disabled-color: var(--bs-btn-color);
+  --bs-btn-disabled-bg: var(--bs-btn-bg);
+  --bs-btn-disabled-border-color: var(--bs-btn-border-color);
+  --bs-btn-disabled-opacity: .55;
   min-height: 40px;
-  padding: 7px 11px;
-  border: 1px solid var(--reloop-control-border);
-  border-radius: 9px;
-  background: #fff;
-  color: var(--reloop-green);
-  font-size: .85rem;
-}
-
-.read-button:enabled:hover {
-  background: #edf5eb;
-}
-
-.read-button:disabled {
-  opacity: .55;
 }
 
 .notification-filters {
-  display: flex;
-  gap: 8px;
   margin-bottom: 14px;
 }
 
-.notification-filters button {
-  padding: 7px 13px;
-  border: 1px solid var(--reloop-control-border);
-  border-radius: 99px;
-  background: #fff;
-  color: var(--reloop-muted);
-  font-size: .85rem;
+.notification-filter {
+  --bs-btn-padding-x: 13px;
+  --bs-btn-color: var(--reloop-muted);
+  --bs-btn-hover-bg: var(--bs-btn-bg);
+  --bs-btn-active-color: var(--reloop-green);
+  --bs-btn-active-bg: #e5f0e2;
+  --bs-btn-active-border-color: #c9ddc9;
 }
 
-.notification-filters button[aria-pressed='true'] {
-  border-color: #c9ddc9;
-  background: #e5f0e2;
-  color: var(--reloop-green);
+.notification-filter.active {
   font-weight: 650;
 }
 
@@ -133,23 +132,12 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
-.notification-list {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .notification-skeleton {
-  display: grid;
   min-height: 80px;
   grid-template-columns: 42px minmax(0, 1fr);
-  align-items: center;
   gap: 11px;
   padding: 13px 14px;
   border-radius: 12px;
-  background: #fff;
 }
 
 .notification-skeleton span {
@@ -176,8 +164,7 @@ h1 {
 .notification-empty {
   padding: 42px 14px;
   border-radius: 12px;
-  background: #fff;
   color: var(--reloop-muted);
-  text-align: center;
 }
+
 </style>

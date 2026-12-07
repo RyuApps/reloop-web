@@ -52,3 +52,25 @@ textarea::placeholder {
   background-color: #fff8f6;
   outline-color: var(--reloop-required);
 }
+
+.reloop-dialog-action {
+  --bs-btn-padding-y: 8px;
+  --bs-btn-padding-x: 14px;
+  --bs-btn-border-radius: 9px;
+  --bs-btn-font-weight: 650;
+  --bs-btn-color: var(--reloop-green);
+  --bs-btn-hover-color: var(--bs-btn-color);
+  --bs-btn-hover-bg: var(--bs-btn-bg);
+  --bs-btn-active-color: var(--bs-btn-color);
+  --bs-btn-active-bg: var(--bs-btn-bg);
+  --bs-btn-disabled-color: var(--bs-btn-color);
+  --bs-btn-disabled-bg: var(--bs-btn-bg);
+  --bs-btn-disabled-opacity: .55;
+  --bs-btn-focus-box-shadow: 0 0 0 3px var(--reloop-control-focus);
+  min-height: 42px;
+}
+
+.reloop-dialog-action-primary {
+  --bs-btn-bg: var(--reloop-green);
+  --bs-btn-color: #fff;
+}

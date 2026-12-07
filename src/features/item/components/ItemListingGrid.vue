@@ -37,14 +37,14 @@ function toggleFavorite(item) {
   <template v-else-if="loading">
     <span class="visually-hidden" role="status">アイテムを読み込み中…</span>
     <div class="listing-grid" :class="{ 'two-loading-rows': twoLoadingRows }" aria-hidden="true">
-      <div v-for="card in (twoLoadingRows ? 8 : 4)" :key="card" class="listing-placeholder">
+      <div v-for="card in (twoLoadingRows ? 8 : 4)" :key="card" class="listing-placeholder bg-white">
         <span class="placeholder-image"/>
         <span class="placeholder-title"/>
         <span class="placeholder-area"/>
       </div>
     </div>
   </template>
-  <p v-else class="empty-list">該当するアイテムがありません。</p>
+  <p v-else class="empty-list text-center">該当するアイテムがありません。</p>
 </template>
 
 <style scoped>
@@ -57,7 +57,6 @@ function toggleFavorite(item) {
 .listing-placeholder {
   padding: 6px 6px 12px;
   border-radius: 14px;
-  background: #fff;
 }
 
 .listing-placeholder span {
@@ -87,7 +86,6 @@ function toggleFavorite(item) {
   border-radius: 12px;
   background: #fff;
   color: var(--reloop-muted);
-  text-align: center;
 }
 
 @media (max-width: 1050px) {

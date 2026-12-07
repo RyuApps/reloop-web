@@ -5,7 +5,7 @@ defineProps({
 </script>
 
 <template>
-  <span class="field-requirement" :class="{ optional }">{{ optional ? '任意' : '必須' }}</span>
+  <span class="field-requirement text-nowrap" :class="{ optional }">{{ optional ? '任意' : '必須' }}</span>
 </template>
 
 <style scoped>
@@ -19,7 +19,6 @@ defineProps({
   font-weight: 400;
   line-height: 1.35;
   transform: translateY(-1px);
-  white-space: nowrap;
 }
 
 .optional {

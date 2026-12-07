@@ -24,19 +24,19 @@ function step(delta) {
 <template>
   <figure class="detail-gallery">
     <div class="gallery-main">
-      <div class="gallery-stage">
+      <div class="gallery-stage position-relative overflow-hidden">
         <ItemPhoto :item="selectedView.photo" :alt="item.name + 'の写真（' + selectedView.label + '）'"/>
-        <button v-if="views.length > 1" class="gallery-arrow previous" type="button" aria-label="前の写真" @click="step(-1)">
+        <button v-if="views.length > 1" class="gallery-arrow previous position-absolute" type="button" aria-label="前の写真" @click="step(-1)">
           <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m12 5-5 5 5 5"/>
           </svg>
         </button>
-        <button v-if="views.length > 1" class="gallery-arrow next" type="button" aria-label="次の写真" @click="step(1)">
+        <button v-if="views.length > 1" class="gallery-arrow next position-absolute" type="button" aria-label="次の写真" @click="step(1)">
           <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m8 5 5 5-5 5"/>
           </svg>
         </button>
-        <div v-if="views[0].photo.imageUrl" class="gallery-pagination" role="group" aria-label="写真のページ">
+        <div v-if="views[0].photo.imageUrl" class="gallery-pagination position-absolute d-flex" role="group" aria-label="写真のページ">
           <button
             v-for="(view, index) in views"
             :key="view.label"
@@ -47,7 +47,7 @@ function step(delta) {
           />
         </div>
       </div>
-      <div v-if="views[0].photo.imageUrl" class="gallery-thumbnails" role="group" aria-label="写真の表示切り替え">
+      <div v-if="views[0].photo.imageUrl" class="gallery-thumbnails d-flex justify-content-center" role="group" aria-label="写真の表示切り替え">
         <button
           v-for="(view, index) in views"
           :key="view.label"
@@ -56,7 +56,7 @@ function step(delta) {
           :aria-pressed="selectedIndex === index"
           @click="selectedIndex = index"
         >
-          <span class="thumbnail-crop">
+          <span class="thumbnail-crop d-block overflow-hidden">
             <ItemPhoto :item="view.photo"/>
           </span>
         </button>
@@ -82,13 +82,10 @@ function step(delta) {
 }
 
 .gallery-stage {
-  position: relative;
-  overflow: hidden;
   border-radius: 10px;
 }
 
 .gallery-arrow {
-  position: absolute;
   top: 50%;
   display: grid;
   width: 34px;
@@ -120,10 +117,8 @@ function step(delta) {
 }
 
 .gallery-pagination {
-  position: absolute;
   bottom: 8px;
   left: 50%;
-  display: flex;
   gap: 1px;
   padding: 2px 4px;
   transform: translateX(-50%);
@@ -154,8 +149,6 @@ function step(delta) {
 }
 
 .gallery-thumbnails {
-  display: flex;
-  justify-content: center;
   gap: clamp(3px, .6vw, 7px);
   margin-top: 10px;
 }
@@ -176,8 +169,6 @@ function step(delta) {
 }
 
 .thumbnail-crop {
-  display: block;
-  overflow: hidden;
   border-radius: 5px;
 }
 </style>

@@ -273,12 +273,12 @@ async function saveListing() {
 </script>
 
 <template>
-  <div class="listing-editor" :class="{ 'listing-editor--complete': publishedItem }">
-    <header v-if="!publishedItem" class="editor-header">
-      <h1 ref="pageHeading" tabindex="-1">{{ title }}</h1>
-      <div v-if="!isEditing" class="editor-actions">
-        <RouterLink class="cancel-link" :to="{ name: 'my-listings' }">キャンセル</RouterLink>
-        <button class="save-button" type="submit" form="listing-editor-form" :disabled="saving || editConflict" :aria-busy="saving">
+  <div class="listing-editor mx-auto" :class="{ 'listing-editor--complete d-grid align-content-center': publishedItem }">
+    <header v-if="!publishedItem" class="editor-header d-flex flex-wrap align-items-center justify-content-between">
+      <h1 class="m-0" ref="pageHeading" tabindex="-1">{{ title }}</h1>
+      <div v-if="!isEditing" class="editor-actions d-flex justify-content-end ms-auto">
+        <RouterLink class="cancel-link btn d-inline-flex align-items-center justify-content-center border-0" :to="{ name: 'my-listings' }">キャンセル</RouterLink>
+        <button class="save-button btn d-inline-flex align-items-center justify-content-center border-0" type="submit" form="listing-editor-form" :disabled="saving || editConflict" :aria-busy="saving">
           <LoadingButtonContent :loading="saving">出品する</LoadingButtonContent>
         </button>
       </div>
@@ -286,39 +286,39 @@ async function saveListing() {
 
     <template v-if="isEditing && loadingEdit">
       <span class="visually-hidden" role="status">出品内容を読み込み中…</span>
-      <div class="editor-form editor-skeleton" aria-hidden="true">
-        <div class="editor-card">
-          <div class="skeleton-image-heading">
+      <div class="editor-form editor-skeleton d-grid" aria-hidden="true">
+        <div class="editor-card bg-white">
+          <div class="skeleton-image-heading d-flex align-items-center justify-content-between">
             <span class="skeleton-heading"/>
             <span class="skeleton-count"/>
           </div>
           <span class="skeleton-caption"/>
-          <div class="skeleton-image-grid">
+          <div class="skeleton-image-grid d-grid">
             <span v-for="image in 3" :key="image" class="skeleton-image"/>
           </div>
         </div>
-        <div class="editor-card fields">
+        <div class="editor-card fields bg-white d-grid gap-3">
           <span class="skeleton-heading"/>
-          <div class="skeleton-field">
+          <div class="skeleton-field d-grid">
             <span class="skeleton-label"/>
             <span class="skeleton-control"/>
           </div>
-          <div class="field-row">
-            <div v-for="field in 2" :key="field" class="skeleton-field">
+          <div class="field-row d-grid align-items-start">
+            <div v-for="field in 2" :key="field" class="skeleton-field d-grid">
               <span class="skeleton-label"/>
               <span class="skeleton-control"/>
             </div>
           </div>
-          <div class="skeleton-field">
+          <div class="skeleton-field d-grid">
             <span class="skeleton-label"/>
             <span class="skeleton-control skeleton-textarea"/>
           </div>
         </div>
-        <div class="editor-card fields">
+        <div class="editor-card fields bg-white d-grid gap-3">
           <span class="skeleton-heading"/>
-          <div class="skeleton-trade-options">
-            <div v-for="option in 2" :key="option" class="skeleton-trade-option">
-              <span class="skeleton-radio"/>
+          <div class="skeleton-trade-options d-grid">
+            <div v-for="option in 2" :key="option" class="skeleton-trade-option d-flex align-items-center gap-2">
+              <span class="skeleton-radio flex-shrink-0 rounded-circle"/>
               <span class="skeleton-label"/>
             </div>
           </div>
@@ -326,9 +326,9 @@ async function saveListing() {
       </div>
     </template>
 
-    <section v-else-if="isEditing && !editReady" class="editor-card">
+    <section v-else-if="isEditing && !editReady" class="editor-card bg-white">
       <p v-if="editError" role="status">{{ editError }}</p>
-      <RouterLink class="cancel-link" :to="{ name: 'my-listings' }">出品したアイテムへ</RouterLink>
+      <RouterLink class="cancel-link btn d-inline-flex align-items-center justify-content-center border-0" :to="{ name: 'my-listings' }">出品したアイテムへ</RouterLink>
     </section>
 
     <ListingSuccessView
@@ -343,27 +343,27 @@ async function saveListing() {
       @action="continueListing"
     />
 
-    <section v-else-if="savedEdit || withdrawn" class="editor-card success-card" aria-labelledby="saved-title">
-      <h2 id="saved-title" ref="feedback" tabindex="-1">{{ withdrawn ? '出品を取り消しました' : '変更を保存しました' }}</h2>
+    <section v-else-if="savedEdit || withdrawn" class="editor-card success-card bg-white" aria-labelledby="saved-title">
+      <h2 class="m-0 fw-bold" id="saved-title" ref="feedback" tabindex="-1">{{ withdrawn ? '出品を取り消しました' : '変更を保存しました' }}</h2>
       <p>{{ withdrawn ? editListingTitle : form.name }}</p>
-      <RouterLink class="save-button" :to="{ name: 'my-listings' }">出品したアイテムへ</RouterLink>
+      <RouterLink class="save-button btn d-inline-flex align-items-center justify-content-center border-0" :to="{ name: 'my-listings' }">出品したアイテムへ</RouterLink>
     </section>
 
-    <form v-else id="listing-editor-form" class="editor-form" :aria-busy="saving" novalidate @submit.prevent="saveListing" @input="clearFieldError($event.target.id)">
-      <div class="editor-card" :inert="saving ? '' : null">
+    <form v-else id="listing-editor-form" class="editor-form d-grid" :aria-busy="saving" novalidate @submit.prevent="saveListing" @input="clearFieldError($event.target.id)">
+      <div class="editor-card bg-white" :inert="saving ? '' : null">
         <ListingImageField v-model="form.images" :validation-error="fieldErrors['listing-images-input'] || ''" @update:model-value="clearFieldError('listing-images-input')"/>
       </div>
 
-      <section class="editor-card fields" :inert="saving ? '' : null" aria-labelledby="listing-information">
-        <h2 id="listing-information">アイテム情報</h2>
-        <label>
+      <section class="editor-card fields bg-white d-grid gap-3" :inert="saving ? '' : null" aria-labelledby="listing-information">
+        <h2 class="m-0 fw-bold" id="listing-information">アイテム情報</h2>
+        <label class="d-grid">
           <span class="field-label-with-requirement">アイテム名<FieldRequirement/></span>
-          <input id="listing-name" v-model="form.name"
+          <input class="w-100 fw-normal" id="listing-name" v-model="form.name"
             :aria-invalid="fieldErrors['listing-name'] ? true : undefined"
             :aria-describedby="fieldErrors['listing-name'] ? 'listing-name-error' : undefined" maxlength="60" placeholder="例：木製の本棚" required>
           <span v-if="fieldErrors['listing-name']" id="listing-name-error" class="listing-field-error" role="alert">{{ fieldErrors['listing-name'] }}</span>
         </label>
-        <div class="field-row">
+        <div class="field-row d-grid align-items-start">
           <FilterDropdown id="listing-category" v-model="form.category" @update:model-value="clearFieldError('listing-category')"
             :validation-error="fieldErrors['listing-category'] || ''" label="カテゴリー" placeholder="カテゴリーを選択" :options="categories">
             <template #label-suffix><FieldRequirement/></template>
@@ -374,53 +374,53 @@ async function saveListing() {
           </FilterDropdown>
         </div>
         <ListingCategoryStatus :status="categoryStatus"/>
-        <label>
+        <label class="d-grid">
           <span class="field-label-with-requirement">アイテムの説明<FieldRequirement/></span>
-          <textarea id="listing-description" v-model="form.description"
+          <textarea class="w-100 fw-normal" id="listing-description" v-model="form.description"
             :aria-invalid="fieldErrors['listing-description'] ? true : undefined"
             :aria-describedby="fieldErrors['listing-description'] ? 'listing-description-error' : undefined" rows="4" maxlength="1000" placeholder="サイズ、使用状況、傷や汚れなどを入力" required></textarea>
           <span v-if="fieldErrors['listing-description']" id="listing-description-error" class="listing-field-error" role="alert">{{ fieldErrors['listing-description'] }}</span>
         </label>
       </section>
 
-      <section class="editor-card fields" :inert="saving ? '' : null" aria-labelledby="listing-trade">
-        <h2 id="listing-trade"><span class="field-label-with-requirement">取引方法<FieldRequirement/></span></h2>
-        <fieldset>
+      <section class="editor-card fields bg-white d-grid gap-3" :inert="saving ? '' : null" aria-labelledby="listing-trade">
+        <h2 class="m-0 fw-bold" id="listing-trade"><span class="field-label-with-requirement">取引方法<FieldRequirement/></span></h2>
+        <fieldset class="d-grid">
           <legend class="visually-hidden">取引方法</legend>
-          <label v-for="option in listingTypes" :key="option.id" class="trade-option" :class="{ selected: form.type === option.id }">
+          <label v-for="option in listingTypes" :key="option.id" class="trade-option d-flex align-items-center gap-2" :class="{ selected: form.type === option.id }">
             <input v-model="form.type" type="radio" name="listing-trade" :value="option.id">
             {{ option.label }}
           </label>
         </fieldset>
-        <label v-if="form.type === 'exchange'">
+        <label class="d-grid" v-if="form.type === 'exchange'">
           <span class="field-label-with-requirement">交換の希望<FieldRequirement optional/></span>
-          <textarea v-model="form.exchangePreference" rows="2" maxlength="300" placeholder="交換したいアイテムや条件を入力"></textarea>
+          <textarea class="w-100 fw-normal" v-model="form.exchangePreference" rows="2" maxlength="300" placeholder="交換したいアイテムや条件を入力"></textarea>
         </label>
       </section>
 
-      <ListingHandoverField :model-value="form.handover" class="editor-card" :inert="saving ? '' : null" :trade-type="form.type" :field-errors="fieldErrors" @update:model-value="updateHandover"/>
+      <ListingHandoverField :model-value="form.handover" class="editor-card bg-white" :inert="saving ? '' : null" :trade-type="form.type" :field-errors="fieldErrors" @update:model-value="updateHandover"/>
 
       <div v-if="saveError" ref="feedback" class="editor-errors" tabindex="-1" role="alert">
         <p>{{ saveError }}</p>
       </div>
 
-      <div class="editor-actions">
-        <button v-if="isEditing" class="withdraw-link" type="button" :disabled="saving || withdrawing" @click="openWithdrawDialog">
+      <div class="editor-actions d-flex justify-content-end">
+        <button v-if="isEditing" class="withdraw-link align-self-center me-auto border-0 bg-transparent" type="button" :disabled="saving || withdrawing" @click="openWithdrawDialog">
           出品を取り消す
         </button>
-        <RouterLink class="cancel-link" :to="{ name: 'my-listings' }">キャンセル</RouterLink>
-        <button class="save-button" type="submit" :disabled="saving || editConflict" :aria-busy="saving"><LoadingButtonContent :loading="saving">{{ isEditing ? '変更を保存する' : '出品する' }}</LoadingButtonContent></button>
+        <RouterLink class="cancel-link btn d-inline-flex align-items-center justify-content-center border-0" :to="{ name: 'my-listings' }">キャンセル</RouterLink>
+        <button class="save-button btn d-inline-flex align-items-center justify-content-center border-0" type="submit" :disabled="saving || editConflict" :aria-busy="saving"><LoadingButtonContent :loading="saving">{{ isEditing ? '変更を保存する' : '出品する' }}</LoadingButtonContent></button>
       </div>
     </form>
 
-    <dialog ref="withdrawDialog" class="withdraw-dialog" aria-labelledby="withdraw-title"
+    <dialog ref="withdrawDialog" class="withdraw-dialog border-0 p-4" aria-labelledby="withdraw-title"
       @cancel.prevent="!withdrawing && withdrawDialog.close()">
-      <h2 id="withdraw-title">出品を取り消しますか？</h2>
+      <h2 class="m-0 fw-bold" id="withdraw-title">出品を取り消しますか？</h2>
       <p>取り消し後は、他のユーザーから閲覧・申し込みができなくなります。</p>
       <p v-if="withdrawError" class="withdraw-error" role="alert">{{ withdrawError }}</p>
-      <div class="editor-actions">
-        <button class="cancel-link" type="button" autofocus :disabled="withdrawing" @click="withdrawDialog.close()">戻る</button>
-        <button class="save-button withdraw-confirm" type="button" :disabled="withdrawing" @click="confirmWithdrawal" :aria-busy="withdrawing">
+      <div class="editor-actions d-flex justify-content-end">
+        <button class="cancel-link btn d-inline-flex align-items-center justify-content-center border-0" type="button" autofocus :disabled="withdrawing" @click="withdrawDialog.close()">戻る</button>
+        <button class="save-button withdraw-confirm btn d-inline-flex align-items-center justify-content-center border-0" type="button" :disabled="withdrawing" @click="confirmWithdrawal" :aria-busy="withdrawing">
           <LoadingButtonContent :loading="withdrawing">取り消す</LoadingButtonContent>
         </button>
       </div>
@@ -431,13 +431,10 @@ async function saveListing() {
 <style scoped>
 .listing-editor {
   max-width: 860px;
-  margin-inline: auto;
 }
 
 .listing-editor--complete {
-  display: grid;
   min-height: 100%;
-  align-content: center;
 }
 
 .listing-editor--complete .publish-complete {
@@ -445,39 +442,26 @@ async function saveListing() {
 }
 
 .editor-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
   gap: 10px 16px;
   margin-bottom: 20px;
 }
 
-.editor-header .editor-actions {
-  margin-inline-start: auto;
-}
-
 h1 {
-  margin: 0;
   font-size: clamp(1.55rem, 3vw, 2.15rem);
   font-weight: 750;
 }
 
 h2 {
-  margin: 0;
   font-size: 1.08rem;
-  font-weight: 700;
 }
 
 .editor-form {
-  display: grid;
   gap: 14px;
 }
 
 .editor-card {
   padding: clamp(16px, 2.4vw, 26px);
   border-radius: 16px;
-  background: #fff;
 }
 
 .editor-skeleton span {
@@ -488,9 +472,6 @@ h2 {
 }
 
 .skeleton-image-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 12px;
 }
 
@@ -511,7 +492,6 @@ h2 {
 }
 
 .skeleton-image-grid {
-  display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 112px), 1fr));
   gap: 10px;
 }
@@ -522,7 +502,6 @@ h2 {
 }
 
 .skeleton-field {
-  display: grid;
   gap: 6px;
 }
 
@@ -541,16 +520,12 @@ h2 {
 }
 
 .skeleton-trade-options {
-  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
 .skeleton-trade-option {
-  display: flex;
   min-height: 46px;
-  align-items: center;
-  gap: 8px;
   padding: 10px 12px;
   border: 1px solid #e7eee6;
   border-radius: 12px;
@@ -559,8 +534,6 @@ h2 {
 .editor-skeleton .skeleton-radio {
   width: 14px;
   height: 14px;
-  flex: 0 0 auto;
-  border-radius: 50%;
 }
 
 @keyframes editor-skeleton-pulse {
@@ -573,13 +546,7 @@ h2 {
   }
 }
 
-.fields {
-  display: grid;
-  gap: 16px;
-}
-
 .fields label {
-  display: grid;
   gap: 6px;
   color: #435a4a;
   font-size: .85rem;
@@ -588,13 +555,11 @@ h2 {
 
 .fields input:not([type='radio']),
 .fields textarea {
-  width: 100%;
   min-height: 46px;
   padding: 9px 12px;
   border: 1px solid var(--reloop-control-border);
   border-radius: 12px;
   color: var(--reloop-ink);
-  font-weight: 400;
 }
 
 .fields textarea {
@@ -609,19 +574,11 @@ h2 {
 
 .field-row,
 fieldset {
-  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
-.field-row {
-  align-items: flex-start;
-}
-
 .fields .trade-option {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   padding: 10px 13px;
   border: 1px solid var(--reloop-control-border);
   border-radius: 10px;
@@ -651,48 +608,38 @@ fieldset {
 
 
 .editor-actions {
-  display: flex;
-  justify-content: flex-end;
   gap: 10px;
 }
 
 .save-button,
 .cancel-link {
-  display: inline-flex;
+  --bs-btn-padding-y: 8px;
+  --bs-btn-padding-x: 16px;
+  --bs-btn-border-radius: 10px;
+  --bs-btn-font-weight: 650;
+  --bs-btn-hover-color: var(--bs-btn-color);
+  --bs-btn-active-color: var(--bs-btn-hover-color);
+  --bs-btn-active-bg: var(--bs-btn-hover-bg);
+  --bs-btn-disabled-color: var(--bs-btn-color);
+  --bs-btn-disabled-bg: var(--bs-btn-bg);
+  --bs-btn-disabled-opacity: .55;
+  --bs-btn-focus-box-shadow: 0 0 0 3px var(--reloop-control-focus);
   min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 16px;
-  border: 0;
-  border-radius: 10px;
-  font-weight: 650;
-  text-decoration: none;
 }
 
 .save-button {
-  background: var(--reloop-green);
-  color: #fff;
-}
-
-.save-button:hover {
-  background: var(--reloop-green-hover);
-  color: #fff;
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--reloop-green);
+  --bs-btn-hover-bg: var(--reloop-green-hover);
 }
 
 .cancel-link {
-  color: var(--reloop-green);
-}
-
-.cancel-link:hover {
-  background: #edf5eb;
+  --bs-btn-color: var(--reloop-green);
+  --bs-btn-hover-bg: #edf5eb;
 }
 
 .withdraw-link {
-  align-self: center;
-  margin-right: auto;
   padding: 6px 0;
-  border: 0;
-  background: transparent;
   color: #983e39;
   font-size: .85rem;
 }
@@ -703,8 +650,6 @@ fieldset {
 
 .withdraw-dialog {
   width: min(calc(100% - 32px), 420px);
-  padding: 24px;
-  border: 0;
   border-radius: 14px;
   color: var(--reloop-ink);
 }
@@ -728,14 +673,10 @@ fieldset {
 }
 
 .withdraw-dialog .withdraw-confirm {
-  background: #983e39;
+  --bs-btn-bg: #983e39;
+  --bs-btn-hover-bg: #79302d;
 }
 
-.withdraw-dialog .withdraw-confirm:hover:not(:disabled) {
-  background: #79302d;
-}
-
-.withdraw-dialog button:disabled,
 .withdraw-link:disabled {
   opacity: .55;
 }

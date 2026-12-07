@@ -58,8 +58,8 @@ const icons = {
     <h2 id="flow-title">取引の流れ</h2>
     <p class="flow-intro">出品で指定された受け渡し方法に沿って進めます。</p>
 
-    <section v-for="flow in flows" :key="flow.id" class="trade-group" :aria-labelledby="'flow-' + flow.id">
-      <header class="trade-type">
+    <section v-for="flow in flows" :key="flow.id" class="trade-group d-grid gap-2" :aria-labelledby="'flow-' + flow.id">
+      <header class="trade-type align-content-center">
         <svg viewBox="0 0 24 24" width="29" height="29" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path :d="icons[flow.icon]"/>
         </svg>
@@ -69,7 +69,7 @@ const icons = {
         </div>
       </header>
 
-      <div class="lanes">
+      <div class="lanes d-grid">
         <section v-for="lane in flow.lanes" :key="lane.id" class="lane" :aria-labelledby="flow.id + '-' + lane.id">
           <h4 :id="flow.id + '-' + lane.id">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -79,7 +79,7 @@ const icons = {
           </h4>
           <ol class="steps">
             <li v-for="(step, index) in lane.steps" :key="step.label">
-              <span v-if="index" class="step-arrow" aria-hidden="true"></span>
+              <span v-if="index" class="step-arrow flex-shrink-0 text-center" aria-hidden="true"></span>
               <span class="step" :class="{ finished: index === lane.steps.length - 1 }">
                 <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path :d="icons[step.icon]"/>
@@ -116,9 +116,7 @@ h2 {
 }
 
 .trade-group {
-  display: grid;
   grid-template-columns: minmax(112px, .8fr) minmax(0, 5fr);
-  gap: 8px;
   margin-top: 9px;
   padding: 7px;
   border-radius: 12px;
@@ -127,7 +125,6 @@ h2 {
 
 .trade-type {
   display: grid;
-  align-content: center;
   justify-items: center;
   gap: 6px;
   padding: 9px 6px;
@@ -149,7 +146,6 @@ h2 {
 }
 
 .lanes {
-  display: grid;
   min-width: 0;
   gap: 6px;
 }
@@ -190,10 +186,8 @@ h2 {
 
 .step-arrow {
   width: 15px;
-  flex-shrink: 0;
   color: var(--reloop-green);
   font-size: .77rem;
-  text-align: center;
 }
 
 .step-arrow::before { content: '→'; }

@@ -48,39 +48,40 @@ const navigation = [
 </script>
 
 <template>
-  <aside class="member-sidebar">
-    <RouterLink class="member-brand" :to="{ name: 'member-home' }" aria-label="ReLoop ホーム">
-      <img src="../assets/images/reloop-logo.webp" alt="ReLoop" width="720" height="240">
+  <aside class="member-sidebar d-flex flex-column bg-white">
+    <RouterLink class="member-brand d-block mw-100" :to="{ name: 'member-home' }" aria-label="ReLoop ホーム">
+      <img class="d-block w-100 h-auto" src="../assets/images/reloop-logo.webp" alt="ReLoop" width="720" height="240">
     </RouterLink>
     <nav class="member-nav" aria-label="メインナビゲーション">
       <div v-for="group in navigation" :key="group.label" class="nav-group" role="group" :aria-label="group.label">
-        <p class="nav-heading">{{ group.label }}</p>
+        <p class="nav-heading m-0">{{ group.label }}</p>
         <button
           v-for="entry in group.entries"
           :key="entry.id"
           type="button"
+          class="btn nav-button align-items-center text-start border-0"
           :class="{ active: activeMenu === entry.id }"
           :disabled="!entry.available"
           :aria-current="activeMenu === entry.id ? 'page' : undefined"
           @click="$emit('select', entry.id)"
         >
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="flex-shrink-0" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path :d="entry.icon"/>
           </svg>
           {{ entry.label }}
-          <span v-if="entry.id === 'notifications' && notificationCount" class="notification-count">
+          <span v-if="entry.id === 'notifications' && notificationCount" class="notification-count flex-shrink-0 ms-auto rounded-pill fw-bold">
             <span class="visually-hidden">未読</span>{{ notificationCount }}
           </span>
         </button>
       </div>
     </nav>
-    <div class="sidebar-footer">
-      <button class="publish-button" type="button" @click="$emit('select', 'publish')">
+    <div class="sidebar-footer d-grid">
+      <button class="btn publish-button text-nowrap border-0" type="button" @click="$emit('select', 'publish')">
         <span aria-hidden="true">＋</span> アイテムを出品
       </button>
-      <RouterLink class="member-profile" :to="{ name: 'member-profile' }" :aria-label="`${profile.name}のプロフィール`">
+      <RouterLink class="member-profile d-flex align-items-center text-decoration-none" :to="{ name: 'member-profile' }" :aria-label="`${profile.name}のプロフィール`">
         <MemberAvatar :name="profile.name" :src="profile.avatar"/>
-        <span class="profile-label" :title="profile.name">{{ profile.name }}</span>
+        <span class="profile-label text-truncate" :title="profile.name">{{ profile.name }}</span>
       </RouterLink>
     </div>
   </aside>
@@ -88,26 +89,15 @@ const navigation = [
 
 <style scoped>
 .member-sidebar {
-  display: flex;
-  flex-direction: column;
   gap: 24px;
   min-height: 0;
   overflow-y: auto;
   padding: 20px 16px;
   border-right: 1px solid #ebefe8;
-  background: #fff;
 }
 
 .member-brand {
-  display: block;
   width: 168px;
-  max-width: 100%;
-}
-
-.member-brand img {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 
 .member-nav {
@@ -121,84 +111,70 @@ const navigation = [
 }
 
 .nav-heading {
-  margin: 0;
   padding: 0 12px 3px;
   color: var(--reloop-muted);
   font-size: .74rem;
   font-weight: 650;
 }
 
-.member-nav button,
+.nav-button,
 .publish-button {
+  --bs-btn-padding-y: 9px;
+  --bs-btn-padding-x: 12px;
+  --bs-btn-border-radius: 10px;
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: var(--bs-btn-hover-color);
+  --bs-btn-active-bg: var(--bs-btn-hover-bg);
+  --bs-btn-active-border-color: transparent;
+  --bs-btn-disabled-color: var(--bs-btn-color);
+  --bs-btn-disabled-bg: var(--bs-btn-bg);
+  --bs-btn-focus-box-shadow: 0 0 0 3px var(--reloop-control-focus);
   min-height: 46px;
-  padding: 9px 12px;
-  border: 0;
-  border-radius: 10px;
-  font: inherit;
+  font-size: inherit;
+  line-height: inherit;
 }
 
-.member-nav button {
+.nav-button {
+  --bs-btn-color: var(--reloop-muted);
+  --bs-btn-hover-bg: #e8f0e3;
+  --bs-btn-hover-color: var(--reloop-green);
+  --bs-btn-disabled-opacity: .66;
   display: flex;
-  align-items: center;
   gap: 10px;
-  background: transparent;
-  color: var(--reloop-muted);
-  text-align: left;
 }
 
-.member-nav svg {
-  flex-shrink: 0;
-}
-
-.member-nav button:disabled {
-  opacity: .66;
+.nav-button.active {
+  font-weight: 700;
 }
 
 .publish-button {
+  --bs-btn-bg: var(--reloop-green);
+  --bs-btn-color: #fff;
+  --bs-btn-hover-bg: var(--bs-btn-bg);
+  --bs-btn-hover-color: var(--bs-btn-color);
   width: 100%;
-  background: var(--reloop-green);
-  color: #fff;
-  white-space: nowrap;
-}
-
-.member-nav .active,
-.member-nav button:enabled:hover {
-  background: #e8f0e3;
-  color: var(--reloop-green);
-}
-
-.member-nav .active {
-  font-weight: 700;
 }
 
 .notification-count {
   display: inline-grid;
   min-width: 19px;
   min-height: 19px;
-  flex: 0 0 auto;
   place-items: center;
-  margin-inline-start: auto;
   padding: 0 5px;
-  border-radius: 99px;
   background: var(--reloop-green);
   color: #fff;
   font-size: .72rem;
-  font-weight: 700;
   line-height: 1;
 }
 
 .sidebar-footer {
-  display: grid;
   gap: 12px;
   margin-top: auto;
 }
 
 .member-profile {
-  display: flex;
   padding-top: 12px;
   border-top: 1px solid #e7ede6;
-  align-items: center;
-  text-decoration: none;
   gap: 9px;
   color: var(--reloop-muted);
   font-size: .87rem;
@@ -206,9 +182,6 @@ const navigation = [
 
 .profile-label {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .member-profile:hover,

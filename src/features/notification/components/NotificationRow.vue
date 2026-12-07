@@ -18,7 +18,7 @@ function openNotification(event) {
 <template>
   <component
     :is="entry.target ? RouterLink : 'button'"
-    class="notification-row"
+    class="notification-row text-start align-items-center border-0 text-decoration-none"
     :to="entry.target || undefined"
     :type="entry.target ? undefined : 'button'"
     @click="openNotification"
@@ -29,10 +29,10 @@ function openNotification(event) {
         <path v-else d="M3 8h17l-4-4M21 16H4l4 4"/>
       </svg>
     </span>
-    <span class="notification-copy">
-      <span class="notification-meta">
+    <span class="notification-copy d-grid">
+      <span class="notification-meta d-flex align-items-center">
         {{ entry.kind === 'message' ? 'メッセージ' : entry.kind === 'transaction' ? '取引' : '運営' }}
-        <span v-if="entry.unread" class="unread-dot"><span class="visually-hidden">未読</span></span>
+        <span v-if="entry.unread" class="unread-dot rounded-circle"><span class="visually-hidden">未読</span></span>
       </span>
       <span class="notification-title">{{ entry.title }}</span>
       <span class="notification-description">{{ entry.description }}</span>
@@ -48,16 +48,12 @@ function openNotification(event) {
 .notification-row {
   display: grid;
   width: 100%;
-  text-align: left;
   grid-template-columns: 42px minmax(0, 1fr) auto auto;
-  align-items: center;
   gap: 11px;
   padding: 13px 14px;
-  border: 0;
   border-radius: 12px;
   background: #fff;
   color: var(--reloop-ink);
-  text-decoration: none;
 }
 
 .notification-icon {
@@ -76,13 +72,10 @@ function openNotification(event) {
 }
 
 .notification-copy {
-  display: grid;
   gap: 3px;
 }
 
 .notification-meta {
-  display: flex;
-  align-items: center;
   gap: 7px;
 }
 
@@ -102,7 +95,6 @@ time {
 .unread-dot {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
   background: var(--reloop-green);
 }
 

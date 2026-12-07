@@ -184,14 +184,15 @@ async function signInWithGoogle() {
 </script>
 
 <template>
-  <section class="auth-card" aria-labelledby="auth-title">
+  <section class="auth-card w-100 bg-white fw-normal" aria-labelledby="auth-title">
     <h2 id="auth-title" ref="heading" tabindex="-1">{{ current.title }}</h2>
     <p class="auth-description">{{ current.description }}</p>
 
     <form novalidate @submit.prevent="submit" @input="status = null; fieldError = null">
       <div v-if="mode === 'register'" class="field">
-        <label for="auth-username">表示名</label>
+        <label class="d-block" for="auth-username">表示名</label>
         <input
+          class="d-block w-100"
           id="auth-username"
           :aria-invalid="fieldError && fieldError.field === 'username' ? true : undefined"
           :aria-describedby="fieldError && fieldError.field === 'username' ? 'auth-username-error' : undefined"
@@ -208,8 +209,9 @@ async function signInWithGoogle() {
       </div>
 
       <div class="field">
-        <label for="auth-email">メールアドレス</label>
+        <label class="d-block" for="auth-email">メールアドレス</label>
         <input
+          class="d-block w-100"
           id="auth-email"
           :aria-invalid="fieldError && fieldError.field === 'email' ? true : undefined"
           :aria-describedby="fieldError && fieldError.field === 'email' ? 'auth-email-error' : undefined"
@@ -226,9 +228,10 @@ async function signInWithGoogle() {
       </div>
 
       <div v-if="mode !== 'reset'" class="field">
-        <label for="auth-password">パスワード</label>
-        <div class="password-field">
+        <label class="d-block" for="auth-password">パスワード</label>
+        <div class="password-field position-relative">
           <input
+            class="d-block w-100"
             id="auth-password"
             :aria-invalid="fieldError && fieldError.field === 'password' ? true : undefined"
             :aria-describedby="fieldError && fieldError.field === 'password' ? 'auth-password-error' : undefined"
@@ -242,7 +245,7 @@ async function signInWithGoogle() {
           >
           <button
             type="button"
-            class="password-toggle"
+            class="password-toggle position-absolute top-50 d-grid p-0 border-0 bg-transparent"
             :aria-label="showPassword ? 'パスワードを隠す' : 'パスワードを表示する'"
             @click="showPassword = !showPassword"
           >
@@ -264,8 +267,9 @@ async function signInWithGoogle() {
       </div>
 
       <div v-if="mode === 'register'" class="field">
-        <label for="auth-password-confirmation">パスワード（確認）</label>
+        <label class="d-block" for="auth-password-confirmation">パスワード（確認）</label>
         <input
+          class="d-block w-100"
           id="auth-password-confirmation"
           :aria-invalid="fieldError && fieldError.field === 'password-confirmation' ? true : undefined"
           :aria-describedby="fieldError && fieldError.field === 'password-confirmation' ? 'auth-password-confirmation-error' : undefined"
@@ -281,14 +285,14 @@ async function signInWithGoogle() {
         </p>
       </div>
 
-      <button type="submit" class="submit" :disabled="submitting" :aria-busy="formPending" :aria-label="submitLabel">
+      <button type="submit" class="btn submit d-flex w-100 align-items-center justify-content-center" :disabled="submitting" :aria-busy="formPending" :aria-label="submitLabel">
         <LoadingSpinner v-if="formPending"/>
         <span v-else>{{ submitLabel }}</span>
       </button>
       <button
         v-if="mode === 'login'"
         type="button"
-        class="google-action"
+        class="google-action d-flex w-100 align-items-center justify-content-center gap-2 text-center"
         aria-label="Google でログイン"
         :aria-busy="googlePending"
         :disabled="submitting"
@@ -304,25 +308,25 @@ async function signInWithGoogle() {
         <span v-if="!googlePending">Google でログイン</span>
       </button>
       <div role="status">
-        <p v-if="status" class="auth-status" :class="'auth-status--' + status.tone">
-          <span class="auth-status-icon" aria-hidden="true">{{ status.tone === 'error' ? '!' : '✓' }}</span>
+        <p v-if="status" class="auth-status d-flex align-items-start" :class="'auth-status--' + status.tone">
+          <span class="auth-status-icon d-grid flex-shrink-0 rounded-circle" aria-hidden="true">{{ status.tone === 'error' ? '!' : '✓' }}</span>
           <span>{{ status.message }}</span>
         </p>
       </div>
     </form>
 
-    <button v-if="mode === 'login'" type="button" class="text-button reset-link" :disabled="submitting" @click="open('reset')">
+    <button v-if="mode === 'login'" type="button" class="text-button reset-link d-block mx-auto border-0 bg-transparent" :disabled="submitting" @click="open('reset')">
       パスワードを忘れた方はこちら
     </button>
 
-    <div class="auth-footer">
+    <div class="auth-footer position-relative pt-3 text-center">
       <template v-if="mode === 'login'">
         <p>アカウントをお持ちでない方</p>
-        <button type="button" class="register-action" :disabled="submitting" @click="open('register')">
+        <button type="button" class="btn register-action d-flex w-100 align-items-center justify-content-center" :disabled="submitting" @click="open('register')">
           新規登録
         </button>
       </template>
-      <button v-else type="button" class="text-button" :disabled="submitting" @click="open('login')">
+      <button v-else type="button" class="text-button border-0 bg-transparent" :disabled="submitting" @click="open('login')">
         ログインに戻る
       </button>
     </div>
@@ -331,12 +335,9 @@ async function signInWithGoogle() {
 
 <style scoped>
 .auth-card {
-  width: 100%;
   max-width: 424px;
   padding: clamp(23px, 3vw, 40px);
   border-radius: 25px;
-  background: #fff;
-  font-weight: 400;
   box-shadow: 0 3px 6px #263e2d08, 0 20px 58px #263e2d12;
 }
 
@@ -363,14 +364,11 @@ h2 {
 }
 
 label {
-  display: block;
   margin: 0 0 6px;
   font-size: .83rem;
 }
 
 input {
-  display: block;
-  width: 100%;
   min-height: 48px;
   padding: 10px 13px;
   border: 1px solid #d4e0d5;
@@ -395,10 +393,6 @@ input[aria-invalid='true'] {
 }
 
 
-.password-field {
-  position: relative;
-}
-
 .password-field input {
   padding-right: 64px;
 }
@@ -406,21 +400,15 @@ input[aria-invalid='true'] {
 .password-toggle,
 .text-button {
   padding: 4px;
-  border: 0;
-  background: transparent;
   color: var(--reloop-green);
   font-size: .78rem;
   text-underline-offset: 3px;
 }
 
 .password-toggle {
-  position: absolute;
-  top: 50%;
   right: 6px;
-  display: grid;
   width: 36px;
   height: 36px;
-  padding: 0;
   place-items: center;
   transform: translateY(-50%);
 }
@@ -432,15 +420,21 @@ input[aria-invalid='true'] {
 .submit,
 .google-action,
 .register-action {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
   min-height: 46px;
-  padding: 9px 17px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  cursor: pointer;
+}
+
+.submit,
+.register-action {
+  --bs-btn-padding-y: 9px;
+  --bs-btn-padding-x: 17px;
+  --bs-btn-border-radius: 9px;
+  --bs-btn-active-color: var(--bs-btn-hover-color);
+  --bs-btn-active-bg: var(--bs-btn-hover-bg);
+  --bs-btn-active-border-color: var(--bs-btn-hover-border-color);
+  --bs-btn-disabled-color: var(--bs-btn-color);
+  --bs-btn-disabled-bg: var(--bs-btn-bg);
+  --bs-btn-disabled-border-color: var(--bs-btn-border-color);
+  --bs-btn-focus-box-shadow: 0 0 0 3px var(--reloop-control-focus);
 }
 
 .submit,
@@ -450,24 +444,21 @@ input[aria-invalid='true'] {
 }
 
 .submit {
+  --bs-btn-bg: var(--reloop-green);
+  --bs-btn-color: #fff;
+  --bs-btn-hover-bg: var(--reloop-green-hover);
+  --bs-btn-hover-color: var(--bs-btn-color);
+  --bs-btn-hover-border-color: var(--bs-btn-border-color);
   margin-top: 21px;
-  background: var(--reloop-green);
-  color: #fff;
-}
-
-.submit:hover {
-  background: var(--reloop-green-hover);
 }
 
 .google-action {
-  gap: 8px;
   margin-top: 10px;
   padding: 0 12px;
-  border-color: #747775;
-  border-radius: 4px;
+  border: 1px solid #747775;
   background: #fff;
+  border-radius: 4px;
   color: #1f1f1f;
-  text-align: center;
 }
 
 .google-action:hover {
@@ -479,13 +470,10 @@ input[aria-invalid='true'] {
 }
 
 .reset-link {
-  display: block;
-  margin: 11px auto 0;
+  margin-top: 11px;
 }
 
 .auth-status {
-  display: flex;
-  align-items: flex-start;
   gap: 9px;
   margin: 12px 0 0;
   padding: 10px 12px;
@@ -505,24 +493,18 @@ input[aria-invalid='true'] {
 }
 
 .auth-status-icon {
-  display: grid;
   place-items: center;
-  flex: none;
   width: 17px;
   height: 17px;
   margin-top: 1px;
   border: 1px solid currentColor;
-  border-radius: 50%;
   font-size: .69rem;
   font-weight: 750;
   line-height: 1;
 }
 
 .auth-footer {
-  position: relative;
   margin-top: 21px;
-  padding-top: 16px;
-  text-align: center;
 }
 
 .auth-footer::before {
@@ -541,16 +523,13 @@ input[aria-invalid='true'] {
 }
 
 .register-action {
+  --bs-btn-border-color: #bfd5c4;
+  --bs-btn-bg: #fff;
+  --bs-btn-color: var(--reloop-green);
+  --bs-btn-font-size: .84rem;
+  --bs-btn-hover-border-color: var(--reloop-green);
+  --bs-btn-hover-bg: #f0f7ef;
+  --bs-btn-hover-color: var(--reloop-green-hover);
   min-height: 43px;
-  border-color: #bfd5c4;
-  background: #fff;
-  color: var(--reloop-green);
-  font-size: .84rem;
-}
-
-.register-action:hover {
-  border-color: var(--reloop-green);
-  background: #f0f7ef;
-  color: var(--reloop-green-hover);
 }
 </style>

@@ -88,29 +88,30 @@ onBeforeUnmount(() => { version++; });
 </script>
 
 <template>
-  <div class="transaction-list">
+  <div class="transaction-list mx-auto">
     <h1>取引管理</h1>
 
-    <div v-if="sectionsStatus === 'loading'" class="transaction-sections" aria-hidden="true">
-      <span v-for="tab in 4" :key="tab" class="section-placeholder"/>
+    <div v-if="sectionsStatus === 'loading'" class="transaction-sections d-flex flex-wrap gap-2" aria-hidden="true">
+      <span v-for="tab in 4" :key="tab" class="section-placeholder rounded-pill"/>
     </div>
-    <div v-else-if="sectionsStatus === 'ready'" class="transaction-sections" role="group" aria-label="取引の表示">
-      <button v-for="option in sections" :key="option.id" type="button" :aria-pressed="section.id === option.id" @click="selectPage(option.id)">
+    <div v-else-if="sectionsStatus === 'ready'" class="transaction-sections d-flex flex-wrap gap-2" role="group" aria-label="取引の表示">
+      <button v-for="option in sections" :key="option.id" class="btn transaction-section rounded-pill"
+        :class="{ active: section.id === option.id }" type="button" :aria-pressed="section.id === option.id" @click="selectPage(option.id)">
         {{ option.label }}
       </button>
     </div>
 
     <section v-if="sectionsStatus !== 'error'" aria-labelledby="transaction-results" :aria-busy="status === 'loading'">
-      <h2 id="transaction-results" class="results-heading">
+      <h2 id="transaction-results" class="results-heading d-flex align-items-center gap-2">
         {{ section ? section.label : '取引一覧' }} <span v-if="status === 'ready'" role="status">{{ totalElements }}件</span>
       </h2>
       <template v-if="status === 'loading'">
         <span class="visually-hidden" role="status">取引を読み込み中…</span>
-        <div class="transaction-results" aria-hidden="true">
-          <div v-for="row in 3" :key="row" class="transaction-skeleton"><span/><div><span/><span/></div></div>
+        <div class="transaction-results d-grid" aria-hidden="true">
+          <div v-for="row in 3" :key="row" class="transaction-skeleton d-grid align-items-center gap-3 bg-white"><span/><div><span/><span/></div></div>
         </div>
       </template>
-      <div v-else-if="status === 'ready' && transactions.length" class="transaction-results">
+      <div v-else-if="status === 'ready' && transactions.length" class="transaction-results d-grid">
         <TransactionListCard
           v-for="transaction in transactions"
           :key="transaction.id"
@@ -119,12 +120,12 @@ onBeforeUnmount(() => { version++; });
           :return-query="{ view: section.id, page: $route.query.page }"
         />
       </div>
-      <p v-else-if="status === 'ready'" class="empty-transactions">該当する取引はありません。</p>
+      <p v-else-if="status === 'ready'" class="empty-transactions m-0 px-3 text-center bg-white">該当する取引はありません。</p>
 
-      <nav v-if="section && status === 'ready' && totalPages > 1" class="transaction-pagination" aria-label="取引一覧のページ">
-        <button type="button" :disabled="page <= 1" @click="selectPage(section.id, page - 1)">前へ</button>
+      <nav v-if="section && status === 'ready' && totalPages > 1" class="transaction-pagination d-flex justify-content-center align-items-center" aria-label="取引一覧のページ">
+        <button type="button" class="btn btn-outline-secondary btn-sm" :disabled="page <= 1" @click="selectPage(section.id, page - 1)">前へ</button>
         <span>{{ page }} / {{ totalPages }}ページ</span>
-        <button type="button" :disabled="page >= totalPages" @click="selectPage(section.id, page + 1)">次へ</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" :disabled="page >= totalPages" @click="selectPage(section.id, page + 1)">次へ</button>
       </nav>
     </section>
   </div>
@@ -133,7 +134,6 @@ onBeforeUnmount(() => { version++; });
 <style scoped>
 .transaction-list {
   max-width: 980px;
-  margin-inline: auto;
 }
 
 h1 {
@@ -143,40 +143,37 @@ h1 {
 }
 
 .transaction-sections {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
   margin-bottom: 20px;
 }
 
 .section-placeholder {
   width: 82px;
   height: 40px;
-  border-radius: 999px;
   background: #e8efe7;
 }
 
-.transaction-sections button {
+.transaction-section {
+  --bs-btn-padding-y: 7px;
+  --bs-btn-padding-x: 13px;
+  --bs-btn-font-size: .86rem;
+  --bs-btn-color: var(--reloop-muted);
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: var(--reloop-control-border);
+  --bs-btn-hover-color: var(--reloop-green);
+  --bs-btn-hover-bg: #f3f6f1;
+  --bs-btn-hover-border-color: #c9ddc9;
+  --bs-btn-active-color: var(--reloop-green);
+  --bs-btn-active-bg: #e5f0e2;
+  --bs-btn-active-border-color: #c9ddc9;
+  --bs-btn-focus-box-shadow: 0 0 0 3px var(--reloop-control-focus);
   min-height: 40px;
-  padding: 7px 13px;
-  border: 1px solid var(--reloop-control-border);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--reloop-muted);
-  font-size: .86rem;
 }
 
-.transaction-sections button[aria-pressed='true'] {
-  border-color: #c9ddc9;
-  background: #e5f0e2;
-  color: var(--reloop-green);
+.transaction-section.active {
   font-weight: 650;
 }
 
 .results-heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   margin: 0 0 12px;
   font-size: 1.12rem;
   font-weight: 750;
@@ -189,18 +186,13 @@ h1 {
 }
 
 .transaction-results {
-  display: grid;
   gap: 10px;
 }
 
 .transaction-skeleton {
-  display: grid;
   grid-template-columns: clamp(68px, 11vw, 88px) minmax(0, 1fr);
-  align-items: center;
-  gap: 16px;
   padding: 13px;
   border-radius: 14px;
-  background: #fff;
 }
 
 .transaction-skeleton span {
@@ -224,25 +216,13 @@ h1 {
 }
 
 .transaction-pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
   gap: 14px;
   margin-top: 18px;
 }
 
-.transaction-pagination button,
-
-.transaction-pagination button:disabled {
-  opacity: .45;
-}
-
 .empty-transactions {
-  margin: 0;
-  padding: 40px 16px;
+  padding-block: 40px;
   border-radius: 14px;
-  background: #fff;
   color: var(--reloop-muted);
-  text-align: center;
 }
 </style>

@@ -112,13 +112,13 @@ onBeforeUnmount(() => { requestVersion++; });
 
 <template>
   <div>
-    <h1 v-if="favoritesOnly" class="favorites-title">お気に入り</h1>
-    <section v-else class="member-hero" aria-labelledby="member-title">
+    <h1 v-if="favoritesOnly" class="mt-0">お気に入り</h1>
+    <section v-else class="member-hero d-flex align-items-center justify-content-between gap-3" aria-labelledby="member-title">
       <div>
-        <h1 id="member-title">身近な「ほしい」を見つけよう。</h1>
-        <p>あなたの近くにも、まだ使えるモノがたくさんあります。</p>
+        <h1 id="member-title" class="m-0 mb-2">身近な「ほしい」を見つけよう。</h1>
+        <p class="m-0">あなたの近くにも、まだ使えるモノがたくさんあります。</p>
       </div>
-      <svg class="hero-house" viewBox="0 0 180 108" aria-hidden="true">
+      <svg class="hero-house flex-shrink-0" viewBox="0 0 180 108" aria-hidden="true">
         <circle cx="49" cy="48" r="43" fill="#a6be98"/>
         <circle cx="138" cy="57" r="34" fill="#b4c9a6"/>
         <path d="M33 58 91 10l58 48v45H33Z" fill="#f7faf4"/>
@@ -126,18 +126,20 @@ onBeforeUnmount(() => { requestVersion++; });
       </svg>
     </section>
 
-    <div class="filters" role="group" aria-label="アイテムの絞り込み">
-      <button v-for="option in listingFilters" :key="option.id" type="button" :aria-pressed="filter === option.id" @click="filter = option.id">
+    <div class="filters d-flex flex-wrap gap-2" role="group" aria-label="アイテムの絞り込み">
+      <button v-for="option in listingFilters" :key="option.id" type="button"
+        class="btn listing-filter rounded-pill" :class="{ active: filter === option.id }"
+        :aria-pressed="filter === option.id" @click="filter = option.id">
         {{ option.label }}
       </button>
     </div>
 
     <ListingCategoryStatus :status="categoryStatus"/>
     <section aria-labelledby="listing-title">
-      <div class="listing-heading">
-        <h2 id="listing-title">
+      <div class="listing-heading d-flex align-items-center justify-content-between">
+        <h2 id="listing-title" class="d-flex flex-wrap align-items-baseline m-0">
           <span>{{ listingTitle }}</span>
-          <span v-if="!favoritesOnly && resultArea" class="listing-area">{{ resultArea }}</span>
+          <span v-if="!favoritesOnly && resultArea" class="listing-area fw-normal text-nowrap">{{ resultArea }}</span>
         </h2>
         <FilterDropdown
           id="home-sort"
@@ -158,23 +160,14 @@ onBeforeUnmount(() => { requestVersion++; });
 </template>
 
 <style scoped>
-.favorites-title {
-  margin-top: 0;
-}
-
 .member-hero {
-  display: flex;
   min-height: 146px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
   padding: clamp(18px, 3vw, 32px);
   border-radius: 17px;
   background: #e6eedf;
 }
 
 .member-hero h1 {
-  margin: 0 0 8px;
   color: #355535;
   font-size: clamp(1.45rem, 2.45vw, 2.3rem);
   font-weight: 800;
@@ -182,53 +175,42 @@ onBeforeUnmount(() => { requestVersion++; });
 }
 
 .member-hero p {
-  margin: 0;
   color: var(--reloop-muted);
   font-size: .9rem;
 }
 
 .hero-house {
   width: clamp(80px, 14vw, 168px);
-  flex: 0 0 auto;
 }
 
 .filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
   margin-block: 20px;
 }
 
-.filters button {
+.listing-filter {
+  --bs-btn-padding-y: 7px;
+  --bs-btn-padding-x: 14px;
+  --bs-btn-font-size: .86rem;
+  --bs-btn-color: var(--reloop-ink);
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: #d7e0d5;
+  --bs-btn-hover-color: var(--bs-btn-color);
+  --bs-btn-hover-bg: var(--bs-btn-bg);
+  --bs-btn-hover-border-color: var(--bs-btn-border-color);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--reloop-green);
+  --bs-btn-active-border-color: var(--reloop-green);
+  --bs-btn-focus-box-shadow: 0 0 0 3px var(--reloop-control-focus);
   flex: 1 0 auto;
-  padding: 7px 14px;
-  border: 1px solid #d7e0d5;
-  border-radius: 99px;
-  background: #fff;
-  color: var(--reloop-ink);
-  font-size: .86rem;
-}
-
-.filters button[aria-pressed='true'] {
-  border-color: var(--reloop-green);
-  background: var(--reloop-green);
-  color: #fff;
 }
 
 .listing-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 12px;
   margin-bottom: 13px;
 }
 
 .listing-heading h2 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
   gap: .35em;
-  margin: 0;
   font-size: clamp(1.2rem, 2vw, 1.65rem);
   font-weight: 750;
 }
@@ -236,8 +218,6 @@ onBeforeUnmount(() => { requestVersion++; });
 .listing-area {
   color: var(--reloop-muted);
   font-size: .65em;
-  font-weight: 400;
-  white-space: nowrap;
 }
 
 @media (max-width: 420px) {

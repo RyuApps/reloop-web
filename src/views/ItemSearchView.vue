@@ -129,36 +129,36 @@ function clearFilters() {
   <div>
     <h1>アイテムを探す</h1>
 
-    <section class="search-panel" aria-label="検索条件">
-      <label>
+    <section class="search-panel d-grid gap-3 mb-4 bg-white" aria-label="検索条件">
+      <label class="d-grid">
         キーワード
-        <span class="search-input">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <span class="search-input d-flex align-items-center bg-white">
+          <svg class="flex-shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
             <circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>
           </svg>
-          <input v-model="keyword" type="search" maxlength="100" placeholder="アイテム名やエリアを入力">
+          <input class="w-100 p-0 border-0 bg-transparent fw-normal" v-model="keyword" type="search" maxlength="100" placeholder="アイテム名やエリアを入力">
         </span>
       </label>
 
-      <div class="search-filters">
+      <div class="search-filters d-grid align-items-end">
         <FilterDropdown id="search-category" v-model="category" label="カテゴリー" :options="categoryOptions" searchable/>
         <FilterDropdown id="search-area" v-model="area" label="エリア" :options="areaOptions" searchable/>
         <FilterDropdown id="search-type" v-model="type" label="取引方法" :options="typeOptions"/>
-        <button class="clear-button" type="button" @click="clearFilters">条件をクリア</button>
+        <button class="btn clear-button text-nowrap" type="button" @click="clearFilters">条件をクリア</button>
       </div>
       <ListingCategoryStatus :status="categoryStatus"/>
     </section>
 
     <section aria-labelledby="search-results" :aria-busy="searchStatus === 'loading'">
-      <div class="results-heading">
-        <h2 id="search-results">検索結果 <span v-if="searchStatus === 'loaded' || totalElements">{{ totalElements }}件</span></h2>
+      <div class="results-heading d-flex align-items-center justify-content-between">
+        <h2 id="search-results" class="m-0">検索結果 <span v-if="searchStatus === 'loaded' || totalElements">{{ totalElements }}件</span></h2>
         <FilterDropdown id="search-sort" v-model="sort" label="アイテムの並び順" :options="listingSortOptions" :show-label="false"/>
       </div>
       <ItemListingGrid v-if="results.length || searchStatus !== 'error'" :items="results" :loading="searchStatus === 'loading'"/>
-      <nav v-if="totalPages > 1 && searchStatus !== 'error'" class="search-pagination" aria-label="検索結果のページ">
-        <button class="clear-button" type="button" :disabled="page <= 1 || searchStatus === 'loading'" @click="page--">前へ</button>
-        <span>{{ page }} / {{ totalPages }}ページ</span>
-        <button class="clear-button" type="button" :disabled="page >= totalPages || searchStatus === 'loading'" @click="page++">次へ</button>
+      <nav v-if="totalPages > 1 && searchStatus !== 'error'" class="search-pagination d-flex align-items-center justify-content-center" aria-label="検索結果のページ">
+        <button class="btn clear-button text-nowrap" type="button" :disabled="page <= 1 || searchStatus === 'loading'" @click="page--">前へ</button>
+        <span class="text-center">{{ page }} / {{ totalPages }}ページ</span>
+        <button class="btn clear-button text-nowrap" type="button" :disabled="page >= totalPages || searchStatus === 'loading'" @click="page++">次へ</button>
       </nav>
     </section>
   </div>
@@ -166,9 +166,6 @@ function clearFilters() {
 
 <style scoped>
 .search-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   gap: 14px;
   margin-top: 20px;
   color: var(--reloop-muted);
@@ -177,12 +174,7 @@ function clearFilters() {
 
 .search-pagination span {
   min-width: 9ch;
-  text-align: center;
   font-variant-numeric: tabular-nums;
-}
-
-.search-pagination button:disabled {
-  opacity: .5;
 }
 
 h1 {
@@ -192,16 +184,11 @@ h1 {
 }
 
 .search-panel {
-  display: grid;
-  gap: 16px;
-  margin-bottom: 24px;
   padding: clamp(14px, 2vw, 24px);
   border-radius: 15px;
-  background: #fff;
 }
 
 .search-panel label {
-  display: grid;
   min-width: 0;
   gap: 6px;
   font-size: .86rem;
@@ -209,13 +196,10 @@ h1 {
 }
 
 .search-input {
-  display: flex;
-  align-items: center;
   gap: 10px;
   padding-inline: 12px;
   border: 1px solid var(--reloop-control-border);
   border-radius: 14px;
-  background: #fff;
   color: var(--reloop-muted);
 }
 
@@ -224,19 +208,10 @@ h1 {
   box-shadow: 0 0 0 3px var(--reloop-control-focus);
 }
 
-.search-input svg {
-  flex-shrink: 0;
-}
-
 .search-input input {
-  width: 100%;
   min-width: 0;
   min-height: 50px;
-  padding: 0;
-  border: 0;
-  background: transparent;
   color: var(--reloop-ink);
-  font-weight: 400;
 }
 
 .search-input input:focus-visible {
@@ -253,38 +228,36 @@ h1 {
 }
 
 .search-filters {
-  display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
-  align-items: end;
   gap: 12px;
 }
 
 .clear-button {
+  --bs-btn-padding-y: 8px;
+  --bs-btn-padding-x: 12px;
+  --bs-btn-border-radius: 12px;
+  --bs-btn-color: var(--reloop-green);
+  --bs-btn-font-size: .85rem;
+  --bs-btn-font-weight: 550;
+  --bs-btn-hover-color: var(--bs-btn-color);
+  --bs-btn-hover-bg: #edf5eb;
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: var(--bs-btn-hover-color);
+  --bs-btn-active-bg: var(--bs-btn-hover-bg);
+  --bs-btn-active-border-color: var(--bs-btn-hover-border-color);
+  --bs-btn-disabled-color: var(--bs-btn-color);
+  --bs-btn-disabled-border-color: transparent;
+  --bs-btn-disabled-opacity: .5;
+  --bs-btn-focus-box-shadow: 0 0 0 3px var(--reloop-control-focus);
   min-height: 46px;
-  padding: 8px 12px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--reloop-green);
-  font-size: .85rem;
-  font-weight: 550;
-  white-space: nowrap;
-}
-
-.clear-button:hover {
-  background: #edf5eb;
 }
 
 .results-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 12px;
   margin-bottom: 13px;
 }
 
 .results-heading h2 {
-  margin: 0;
   font-size: clamp(1.2rem, 2vw, 1.65rem);
   font-weight: 750;
 }

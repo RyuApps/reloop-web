@@ -54,7 +54,7 @@ const stepStates = { done: '完了', current: '進行中', upcoming: '未完了'
     <h2 id="transaction-progress">取引の進み具合</h2>
     <ol>
       <li v-for="step in steps" :key="step.label" :data-state="step.state" :aria-current="step.state === 'current' ? 'step' : undefined">
-        <span class="step-marker" aria-hidden="true">{{ step.state === 'done' ? '✓' : '' }}</span>
+        <span class="step-marker d-grid rounded-circle" aria-hidden="true">{{ step.state === 'done' ? '✓' : '' }}</span>
         <span>{{ step.label }}</span>
         <span class="visually-hidden">（{{ stepStates[step.state] }}）</span>
       </li>
@@ -104,12 +104,10 @@ li:not(:last-child)::after {
 }
 
 .step-marker {
-  display: grid;
   width: 24px;
   height: 24px;
   place-items: center;
   border: 1px solid #dde5da;
-  border-radius: 50%;
   background: #fff;
   color: var(--reloop-green);
   font-size: .8rem;

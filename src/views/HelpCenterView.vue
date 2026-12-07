@@ -29,15 +29,15 @@ const matchCount = computed(() => visibleTopics.value.reduce((count, topic) => c
 </script>
 
 <template>
-  <div class="help-center">
-    <header class="help-header">
-      <h1>ヘルプセンター</h1>
+  <div class="help-center mx-auto">
+    <header class="help-header mb-3">
+      <h1 class="m-0">ヘルプセンター</h1>
       <p>ReLoopのご利用に関する疑問やお困りごとを解決します。</p>
-      <label class="search-field">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <label class="search-field d-flex align-items-center bg-white">
+        <svg class="flex-shrink-0" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
           <circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>
         </svg>
-        <input v-model="keyword" type="search" aria-label="キーワードで検索" placeholder="キーワードで検索">
+        <input class="w-100 p-0 border-0 bg-transparent" v-model="keyword" type="search" aria-label="キーワードで検索" placeholder="キーワードで検索">
       </label>
     </header>
 
@@ -45,35 +45,32 @@ const matchCount = computed(() => visibleTopics.value.reduce((count, topic) => c
 
     <p v-if="searchTerms.length" class="result-count" role="status">検索結果 {{ matchCount }}件</p>
 
-    <div v-if="visibleTopics.length" class="topic-grid">
-      <section v-for="topic in visibleTopics" :key="topic.id" class="topic-card" :aria-labelledby="'help-' + topic.id">
-        <h2 :id="'help-' + topic.id">{{ topic.title }}</h2>
+    <div v-if="visibleTopics.length" class="topic-grid d-grid">
+      <section v-for="topic in visibleTopics" :key="topic.id" class="topic-card bg-white" :aria-labelledby="'help-' + topic.id">
+        <h2 class="m-0 mb-2" :id="'help-' + topic.id">{{ topic.title }}</h2>
         <details v-for="article in topic.articles" :key="article.question" :open="searchTerms.length ? true : undefined">
-          <summary>{{ article.question }}</summary>
+          <summary class="py-2">{{ article.question }}</summary>
           <p>{{ article.answer }}</p>
         </details>
       </section>
     </div>
 
-    <p v-else class="empty-results">一致する質問が見つかりませんでした。別のキーワードで検索してください。</p>
+    <p v-else class="empty-results bg-white">一致する質問が見つかりませんでした。別のキーワードで検索してください。</p>
   </div>
 </template>
 
 <style scoped>
 .help-center {
   max-width: 980px;
-  margin-inline: auto;
 }
 
 .help-header {
-  margin-bottom: 16px;
   padding: clamp(16px, 3vw, 28px);
   border-radius: 16px;
   background: #e8f1e5;
 }
 
 h1 {
-  margin: 0;
   font-size: clamp(1.55rem, 3vw, 2.15rem);
   font-weight: 750;
 }
@@ -84,14 +81,11 @@ h1 {
 }
 
 .search-field {
-  display: flex;
   max-width: 520px;
-  align-items: center;
   gap: 9px;
   padding-inline: 11px;
   border: 1px solid var(--reloop-control-border);
   border-radius: 11px;
-  background: #fff;
   color: var(--reloop-muted);
 }
 
@@ -100,17 +94,9 @@ h1 {
   box-shadow: 0 0 0 3px var(--reloop-control-focus);
 }
 
-.search-field svg {
-  flex-shrink: 0;
-}
-
 .search-field input {
-  width: 100%;
   min-width: 0;
   min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
   color: var(--reloop-ink);
 }
 
@@ -125,7 +111,6 @@ h1 {
 }
 
 .topic-grid {
-  display: grid;
   gap: 12px;
 }
 
@@ -133,11 +118,9 @@ h1 {
 .empty-results {
   padding: clamp(15px, 2.5vw, 21px);
   border-radius: 13px;
-  background: #fff;
 }
 
 h2 {
-  margin: 0 0 8px;
   color: var(--reloop-green);
   font-size: 1.04rem;
   font-weight: 750;
@@ -148,7 +131,6 @@ details + details {
 }
 
 summary {
-  padding: 8px 0;
   color: var(--reloop-ink);
   font-size: .89rem;
   font-weight: 650;

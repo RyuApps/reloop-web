@@ -164,44 +164,44 @@ function goBack() {
 </script>
 
 <template>
-  <div class="item-detail">
-    <button class="back-link" type="button" @click="goBack">
+  <div class="item-detail w-100 mx-auto">
+    <button class="back-link d-inline-flex p-0 border-0 bg-transparent" type="button" @click="goBack">
       <span aria-hidden="true">←</span> {{ previousPage || (transactionUid ? '取引詳細' : 'アイテムを探す') }}
     </button>
 
     <template v-if="item">
-      <article class="detail-grid" aria-labelledby="item-title">
-        <div class="detail-summary">
+      <article class="detail-grid d-grid align-items-stretch" aria-labelledby="item-title">
+        <div class="detail-summary d-grid align-content-start">
           <ItemDetailSummary :key="'summary-' + item.id" :item="item"/>
-          <section class="detail-seller" aria-labelledby="seller-title">
-            <h2 id="seller-title"><ItemFactIcon name="seller"/><span>出品者</span></h2>
-            <component :is="sellerProfileLink ? 'RouterLink' : 'div'" class="seller-details" :to="sellerProfileLink">
+          <section class="detail-seller bg-white" aria-labelledby="seller-title">
+            <h2 id="seller-title" class="d-flex align-items-center"><ItemFactIcon name="seller"/><span>出品者</span></h2>
+            <component :is="sellerProfileLink ? 'RouterLink' : 'div'" class="seller-details d-flex align-items-center text-decoration-none" :to="sellerProfileLink">
               <SellerAvatar v-if="item.sellerAvatarUrl" class="seller-initial" :name="item.seller" :src="item.sellerAvatarUrl" decorative/>
-              <span v-else class="seller-placeholder" aria-hidden="true"><ItemFactIcon name="seller" :size="20"/></span>
+              <span v-else class="seller-placeholder d-grid rounded-circle" aria-hidden="true"><ItemFactIcon name="seller" :size="20"/></span>
               <div class="seller-text">
-                <p class="seller-name">{{ item.seller }}</p>
-                <p v-if="item.sellerArea" class="seller-area">{{ item.sellerArea }}</p>
+                <p class="seller-name m-0 fw-bold">{{ item.seller }}</p>
+                <p v-if="item.sellerArea" class="seller-area m-0">{{ item.sellerArea }}</p>
               </div>
               <span v-if="sellerProfileLink" class="seller-arrow" aria-hidden="true">›</span>
             </component>
             <dl v-if="Number.isSafeInteger(item.sellerActiveListingCount) || Number.isSafeInteger(item.sellerCompletedTradeCount)"
-              class="seller-trades">
-              <div v-if="Number.isSafeInteger(item.sellerActiveListingCount)" class="seller-trade-stat">
+              class="seller-trades d-grid gap-4">
+              <div v-if="Number.isSafeInteger(item.sellerActiveListingCount)" class="seller-trade-stat d-flex align-items-center justify-content-between">
                 <dt>出品中</dt>
-                <dd>{{ numberFormat.format(item.sellerActiveListingCount) }}件</dd>
+                <dd class="m-0">{{ numberFormat.format(item.sellerActiveListingCount) }}件</dd>
               </div>
-              <div v-if="Number.isSafeInteger(item.sellerCompletedTradeCount)" class="seller-trade-stat">
+              <div v-if="Number.isSafeInteger(item.sellerCompletedTradeCount)" class="seller-trade-stat d-flex align-items-center justify-content-between">
                 <dt>取引完了</dt>
-                <dd>{{ numberFormat.format(item.sellerCompletedTradeCount) }}件</dd>
+                <dd class="m-0">{{ numberFormat.format(item.sellerCompletedTradeCount) }}件</dd>
               </div>
             </dl>
           </section>
         </div>
 
-        <ItemDetailGallery :key="'gallery-' + item.id" class="detail-media" :item="item"/>
+        <ItemDetailGallery :key="'gallery-' + item.id" class="detail-media w-100 align-self-start" :item="item"/>
 
-        <section class="item-description" aria-labelledby="item-description-title">
-          <h2 id="item-description-title">アイテムの説明</h2>
+        <section class="item-description bg-white" aria-labelledby="item-description-title">
+          <h2 id="item-description-title" class="m-0">アイテムの説明</h2>
           <p>{{ item.description }}</p>
           <template v-if="item.exchangePreference">
             <h3>交換の希望</h3>
@@ -214,8 +214,8 @@ function goBack() {
         </section>
       </article>
 
-      <section v-if="suggestionsLoading || suggestions.length" class="detail-suggestions" aria-labelledby="suggested-items-title">
-        <h2 id="suggested-items-title">おすすめのアイテム</h2>
+      <section v-if="suggestionsLoading || suggestions.length" class="detail-suggestions d-grid" aria-labelledby="suggested-items-title">
+        <h2 id="suggested-items-title" class="m-0">おすすめのアイテム</h2>
         <ItemListingGrid :items="suggestions" :loading="suggestionsLoading">
           <template #card="{ item: suggestion, favorite, favoriteDisabled, toggleFavorite }">
             <RecommendedItemCard :item="suggestion" :favorite="favorite"
@@ -227,42 +227,42 @@ function goBack() {
 
     <template v-else-if="detailStatus === 'loading'">
       <span class="visually-hidden" role="status">アイテムを読み込み中…</span>
-      <div class="detail-grid detail-skeleton" aria-hidden="true">
-        <div class="detail-media skeleton-gallery">
+      <div class="detail-grid detail-skeleton d-grid align-items-stretch" aria-hidden="true">
+        <div class="detail-media skeleton-gallery w-100 align-self-start d-grid bg-white">
           <span class="skeleton-photo"/>
-          <div class="skeleton-thumbnails">
+          <div class="skeleton-thumbnails d-flex gap-2">
             <span v-for="photo in 3" :key="photo"/>
           </div>
         </div>
-        <div class="detail-summary">
-          <div class="skeleton-summary">
+        <div class="detail-summary d-grid align-content-start">
+          <div class="skeleton-summary d-grid align-content-center bg-white">
             <span class="skeleton-tag"/>
             <span class="skeleton-title"/>
             <span class="skeleton-published-at"/>
-            <div class="skeleton-facts">
-              <div v-for="field in 4" :key="field" class="skeleton-fact">
+            <div class="skeleton-facts d-grid">
+              <div v-for="field in 4" :key="field" class="skeleton-fact d-flex justify-content-between">
                 <span/><span/>
               </div>
             </div>
             <span class="skeleton-action"/>
             <span class="skeleton-action"/>
-            <div class="skeleton-secondary"><span/><span/></div>
+            <div class="skeleton-secondary d-grid"><span/><span/></div>
           </div>
-          <div class="detail-seller">
+          <div class="detail-seller bg-white">
             <span class="skeleton-seller-heading"/>
-            <div class="seller-details"><span class="skeleton-seller-avatar"/><span class="skeleton-seller-name"/></div>
-            <div class="seller-trades">
-              <div v-for="stat in 2" :key="stat" class="seller-trade-stat">
+            <div class="seller-details d-flex align-items-center text-decoration-none"><span class="skeleton-seller-avatar rounded-circle"/><span class="skeleton-seller-name"/></div>
+            <div class="seller-trades d-grid gap-4">
+              <div v-for="stat in 2" :key="stat" class="seller-trade-stat d-flex align-items-center justify-content-between">
                 <span class="skeleton-seller-heading"/><span class="skeleton-seller-count"/>
               </div>
             </div>
           </div>
         </div>
-        <div class="item-description skeleton-description"><span/><span/><span/></div>
+        <div class="item-description skeleton-description bg-white d-grid"><span/><span/><span/></div>
       </div>
     </template>
 
-    <section v-else-if="detailStatus === 'missing'" class="unavailable">
+    <section v-else-if="detailStatus === 'missing'" class="unavailable bg-white">
       <h1>アイテムが見つかりません</h1>
       <p>アイテム一覧から別の出品をお探しください。</p>
     </section>
@@ -274,48 +274,36 @@ function goBack() {
 .item-detail {
   --detail-gallery-size: 400px;
   --detail-gallery-card-size: calc(var(--detail-gallery-size) + 24px);
-  width: 100%;
   max-width: 940px;
-  margin-inline: auto;
 }
 
 .back-link {
-  display: inline-flex;
   gap: 7px;
   margin-bottom: 10px;
-  padding: 0;
-  border: 0;
-  background: transparent;
   color: var(--reloop-green);
   font-size: .87rem;
 }
 
 .detail-suggestions {
-  display: grid;
   gap: 12px;
   margin-top: clamp(20px, 2.5vw, 30px);
 }
 
 .detail-suggestions h2 {
-  margin: 0;
   font-size: 1.18rem;
   font-weight: 750;
 }
 
 .detail-grid {
-  display: grid;
   grid-template-columns: minmax(0, var(--detail-gallery-card-size)) minmax(0, 1fr);
   grid-template-areas:
     "visual summary"
     "description description";
-  align-items: stretch;
   gap: clamp(14px, 1.8vw, 20px);
 }
 
 .detail-summary {
   grid-area: summary;
-  display: grid;
-  align-content: flex-start;
   gap: clamp(14px, 1.8vw, 20px);
   min-width: 0;
 }
@@ -323,12 +311,9 @@ function goBack() {
 .detail-seller {
   padding: clamp(14px, 1.6vw, 20px);
   border-radius: 16px;
-  background: #fff;
 }
 
 .detail-seller h2 {
-  display: flex;
-  align-items: center;
   gap: 6px;
   margin: 0 0 12px;
   color: var(--reloop-placeholder);
@@ -337,11 +322,8 @@ function goBack() {
 }
 
 .seller-details {
-  display: flex;
-  align-items: center;
   gap: 10px;
   color: inherit;
-  text-decoration: none;
 }
 
 .seller-details .seller-initial {
@@ -350,11 +332,9 @@ function goBack() {
 }
 
 .seller-placeholder {
-  display: grid;
   flex: 0 0 44px;
   height: 44px;
   place-items: center;
-  border-radius: 50%;
   background: #e3f1e4;
   color: var(--reloop-green);
 }
@@ -371,10 +351,8 @@ function goBack() {
 }
 
 .seller-trades {
-  display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  gap: 24px;
   margin: 14px 0 0;
   padding-top: 12px;
   border-top: 1px solid #e7ede6;
@@ -383,9 +361,6 @@ function goBack() {
 }
 
 .seller-trade-stat {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 6px;
 }
 
@@ -405,13 +380,7 @@ function goBack() {
 }
 
 .seller-trades dd {
-  margin: 0;
   color: var(--reloop-ink);
-}
-
-.seller-area,
-.seller-name {
-  margin: 0;
 }
 
 .seller-area {
@@ -420,16 +389,12 @@ function goBack() {
 }
 
 .seller-name {
-  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
 .detail-media {
   grid-area: visual;
-  width: 100%;
   max-width: var(--detail-gallery-card-size);
-  box-sizing: border-box;
-  align-self: flex-start;
   justify-self: center;
 }
 
@@ -438,7 +403,6 @@ function goBack() {
   margin-top: 18px;
   padding: clamp(14px, 2vw, 22px);
   border-radius: 13px;
-  background: #fff;
 }
 
 .item-description {
@@ -447,7 +411,6 @@ function goBack() {
 }
 
 .item-description h2 {
-  margin: 0;
   font-size: clamp(1.05rem, 1.7vw, 1.32rem);
   font-weight: 750;
 }
@@ -474,19 +437,12 @@ function goBack() {
 .skeleton-gallery,
 .skeleton-summary {
   border-radius: 16px;
-  background: #fff;
 }
 
 .skeleton-gallery {
-  display: grid;
   justify-items: center;
   gap: clamp(7px, 1vw, 12px);
   padding: clamp(8px, 1vw, 12px);
-}
-
-.skeleton-thumbnails {
-  display: flex;
-  gap: 8px;
 }
 
 .skeleton-thumbnails span {
@@ -524,15 +480,9 @@ function goBack() {
 }
 
 .skeleton-facts {
-  display: grid;
   gap: 11px;
   padding: 12px 0;
   border-top: 1px solid #e7ede6;
-}
-
-.skeleton-fact {
-  display: flex;
-  justify-content: space-between;
 }
 
 .skeleton-fact span {
@@ -549,7 +499,6 @@ function goBack() {
 }
 
 .skeleton-secondary {
-  display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
@@ -572,7 +521,6 @@ function goBack() {
 .detail-skeleton .skeleton-seller-avatar {
   width: 44px;
   height: 44px;
-  border-radius: 50%;
 }
 
 .skeleton-seller-name {
@@ -581,7 +529,6 @@ function goBack() {
 }
 
 .skeleton-description {
-  display: grid;
   gap: 9px;
 }
 

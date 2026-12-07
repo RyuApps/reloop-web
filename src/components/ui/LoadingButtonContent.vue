@@ -5,9 +5,9 @@ defineProps({ loading: Boolean });
 </script>
 
 <template>
-  <span class="button-content">
+  <span class="button-content align-items-center justify-content-center">
     <span class="button-label" :class="{ 'button-label-hidden': loading }"><slot/></span>
-    <LoadingSpinner v-if="loading" class="button-spinner"/>
+    <LoadingSpinner v-if="loading" class="button-spinner position-absolute"/>
   </span>
 </template>
 
@@ -15,8 +15,6 @@ defineProps({ loading: Boolean });
 .button-content {
   position: relative;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .button-label {
@@ -31,7 +29,6 @@ defineProps({ loading: Boolean });
 }
 
 .button-spinner {
-  position: absolute;
   inset: 0;
   margin: auto;
 }

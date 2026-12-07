@@ -124,58 +124,59 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="seller-profile">
-    <button class="back-link" type="button" @click="returnToItem">
+  <div class="seller-profile mx-auto">
+    <button class="back-link d-inline-flex p-0 border-0 bg-transparent" type="button" @click="returnToItem">
       <span aria-hidden="true">←</span> {{ previousItem ? 'アイテム詳細' : 'アイテムを探す' }}
     </button>
 
-    <header v-if="seller" class="profile-header">
-      <div class="seller-identity">
+    <header v-if="seller" class="profile-header d-flex flex-wrap align-items-center justify-content-between">
+      <div class="seller-identity d-flex align-items-center">
         <SellerAvatar v-if="seller.avatarUrl" class="profile-avatar"
           :name="seller.name" :src="seller.avatarUrl" decorative/>
-        <span v-else class="profile-avatar avatar-placeholder"><ItemFactIcon name="seller" :size="28"/></span>
+        <span v-else class="profile-avatar avatar-placeholder d-grid flex-shrink-0 rounded-circle"><ItemFactIcon name="seller" :size="28"/></span>
         <div>
-          <h1>{{ seller.name }}</h1>
-          <p v-if="seller.area" class="seller-area"><ItemFactIcon name="area"/>{{ seller.area }}</p>
+          <h1 class="m-0">{{ seller.name }}</h1>
+          <p v-if="seller.area" class="seller-area d-flex align-items-center"><ItemFactIcon name="area"/>{{ seller.area }}</p>
         </div>
       </div>
-      <dl class="seller-stats">
-        <div class="seller-stat">
-          <dt>出品中</dt>
-          <dd>{{ numberFormat.format(seller.activeListingCount) }}<span>件</span></dd>
+      <dl class="seller-stats d-flex align-items-stretch m-0">
+        <div class="seller-stat d-grid align-content-center">
+          <dt class="text-nowrap">出品中</dt>
+          <dd class="m-0">{{ numberFormat.format(seller.activeListingCount) }}<span>件</span></dd>
         </div>
-        <div class="seller-stat">
-          <dt>取引完了</dt>
-          <dd>{{ numberFormat.format(seller.completedTradeCount) }}<span>件</span></dd>
+        <div class="seller-stat d-grid align-content-center">
+          <dt class="text-nowrap">取引完了</dt>
+          <dd class="m-0">{{ numberFormat.format(seller.completedTradeCount) }}<span>件</span></dd>
         </div>
       </dl>
-      <section v-if="seller.bio" class="seller-bio" aria-labelledby="seller-bio-title">
-        <h2 id="seller-bio-title">自己紹介</h2>
+      <section v-if="seller.bio" class="seller-bio w-100 pt-3" aria-labelledby="seller-bio-title">
+        <h2 class="m-0" id="seller-bio-title">自己紹介</h2>
         <p>{{ seller.bio }}</p>
       </section>
     </header>
-    <div v-else-if="profileStatus === 'loading'" class="profile-header" aria-hidden="true">
-      <div class="seller-identity">
-        <span class="profile-avatar seller-skeleton skeleton-avatar"/>
-        <div class="skeleton-identity">
+    <div v-else-if="profileStatus === 'loading'" class="profile-header d-flex flex-wrap align-items-center justify-content-between" aria-hidden="true">
+      <div class="seller-identity d-flex align-items-center">
+        <span class="profile-avatar seller-skeleton skeleton-avatar rounded-circle"/>
+        <div class="skeleton-identity d-grid gap-2">
           <span class="seller-skeleton skeleton-name"/>
           <span class="seller-skeleton skeleton-area"/>
         </div>
       </div>
       <span class="seller-skeleton skeleton-stats"/>
-      <div class="seller-bio">
+      <div class="seller-bio w-100 pt-3">
         <span class="seller-skeleton skeleton-area"/>
         <span class="seller-skeleton skeleton-bio"/>
       </div>
     </div>
-    <p v-else-if="profileStatus === 'missing'" class="seller-feedback" role="alert">出品者が見つかりませんでした。</p>
+    <p v-else-if="profileStatus === 'missing'" class="seller-feedback m-0 bg-white" role="alert">出品者が見つかりませんでした。</p>
 
-    <section v-if="profileStatus !== 'missing'" class="seller-listings"
+    <section v-if="profileStatus !== 'missing'" class="seller-listings mt-4"
       aria-labelledby="seller-listings-title" :aria-busy="listingStatus === 'loading'">
-      <h2 id="seller-listings-title">{{ listingTitle }}</h2>
-      <div class="listing-toolbar">
-        <div class="listing-filters" role="group" aria-label="出品状況で絞り込む">
-          <button v-for="filter in listingFilters" :key="filter.id" type="button"
+      <h2 class="m-0" id="seller-listings-title">{{ listingTitle }}</h2>
+      <div class="listing-toolbar d-flex flex-wrap align-items-center justify-content-between">
+        <div class="listing-filters d-flex flex-wrap" role="group" aria-label="出品状況で絞り込む">
+          <button v-for="filter in listingFilters" :key="filter.id" type="button" class="btn listing-filter rounded-pill"
+            :class="{ active: activeFilter === filter.id }"
             :aria-pressed="activeFilter === filter.id" @click="showListings(filter.id)">
             {{ filter.label }}
           </button>
@@ -186,35 +187,35 @@ onBeforeUnmount(() => {
       </div>
       <template v-if="listingStatus === 'loading'">
         <span class="visually-hidden" role="status">出品を読み込み中…</span>
-        <ul class="seller-grid seller-grid-skeleton" aria-hidden="true">
-          <li v-for="card in 6" :key="card" class="seller-listing-card">
-            <div class="seller-listing-image seller-skeleton"/>
+        <ul class="seller-grid seller-grid-skeleton d-grid list-unstyled m-0" aria-hidden="true">
+          <li v-for="card in 6" :key="card" class="seller-listing-card position-relative bg-white">
+            <div class="seller-listing-image seller-skeleton position-relative overflow-hidden"/>
             <span class="seller-skeleton skeleton-card-title"/>
           </li>
         </ul>
       </template>
-      <p v-else-if="listingStatus === 'ready' && !listings.items.length" class="seller-feedback">
+      <p v-else-if="listingStatus === 'ready' && !listings.items.length" class="seller-feedback m-0 bg-white">
         {{ activeFilter === 'published' ? '出品中のアイテムはありません。' : '取引が完了したアイテムはありません。' }}
       </p>
-      <ul v-else-if="listingStatus === 'ready'" class="seller-grid">
-        <li v-for="item in listings.items" :key="item.uid" class="seller-listing-card">
-          <div class="seller-listing-image">
+      <ul v-else-if="listingStatus === 'ready'" class="seller-grid d-grid list-unstyled m-0">
+        <li v-for="item in listings.items" :key="item.uid" class="seller-listing-card position-relative bg-white">
+          <div class="seller-listing-image position-relative d-grid align-content-center overflow-hidden">
             <ItemPhoto :item="{ imageUrl: item.coverUrl }" :alt="item.title"/>
-            <span class="trade-label" :class="{ exchange: item.tradeType === 'exchange' }">
+            <span class="trade-label position-absolute" :class="{ exchange: item.tradeType === 'exchange' }">
               {{ item.tradeType === 'exchange' ? '交換' : '無償譲渡' }}
             </span>
           </div>
-          <h3>
-            <RouterLink v-if="activeFilter === 'published'" class="seller-item-link"
+          <h3 class="fw-normal">
+            <RouterLink v-if="activeFilter === 'published'" class="seller-item-link text-decoration-none"
               :to="{ name: 'item-detail', params: { id: item.uid } }">{{ item.title }}</RouterLink>
             <template v-else>{{ item.title }}</template>
           </h3>
         </li>
       </ul>
-      <nav v-if="(listingStatus === 'ready' || pagePending) && listings.totalPages > 1" class="seller-pagination" aria-label="出品一覧のページ">
-        <button type="button" :disabled="pagePending || currentPage === 1" @click="showListings(activeFilter, currentPage - 1)">前へ</button>
+      <nav v-if="(listingStatus === 'ready' || pagePending) && listings.totalPages > 1" class="seller-pagination d-flex align-items-center justify-content-center mt-3" aria-label="出品一覧のページ">
+        <button type="button" class="btn seller-page-button" :disabled="pagePending || currentPage === 1" @click="showListings(activeFilter, currentPage - 1)">前へ</button>
         <span>{{ loadedPage }} / {{ listings.totalPages }}ページ</span>
-        <button type="button" :disabled="pagePending || currentPage === listings.totalPages" @click="showListings(activeFilter, currentPage + 1)">次へ</button>
+        <button type="button" class="btn seller-page-button" :disabled="pagePending || currentPage === listings.totalPages" @click="showListings(activeFilter, currentPage + 1)">次へ</button>
       </nav>
     </section>
   </div>
@@ -223,25 +224,16 @@ onBeforeUnmount(() => {
 <style scoped>
 .seller-profile {
   max-width: 940px;
-  margin-inline: auto;
 }
 
 .back-link {
-  display: inline-flex;
   gap: 7px;
   margin-bottom: 12px;
-  padding: 0;
-  border: 0;
-  background: transparent;
   color: var(--reloop-green);
   font-size: .87rem;
 }
 
 .profile-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
   gap: 20px 32px;
   padding: clamp(22px, 4vw, 40px);
   border-radius: 20px;
@@ -254,9 +246,7 @@ onBeforeUnmount(() => {
 }
 
 .seller-identity {
-  display: flex;
   min-width: 0;
-  align-items: center;
   gap: clamp(14px, 2vw, 22px);
 }
 
@@ -268,24 +258,18 @@ onBeforeUnmount(() => {
 }
 
 .avatar-placeholder {
-  display: grid;
-  flex: none;
   place-items: center;
-  border-radius: 50%;
   background: #dcebdc;
   color: var(--reloop-green);
 }
 
 h1 {
-  margin: 0;
   font-size: clamp(1.45rem, 3vw, 2rem);
   font-weight: 750;
   overflow-wrap: anywhere;
 }
 
 .seller-area {
-  display: flex;
-  align-items: center;
   gap: 5px;
   margin: 5px 0 0;
   color: var(--reloop-muted);
@@ -293,9 +277,6 @@ h1 {
 }
 
 .seller-stats {
-  display: flex;
-  align-items: stretch;
-  margin: 0;
   padding: 10px 4px;
   border: 1px solid #fff9;
   border-radius: 12px;
@@ -304,9 +285,7 @@ h1 {
 }
 
 .seller-stat {
-  display: grid;
   min-width: 96px;
-  align-content: center;
   justify-items: start;
   gap: 5px;
   padding-inline: 18px;
@@ -320,11 +299,9 @@ h1 {
   color: var(--reloop-muted);
   font-size: .82rem;
   font-weight: 500;
-  white-space: nowrap;
 }
 
 .seller-stat dd {
-  margin: 0;
   color: var(--reloop-ink);
   font-size: 1.55rem;
   font-weight: 750;
@@ -339,19 +316,12 @@ h1 {
   font-weight: 400;
 }
 
-.seller-listings {
-  margin-top: 24px;
-}
-
 .seller-bio {
-  flex: 0 0 100%;
-  padding-top: 16px;
   border-top: 1px solid rgb(255 253 247 / 55%);
 }
 
 .seller-bio h2,
 .seller-listings h2 {
-  margin: 0;
   font-size: 1.08rem;
   font-weight: 750;
 }
@@ -366,10 +336,6 @@ h1 {
 }
 
 .listing-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
   gap: 8px 12px;
   margin: 11px 0 13px;
 }
@@ -381,55 +347,50 @@ h1 {
 }
 
 .listing-filters {
-  display: flex;
-  flex-wrap: wrap;
   gap: 7px;
 }
 
-.listing-filters button {
-  padding: 5px 11px;
-  border: 1px solid var(--reloop-control-border);
-  border-radius: 99px;
-  background: #fff;
-  color: var(--reloop-muted);
-  font-size: .8rem;
+.listing-filter,
+.seller-page-button {
+  --bs-btn-border-color: var(--reloop-control-border);
+  --bs-btn-bg: #fff;
+  --bs-btn-hover-color: var(--bs-btn-color);
+  --bs-btn-hover-bg: var(--bs-btn-bg);
+  --bs-btn-hover-border-color: var(--bs-btn-border-color);
+  --bs-btn-focus-box-shadow: 0 0 0 3px var(--reloop-control-focus);
 }
 
-.listing-filters button[aria-pressed='true'] {
-  border-color: #c7ddc7;
-  background: #e5f0e2;
-  color: var(--reloop-green);
+.listing-filter {
+  --bs-btn-padding-y: 5px;
+  --bs-btn-padding-x: 11px;
+  --bs-btn-font-size: .8rem;
+  --bs-btn-color: var(--reloop-muted);
+  --bs-btn-active-color: var(--reloop-green);
+  --bs-btn-active-bg: #e5f0e2;
+  --bs-btn-active-border-color: #c7ddc7;
+}
+
+.listing-filter.active {
   font-weight: 700;
 }
 
 .seller-grid {
-  display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .seller-listing-card {
-  position: relative;
   min-width: 0;
   padding: 6px;
   border-radius: 14px;
-  background: #fff;
 }
 
 .seller-listing-image {
-  position: relative;
-  display: grid;
-  align-content: center;
-  overflow: hidden;
   aspect-ratio: 4 / 3;
   border-radius: 8px;
 }
 
 .trade-label {
-  position: absolute;
   top: 7px;
   left: 7px;
   padding: 3px 7px;
@@ -447,13 +408,11 @@ h1 {
 h3 {
   margin: 8px 5px 5px;
   font-size: .95rem;
-  font-weight: 400;
   overflow-wrap: anywhere;
 }
 
 .seller-item-link {
   color: inherit;
-  text-decoration: none;
 }
 
 .seller-item-link::after {
@@ -466,15 +425,6 @@ h3 {
   display: block;
   border-radius: 7px;
   background: #e8efe7;
-}
-
-.skeleton-avatar {
-  border-radius: 50%;
-}
-
-.skeleton-identity {
-  display: grid;
-  gap: 8px;
 }
 
 .skeleton-name {
@@ -508,32 +458,29 @@ h3 {
 }
 
 .seller-feedback {
-  margin: 0;
   padding: 20px;
   border-radius: 14px;
-  background: #fff;
   color: var(--reloop-muted);
 }
 
-.seller-pagination button {
-  padding: 6px 10px;
-  border: 1px solid var(--reloop-control-border);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--reloop-green);
+.seller-page-button {
+  --bs-btn-padding-y: 6px;
+  --bs-btn-padding-x: 10px;
+  --bs-btn-border-radius: 8px;
+  --bs-btn-font-size: .85rem;
+  --bs-btn-color: var(--reloop-green);
+  --bs-btn-active-color: var(--bs-btn-color);
+  --bs-btn-active-bg: var(--bs-btn-bg);
+  --bs-btn-active-border-color: var(--bs-btn-border-color);
+  --bs-btn-disabled-color: var(--bs-btn-color);
+  --bs-btn-disabled-bg: var(--bs-btn-bg);
+  --bs-btn-disabled-border-color: var(--bs-btn-border-color);
+  --bs-btn-disabled-opacity: .5;
 }
 
 .seller-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   gap: 12px;
-  margin-top: 16px;
   font-size: .85rem;
-}
-
-.seller-pagination button:disabled {
-  opacity: .5;
 }
 
 @media (max-width: 760px) {

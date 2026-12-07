@@ -95,26 +95,26 @@ async function shareItem() {
 
 <template>
   <div class="detail-copy">
-    <div class="item-status">
+    <div class="item-status flex-wrap align-items-center">
       <span class="trade-tag" :class="{ exchange: isExchange }">{{ isExchange ? '物々交換' : '無償譲渡' }}</span>
     </div>
     <h1 id="item-title">{{ item.name }}</h1>
-    <div v-if="publishedAt || viewCountLabel || favoriteCountLabel" class="listing-meta">
-      <span v-if="publishedAt" class="listing-meta-item">
+    <div v-if="publishedAt || viewCountLabel || favoriteCountLabel" class="listing-meta flex-wrap align-items-center">
+      <span v-if="publishedAt" class="listing-meta-item d-inline-flex align-items-center text-nowrap">
         <ItemFactIcon name="clock"/>
         <span><time :datetime="item.publishedAt">{{ publishedAt }}</time>に出品</span>
       </span>
-      <span v-if="viewCountLabel" class="listing-meta-item">
+      <span v-if="viewCountLabel" class="listing-meta-item d-inline-flex align-items-center text-nowrap">
         <ItemFactIcon name="views"/>
         <span><span class="visually-hidden">閲覧数 </span>{{ viewCountLabel }}</span>
       </span>
-      <span v-if="favoriteCountLabel" class="listing-meta-item">
+      <span v-if="favoriteCountLabel" class="listing-meta-item d-inline-flex align-items-center text-nowrap">
         <ItemFavoriteIcon :size="16"/>
         <span><span class="visually-hidden">お気に入り数 </span>{{ favoriteCountLabel }}</span>
       </span>
     </div>
 
-    <dl class="item-facts">
+    <dl class="item-facts d-grid">
       <div>
         <dt><ItemFactIcon name="condition"/><span>アイテムの状態</span></dt>
         <dd>{{ item.condition }}</dd>
@@ -140,7 +140,7 @@ async function shareItem() {
     <button
       v-if="item.publishedItem && !item.ownListing"
       type="button"
-      class="request-button"
+      class="request-button w-100"
       :disabled="applied"
       @click="applicationOpen = true"
     >
@@ -154,7 +154,7 @@ async function shareItem() {
       @submitted="onApplicationSubmitted"
     />
 
-    <button v-if="canContact" ref="contactButton" type="button" class="contact-seller"
+    <button v-if="canContact" ref="contactButton" type="button" class="contact-seller w-100 text-center text-decoration-none"
       aria-haspopup="dialog" @click="openContact">
       <ItemFactIcon name="message" :size="18"/>
       <span>出品者に問い合わせる</span>
@@ -182,7 +182,7 @@ async function shareItem() {
     </div>
     <p v-if="shareError" class="share-error" role="alert">{{ shareError }}</p>
 
-    <div v-if="canReport && !reported" class="report-action">
+    <div v-if="canReport && !reported" class="report-action justify-content-end">
       <button type="button" @click="reportOpen = true">このアイテムを通報する</button>
     </div>
     <ItemReportDialog v-if="canReport && reportOpen" :item="item" @close="reportOpen = false" @reported="onReported"/>
@@ -199,8 +199,6 @@ async function shareItem() {
 
 .item-status {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   gap: 10px;
   margin-bottom: 8px;
 }
@@ -228,8 +226,6 @@ h1 {
 
 .listing-meta {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   gap: 5px 12px;
   margin: -6px 0 12px;
   color: var(--reloop-placeholder);
@@ -237,10 +233,7 @@ h1 {
 }
 
 .listing-meta-item {
-  display: inline-flex;
-  align-items: center;
   gap: 5px;
-  white-space: nowrap;
 }
 
 .item-facts {
@@ -248,7 +241,6 @@ h1 {
 }
 
 .item-facts {
-  display: grid;
   gap: 7px;
   margin: 0 0 13px;
   padding: 11px 0 0;
@@ -281,7 +273,6 @@ dd {
 
 .request-button {
   display: flex;
-  width: 100%;
   min-height: 44px;
   align-items: center;
   justify-content: center;
@@ -304,7 +295,6 @@ dd {
 
 .contact-seller {
   display: flex;
-  width: 100%;
   min-height: 44px;
   align-items: center;
   justify-content: center;
@@ -315,8 +305,6 @@ dd {
   border-radius: 10px;
   background: #fff;
   color: var(--reloop-green);
-  text-align: center;
-  text-decoration: none;
 }
 
 .contact-seller:hover {
@@ -358,7 +346,6 @@ dd {
 
 .report-action {
   display: flex;
-  justify-content: flex-end;
   margin-top: 14px;
   color: var(--reloop-placeholder);
   font-size: .8rem;

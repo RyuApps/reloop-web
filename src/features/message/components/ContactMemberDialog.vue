@@ -118,7 +118,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <dialog ref="dialog" class="contact-dialog" aria-labelledby="thread-title"
+  <dialog ref="dialog" class="contact-dialog overflow-hidden" aria-labelledby="thread-title"
     @cancel.prevent="!sending && $emit('close')">
     <MessageThread ref="thread" floating :conversation="conversation" :can-send="Boolean(partner && partner.canSend)"
       :status="status" :sending="sending" :error="error" :draft="draft"
@@ -132,7 +132,6 @@ onBeforeUnmount(() => {
   height: min(660px, calc(100dvh - 48px));
   max-width: none;
   max-height: none;
-  overflow: hidden;
   padding: 0;
   border: 1px solid #dce7da;
   border-radius: 22px;

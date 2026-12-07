@@ -169,28 +169,29 @@ function statusLabel(status) {
 </script>
 
 <template>
-  <div class="my-listings">
-    <header class="page-heading">
-      <h1>出品したアイテム</h1>
-      <RouterLink class="primary-button" :to="{ name: 'item-publish' }"><span aria-hidden="true">＋</span> アイテムを出品</RouterLink>
+  <div class="my-listings mx-auto">
+    <header class="page-heading d-flex flex-wrap align-items-center justify-content-between">
+      <h1 class="m-0">出品したアイテム</h1>
+      <RouterLink class="primary-button btn d-inline-flex align-items-center gap-1" :to="{ name: 'item-publish' }"><span aria-hidden="true">＋</span> アイテムを出品</RouterLink>
     </header>
 
-    <div class="status-filters" role="group" aria-label="出品状況で絞り込み">
-      <button v-for="status in statusFilters" :key="status.id" type="button" :aria-pressed="selectedStatus === status.id" @click="selectStatus(status.id)">
+    <div class="status-filters d-flex flex-wrap" role="group" aria-label="出品状況で絞り込み">
+      <button v-for="status in statusFilters" :key="status.id" type="button" class="btn status-filter rounded-pill"
+        :class="{ active: selectedStatus === status.id }" :aria-pressed="selectedStatus === status.id" @click="selectStatus(status.id)">
         {{ status.label }}
       </button>
     </div>
 
     <section aria-labelledby="my-listings-results" :aria-busy="loading">
-      <h2 id="my-listings-results" ref="resultsHeading" class="results-heading" tabindex="-1">アイテム <span v-if="!loadFailed && (!loading || totalElements)">{{ totalElements }}件</span></h2>
+      <h2 id="my-listings-results" ref="resultsHeading" class="results-heading d-flex align-items-center gap-2 mt-0 mx-0" tabindex="-1">アイテム <span v-if="!loadFailed && (!loading || totalElements)">{{ totalElements }}件</span></h2>
 
       <p v-if="relistError" class="relist-error" role="alert">{{ relistError }}</p>
       <span v-if="loading" class="visually-hidden" role="status">出品を読み込み中…</span>
       <template v-if="loading && !visibleListings.length">
-        <div class="listing-results" aria-hidden="true">
-          <div v-for="row in 3" :key="row" class="listing-skeleton">
+        <div class="listing-results d-grid" aria-hidden="true">
+          <div v-for="row in 3" :key="row" class="listing-skeleton d-grid align-items-center bg-white">
             <span class="skeleton-cover"/>
-            <div class="skeleton-text">
+            <div class="skeleton-text d-grid gap-2">
               <span class="skeleton-status"/>
               <span class="skeleton-title"/>
               <span class="skeleton-details"/>
@@ -199,7 +200,7 @@ function statusLabel(status) {
         </div>
       </template>
 
-      <div v-if="visibleListings.length" class="listing-results" :class="{ 'paginated-results': totalPages > 1 }">
+      <div v-if="visibleListings.length" class="listing-results d-grid" :class="{ 'paginated-results': totalPages > 1 }">
         <OwnedListingCard
           v-for="listing in visibleListings"
           :key="listing.id"
@@ -213,19 +214,19 @@ function statusLabel(status) {
           @relist="relistListing"
         />
       </div>
-      <div v-else-if="!loading && !loadFailed" class="empty-listings">
+      <div v-else-if="!loading && !loadFailed" class="empty-listings d-grid gap-2 text-center bg-white">
         <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 7h16v14H4zM8 7V4h8v3m-7 5h6"/>
         </svg>
-        <p>{{ selectedStatus !== 'all' ? 'この状態の出品はありません。' : 'まだ出品したアイテムはありません。' }}</p>
+        <p class="m-0">{{ selectedStatus !== 'all' ? 'この状態の出品はありません。' : 'まだ出品したアイテムはありません。' }}</p>
       </div>
-      <nav v-if="totalPages > 1 && !loadFailed" class="listing-pagination" aria-label="出品一覧のページ">
-        <button type="button" :disabled="loading || page <= 1" @click="page--">前へ</button>
-        <span aria-live="polite">{{ page }} / {{ totalPages }}ページ</span>
-        <button type="button" :disabled="loading || page >= totalPages" @click="page++">次へ</button>
+      <nav v-if="totalPages > 1 && !loadFailed" class="listing-pagination d-flex align-items-center justify-content-center" aria-label="出品一覧のページ">
+        <button type="button" class="btn pagination-button" :disabled="loading || page <= 1" @click="page--">前へ</button>
+        <span class="text-center" aria-live="polite">{{ page }} / {{ totalPages }}ページ</span>
+        <button type="button" class="btn pagination-button" :disabled="loading || page >= totalPages" @click="page++">次へ</button>
       </nav>
     </section>
-    <dialog ref="relistDialog" class="relist-dialog" aria-labelledby="relist-success-title" @close="closeRelistSuccess">
+    <dialog ref="relistDialog" class="relist-dialog p-0 border-0 bg-white" aria-labelledby="relist-success-title" @close="closeRelistSuccess">
       <ListingSuccessView
         v-if="relistedItem"
         title-id="relist-success-title"
@@ -246,25 +247,19 @@ function statusLabel(status) {
   --listing-cover-size: 88px;
   --listing-row-height: 114px;
   max-width: 980px;
-  margin-inline: auto;
 }
 
 .page-heading,
 .status-filters {
-  display: flex;
-  flex-wrap: wrap;
   gap: 10px;
 }
 
 .page-heading {
-  align-items: center;
-  justify-content: space-between;
   margin-bottom: 20px;
 }
 
 h1,
 .results-heading {
-  margin: 0;
   font-weight: 750;
 }
 
@@ -273,22 +268,20 @@ h1 {
 }
 
 .primary-button {
-  display: inline-flex;
+  --bs-btn-padding-y: 8px;
+  --bs-btn-padding-x: 13px;
+  --bs-btn-border-radius: 10px;
+  --bs-btn-font-size: .86rem;
+  --bs-btn-bg: var(--reloop-green);
+  --bs-btn-color: #fff;
+  --bs-btn-hover-bg: var(--reloop-green-hover);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: var(--bs-btn-hover-bg);
+  --bs-btn-active-color: var(--bs-btn-hover-color);
   min-height: 43px;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 13px;
-  border-radius: 10px;
-  background: var(--reloop-green);
-  color: #fff;
-  font-size: .86rem;
-  text-decoration: none;
 }
 
 .listing-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   gap: 14px;
   margin-top: 20px;
   color: var(--reloop-muted);
@@ -297,31 +290,32 @@ h1 {
 
 .listing-pagination span {
   min-width: 9ch;
-  text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
-.listing-pagination button {
+.pagination-button,
+.status-filter {
+  --bs-btn-padding-y: 6px;
+  --bs-btn-border-color: var(--reloop-control-border);
+  --bs-btn-bg: #fff;
+  --bs-btn-hover-bg: #eaf2e8;
+  --bs-btn-hover-color: var(--bs-btn-color);
+  --bs-btn-hover-border-color: var(--bs-btn-border-color);
+  --bs-btn-font-size: .85rem;
   min-height: 38px;
-  padding: 6px 14px;
-  border: 1px solid var(--reloop-control-border);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--reloop-green);
 }
 
-.listing-pagination button:hover:not(:disabled) {
-  background: #eaf2e8;
-}
-
-.listing-pagination button:disabled {
-  opacity: .5;
-}
-
-
-.primary-button:hover {
-  background: var(--reloop-green-hover);
-  color: #fff;
+.pagination-button {
+  --bs-btn-padding-x: 14px;
+  --bs-btn-border-radius: 8px;
+  --bs-btn-color: var(--reloop-green);
+  --bs-btn-active-color: var(--bs-btn-hover-color);
+  --bs-btn-active-bg: var(--bs-btn-hover-bg);
+  --bs-btn-active-border-color: var(--bs-btn-hover-border-color);
+  --bs-btn-disabled-color: var(--bs-btn-color);
+  --bs-btn-disabled-bg: var(--bs-btn-bg);
+  --bs-btn-disabled-border-color: var(--bs-btn-border-color);
+  --bs-btn-disabled-opacity: .5;
 }
 
 .status-filters {
@@ -329,27 +323,25 @@ h1 {
   margin-bottom: 20px;
 }
 
-.status-filters > button {
-  min-height: 38px;
-  padding: 6px 12px;
-  border: 1px solid var(--reloop-control-border);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--reloop-muted);
-  font-size: .85rem;
+.status-filter {
+  --bs-btn-padding-x: 12px;
+  --bs-btn-color: var(--reloop-muted);
+  --bs-btn-active-color: var(--reloop-green);
+  --bs-btn-active-bg: #e5f0e2;
+  --bs-btn-active-border-color: #c9ddc9;
 }
 
-.status-filters > button[aria-pressed='true'] {
-  border-color: #c9ddc9;
-  background: #e5f0e2;
-  color: var(--reloop-green);
+.status-filter.active {
   font-weight: 650;
 }
 
+.primary-button,
+.pagination-button,
+.status-filter {
+  --bs-btn-focus-box-shadow: 0 0 0 3px var(--reloop-control-focus);
+}
+
 .results-heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   margin-bottom: 12px;
   font-size: 1.1rem;
 }
@@ -369,10 +361,7 @@ h1 {
 .relist-dialog {
   width: min(790px, calc(100% - 24px));
   max-height: calc(100dvh - 24px);
-  padding: 0;
-  border: 0;
   border-radius: 24px;
-  background: #fff;
 }
 
 .relist-dialog::backdrop {
@@ -380,7 +369,6 @@ h1 {
 }
 
 .listing-results {
-  display: grid;
   gap: 10px;
 }
 
@@ -391,14 +379,11 @@ h1 {
 }
 
 .listing-skeleton {
-  display: grid;
   min-height: var(--listing-row-height);
   grid-template-columns: var(--listing-cover-size) minmax(0, 1fr);
-  align-items: center;
   gap: 16px;
   padding: 13px;
   border-radius: 14px;
-  background: #fff;
 }
 
 .skeleton-cover,
@@ -412,11 +397,6 @@ h1 {
 .skeleton-cover {
   aspect-ratio: 1;
   border-radius: 9px;
-}
-
-.skeleton-text {
-  display: grid;
-  gap: 8px;
 }
 
 .skeleton-status {
@@ -459,21 +439,10 @@ h1 {
 .empty-listings {
   padding: 14px;
   border-radius: 12px;
-  background: #fff;
   color: var(--reloop-muted);
-}
-
-.empty-listings {
-  display: grid;
   min-height: 160px;
   place-content: center;
   justify-items: center;
-  gap: 8px;
-  text-align: center;
-}
-
-.empty-listings p {
-  margin: 0;
 }
 
 </style>

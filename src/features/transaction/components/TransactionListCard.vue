@@ -10,8 +10,8 @@ defineProps({
 </script>
 
 <template>
-  <article class="transaction-card">
-    <div class="transaction-photo"><ItemPhoto :item="item"/></div>
+  <article class="transaction-card position-relative align-items-center">
+    <div class="transaction-photo overflow-hidden"><ItemPhoto :item="item"/></div>
     <div class="transaction-copy">
       <TransactionStatusBadge :status="transaction.status" show-dot/>
       <h3>{{ item.name }}</h3>
@@ -24,7 +24,7 @@ defineProps({
       </p>
     </div>
     <RouterLink
-      class="transaction-link"
+      class="transaction-link d-inline-flex align-items-center gap-1 text-decoration-none text-nowrap"
       :to="{ name: 'transaction-detail', params: { id: transaction.id }, query: returnQuery }"
       :aria-label="item.name + 'の取引詳細'"
     >
@@ -38,10 +38,8 @@ defineProps({
 
 <style scoped>
 .transaction-card {
-  position: relative;
   display: grid;
   grid-template-columns: 88px minmax(0, 1fr) auto;
-  align-items: center;
   gap: 16px;
   padding: 13px;
   border-radius: 14px;
@@ -49,7 +47,6 @@ defineProps({
 }
 
 .transaction-photo {
-  overflow: hidden;
   border-radius: 9px;
 }
 
@@ -67,14 +64,9 @@ p {
 }
 
 .transaction-link {
-  display: inline-flex;
-  align-items: center;
   justify-self: end;
-  gap: 4px;
   color: var(--reloop-green);
   font-size: .82rem;
-  text-decoration: none;
-  white-space: nowrap;
 }
 
 .transaction-link::after {

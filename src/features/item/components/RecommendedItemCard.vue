@@ -14,22 +14,22 @@ defineEmits(['favorite']);
 
 <template>
   <article class="recommendation">
-    <div class="recommendation-image">
+    <div class="recommendation-image position-relative d-grid align-content-center overflow-hidden">
       <ItemPhoto :item="item"/>
       <span class="trade-label" :class="{ exchange: item.type === 'exchange' }">
         {{ item.type === 'exchange' ? '交換' : '無償譲渡' }}
       </span>
-      <button class="favorite-button" type="button" :aria-label="item.name + 'のお気に入り'"
+      <button class="favorite-button d-grid p-0 border-0 rounded-circle bg-white" type="button" :aria-label="item.name + 'のお気に入り'"
         :aria-pressed="favorite" :disabled="favoriteDisabled" @click="$emit('favorite')">
         <ItemFavoriteIcon :selected="favorite" :size="17"/>
       </button>
     </div>
-    <div class="recommendation-copy">
-      <div class="recommendation-heading">
+    <div class="recommendation-copy d-grid gap-1">
+      <div class="recommendation-heading d-flex align-items-center justify-content-between">
         <h3><RouterLink :to="{ name: 'item-detail', params: { id: item.id } }">{{ item.name }}</RouterLink></h3>
         <SellerAvatar v-if="item.seller" class="recommendation-avatar" :name="item.seller" :src="item.sellerAvatarUrl || ''"/>
       </div>
-      <p v-if="item.category || item.area" class="recommendation-meta">
+      <p v-if="item.category || item.area" class="recommendation-meta d-flex align-items-center gap-2 m-0">
         <span v-if="item.category"><ItemFactIcon name="category" :size="13"/><span>{{ item.category }}</span></span>
         <span v-if="item.area"><ItemFactIcon name="area" :size="13"/><span>{{ item.area }}</span></span>
       </p>
@@ -47,10 +47,6 @@ defineEmits(['favorite']);
 }
 
 .recommendation-image {
-  position: relative;
-  display: grid;
-  align-content: center;
-  overflow: hidden;
   aspect-ratio: 4 / 3;
   border-radius: 8px;
   background: #e9e2d8;
@@ -79,29 +75,19 @@ defineEmits(['favorite']);
 .favorite-button {
   z-index: 2;
   right: 6px;
-  display: grid;
   width: 28px;
   height: 28px;
   place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: #fff;
 }
 
 .recommendation-copy {
-  display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 4px;
   padding: 8px 4px 5px;
 }
 
 .recommendation-heading {
-  display: flex;
   min-width: 0;
   min-height: 24px;
-  align-items: center;
-  justify-content: space-between;
   gap: 6px;
 }
 
@@ -129,10 +115,6 @@ h3 a::after {
 }
 
 .recommendation-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
   color: var(--reloop-muted);
   font-size: .73rem;
 }

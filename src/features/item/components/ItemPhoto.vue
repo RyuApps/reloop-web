@@ -19,7 +19,7 @@ const photos = {
 </script>
 
 <template>
-  <img v-if="item.imageUrl" class="item-photo uploaded-photo" :src="item.imageUrl" :alt="alt">
+  <img v-if="item.imageUrl" class="item-photo uploaded-photo d-block" :src="item.imageUrl" :alt="alt">
   <div v-else-if="item.position"
     class="item-photo"
     :class="{ 'single-photo': item.photoSet === 'backpack' || item.photoSet === 'mug' }"
@@ -28,7 +28,7 @@ const photos = {
     :aria-label="alt || undefined"
     :aria-hidden="alt ? undefined : true"
   />
-  <span v-else class="item-photo no-photo" :role="alt ? 'img' : undefined" :aria-label="alt || undefined">画像なし</span>
+  <span v-else class="item-photo no-photo d-grid" :role="alt ? 'img' : undefined" :aria-label="alt || undefined">画像なし</span>
 </template>
 
 <style scoped>
@@ -39,7 +39,6 @@ const photos = {
   background-repeat: no-repeat;
 }
 .no-photo {
-  display: grid;
   place-items: center;
   background: #eef3ed;
   color: var(--reloop-muted);
@@ -47,7 +46,6 @@ const photos = {
 }
 
 .uploaded-photo {
-  display: block;
   object-fit: cover;
 }
 
