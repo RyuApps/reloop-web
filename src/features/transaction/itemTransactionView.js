@@ -41,7 +41,7 @@ export function itemTransactionView(entry) {
       category: entry.offeredItemCategory,
       condition: entry.offeredItemCondition,
       imageUrl: entry.offeredItemCoverUrl,
-      status: entry.offeredItemStatus,
+      canViewDetail: entry.offeredItemCanViewDetail,
     } : null,
     applicationMessage: entry.applicationMessage,
     handoverMethod: entry.handoverMethod,
@@ -56,7 +56,7 @@ export function itemTransactionView(entry) {
       area: entry.itemArea,
       type: entry.tradeType,
       imageUrl: entry.coverUrl,
-      status: entry.itemStatus,
+      canViewDetail: entry.itemCanViewDetail,
     },
   };
 }

@@ -96,10 +96,6 @@ const transactionItems = computed(() => {
     { ...(incoming ? offered : listing), heading: '相手のアイテム' },
   ];
 });
-function canViewItem(entry) {
-  return Boolean(entry.id) && (entry.status === 'published'
-    || (['approved', 'completed'].includes(transaction.value.status) && ['reserved', 'completed'].includes(entry.status)));
-}
 const actions = computed(() => {
   const entry = serverTransaction.value;
   if (!entry) return [];
@@ -370,9 +366,9 @@ async function selectMeeting() {
               <h2 v-if="index === 0" id="transaction-item">{{ entry.heading }}</h2>
               <h3 v-else>{{ entry.heading }}</h3>
               <component
-                :is="canViewItem(entry) ? 'RouterLink' : 'div'"
+                :is="entry.canViewDetail ? 'RouterLink' : 'div'"
                 class="item-link"
-                :to="canViewItem(entry) ? { name: 'item-detail', params: { id: entry.id }, query: { transaction: transaction.id } } : undefined"
+                :to="entry.canViewDetail ? { name: 'item-detail', params: { id: entry.id }, query: { transaction: transaction.id } } : undefined"
               >
                 <div class="item-cover"><ItemPhoto :item="entry"/></div>
                 <div>
@@ -380,7 +376,7 @@ async function selectMeeting() {
                   <strong>{{ entry.name }}</strong>
                   <p v-if="entry.facts">{{ entry.facts }}</p>
                 </div>
-                <span v-if="canViewItem(entry)" class="item-arrow" aria-hidden="true">›</span>
+                <span v-if="entry.canViewDetail" class="item-arrow" aria-hidden="true">›</span>
               </component>
             </div>
           </section>
