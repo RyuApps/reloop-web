@@ -8,7 +8,7 @@ import FilterDropdown from '../components/ui/FilterDropdown.vue';
 import ListingHandoverField from '../features/item/components/ListingHandoverField.vue';
 import ListingImageField from '../features/item/components/ListingImageField.vue';
 import ListingSuccessView from '../features/item/components/ListingSuccessView.vue';
-import { createListingHandover, normalizeListingHandover, validateListingHandover } from '../features/item/listingHandover';
+import { createListingHandover, normalizeListingHandover, shippingFeeOptions, validateListingHandover } from '../features/item/listingHandover';
 import ListingCategoryStatus from '../features/item/components/ListingCategoryStatus.vue';
 import { listingConditions, listingTypes } from '../features/item/listingOptions';
 import { prepareListingImage } from '../features/item/prepareListingImage';
@@ -34,7 +34,7 @@ function createForm(listing) {
 
 const form = reactive(createForm());
 watch(() => form.type, (type) => {
-  if (type !== 'exchange' && form.handover.shippingFee === 'both-prepaid') {
+  if (!shippingFeeOptions(type).some(({ id }) => id === form.handover.shippingFee)) {
     form.handover.shippingFee = '';
   }
 });
@@ -44,8 +44,6 @@ watch(categories, (options) => {
   if (previous && !options.some(({ id }) => id === form.category)) form.category = previous.id;
 }, { immediate: true });
 
-const categoryOptions = computed(() => [{ id: '', label: 'カテゴリーを選択' }, ...categories.value]);
-const conditionOptions = [{ id: '', label: '状態を選択' }, ...listingConditions];
 const editReady = ref(false);
 const editUpdatedAt = ref(null);
 const editListingTitle = ref('');
@@ -317,8 +315,8 @@ async function saveListing() {
           <input v-model="form.name" maxlength="60" placeholder="例：木製の本棚" required>
         </label>
         <div class="field-row">
-          <FilterDropdown id="listing-category" v-model="form.category" label="カテゴリー" :options="categoryOptions"/>
-          <FilterDropdown id="listing-condition" v-model="form.condition" label="アイテムの状態" :options="conditionOptions"/>
+          <FilterDropdown id="listing-category" v-model="form.category" label="カテゴリー" placeholder="カテゴリーを選択" :options="categories"/>
+          <FilterDropdown id="listing-condition" v-model="form.condition" label="アイテムの状態" placeholder="状態を選択" :options="listingConditions"/>
         </div>
         <ListingCategoryStatus :status="categoryStatus" @retry="loadCategories"/>
         <label>

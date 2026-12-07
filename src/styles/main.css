@@ -1,6 +1,7 @@
 :root {
   --reloop-ink: #1b3325;
   --reloop-muted: #4e6156;
+  --reloop-placeholder: #757575;
   --reloop-green: #246b45;
   --reloop-green-hover: #1c5436;
   --reloop-control-border: #dedede;
@@ -11,6 +12,12 @@ body {
   background: #fafbf8;
   color: var(--reloop-ink);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--reloop-placeholder);
+  opacity: 1;
 }
 
 :focus-visible {

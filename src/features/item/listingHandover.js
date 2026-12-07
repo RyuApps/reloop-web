@@ -1,12 +1,19 @@
 const shippingFees = [
   { id: 'prepaid', label: '元払い' },
   { id: 'collect', label: '着払い' },
-  { id: 'discuss', label: '要相談' },
 ];
-const bothPrepaid = { id: 'both-prepaid', label: '双方元払い' };
+const exchangeShippingFees = [
+  { id: 'both-prepaid', label: '双方元払い' },
+  { id: 'both-collect', label: '双方着払い' },
+];
 
 export function shippingFeeOptions(type) {
-  return type === 'exchange' ? [...shippingFees, bothPrepaid] : shippingFees;
+  return type === 'exchange' ? [...shippingFees, ...exchangeShippingFees] : shippingFees;
+}
+
+export function shippingFeeLabel(type, code) {
+  const option = shippingFeeOptions(type).find(({ id }) => id === code);
+  return option ? option.label : '';
 }
 
 export function createListingHandover(existing) {

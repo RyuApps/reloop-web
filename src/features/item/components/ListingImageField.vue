@@ -40,7 +40,7 @@ function setCover(index) {
       <h2 id="listing-images">商品画像</h2>
       <span>{{ modelValue.length }} / {{ maxImages }}</span>
     </div>
-    <p class="image-help">JPEG、PNG、WebP 形式の画像を1〜6枚追加できます。出品時に1枚ずつ1MB未満に圧縮します。</p>
+    <p class="image-help">JPEG、PNG、WebP 形式の画像を1〜6枚追加できます。</p>
 
     <div class="image-grid">
       <div v-for="(preview, index) in previews" :key="preview.url" class="image-tile">

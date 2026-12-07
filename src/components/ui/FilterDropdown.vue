@@ -7,6 +7,7 @@ const props = defineProps({
   label: { type: String, required: true },
   modelValue: { type: String, required: true },
   options: { type: Array, required: true },
+  placeholder: { type: String, default: '' },
   showLabel: { type: Boolean, default: true },
   searchable: { type: Boolean, default: false },
 });
@@ -68,7 +69,7 @@ function select(id) {
       aria-haspopup="menu"
       :aria-label="label + '：' + (selected ? selected.label : '')"
     >
-      <span>{{ selected ? selected.label : label }}</span>
+      <span :class="{ 'filter-placeholder': !selected && placeholder }">{{ selected ? selected.label : placeholder || label }}</span>
     </button>
     <div ref="menu" class="dropdown-menu filter-menu">
       <input
@@ -135,6 +136,10 @@ function select(id) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.filter-placeholder {
+  color: var(--reloop-placeholder);
 }
 
 .filter-trigger::after {

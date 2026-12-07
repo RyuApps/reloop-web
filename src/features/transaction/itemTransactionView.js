@@ -1,4 +1,4 @@
-import { shippingFeeOptions } from '../item/listingHandover';
+import { shippingFeeLabel } from '../item/listingHandover';
 
 const dateTimeFormat = new Intl.DateTimeFormat('ja-JP', {
   timeZone: 'Asia/Tokyo',
@@ -26,8 +26,6 @@ export function handoverView(meetingAt, meetingPlace) {
 }
 
 export function itemTransactionView(entry) {
-  const fee = shippingFeeOptions(entry.tradeType).find(({ id }) => id === entry.shippingFee);
-
   return {
     id: entry.uid,
     status: entry.status,
@@ -42,7 +40,7 @@ export function itemTransactionView(entry) {
     handoverMethod: entry.handoverMethod,
     applicantShippingAddress: entry.applicantShippingAddress,
     handover: handoverView(entry.meetingAt, entry.meetingPlace),
-    shippingFeeLabel: fee ? fee.label : '',
+    shippingFeeLabel: shippingFeeLabel(entry.tradeType, entry.shippingFee),
     item: {
       id: entry.itemUid,
       name: entry.itemTitle,

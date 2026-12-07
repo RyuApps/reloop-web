@@ -66,6 +66,7 @@ function update(field, value) {
     <div v-if="modelValue.method === 'shipping'" class="handover-details">
       <fieldset>
         <legend>送料の負担</legend>
+        <p class="help fee-description">申請者の配送先は、申請を承認すると取引詳細に表示されます。</p>
         <div class="fee-options">
           <label v-for="fee in fees" :key="fee.id" :class="{ selected: modelValue.shippingFee === fee.id }">
             <input
@@ -79,8 +80,11 @@ function update(field, value) {
           </label>
         </div>
       </fieldset>
-      <p v-if="tradeType === 'exchange'" class="help">双方元払いを選ぶと、それぞれが自分の発送分の送料を負担します。</p>
-      <p class="help">配送先の住所は、取引成立後に共有してください。</p>
+      <p v-if="modelValue.shippingFee && !fees.some(({ id }) => id === modelValue.shippingFee)" class="help">
+        送料の負担を選び直してください。
+      </p>
+      <p v-if="modelValue.shippingFee === 'both-prepaid'" class="help">それぞれが自分の発送分の送料を支払います。</p>
+      <p v-else-if="modelValue.shippingFee === 'both-collect'" class="help">それぞれがアイテムを受け取る際に送料を支払います。</p>
     </div>
     <label class="note-field">
       受け渡しに関する補足（任意）
@@ -165,6 +169,10 @@ legend {
   font-weight: 650;
 }
 
+.fee-description {
+  margin: 0 0 8px;
+}
+
 .area-fields label,
 .note-field {
   display: grid;
@@ -184,6 +192,11 @@ legend {
   background: #fff;
   color: var(--reloop-ink);
   font-weight: 400;
+}
+
+.note-field {
+  padding-top: 13px;
+  border-top: 1px solid #e7ede6;
 }
 
 .note-field textarea {

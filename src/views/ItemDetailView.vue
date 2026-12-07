@@ -6,7 +6,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { itemsApi } from '../api/items';
 import ItemDetailGallery from '../features/item/components/ItemDetailGallery.vue';
 import ItemDetailSummary from '../features/item/components/ItemDetailSummary.vue';
-import { shippingFeeOptions } from '../features/item/listingHandover';
+import { shippingFeeLabel } from '../features/item/listingHandover';
 import { listingConditions } from '../features/item/listingOptions';
 import { useListingCategories } from '../features/item/useListingCategories';
 
@@ -44,7 +44,7 @@ const item = computed(() => {
     handoverDetails: listing.handoverDetails,
     isShipping: listing.handoverMethod === 'shipping',
     handoverLabel: listing.handoverMethod === 'shipping' ? '配送' : '直接手渡し',
-    shippingFeeLabel: listing.shippingFee ? readLabel(shippingFeeOptions(listing.tradeType), listing.shippingFee) : '',
+    shippingFeeLabel: shippingFeeLabel(listing.tradeType, listing.shippingFee),
     seller: listing.sellerName,
     sellerAvatarUrl: listing.sellerAvatarUrl,
     images: listing.images,

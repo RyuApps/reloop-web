@@ -381,10 +381,6 @@ input {
   font-size: .88rem;
 }
 
-input::placeholder {
-  color: #647369;
-}
-
 .field-error {
   color: #8d3d32;
   margin: 6px 0 0;
