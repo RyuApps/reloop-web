@@ -7,6 +7,8 @@ defineProps({
 const paths = {
   views: 'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Zm13 0a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z',
   clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',
+  message: 'M4 5h16v11H9l-5 4V5Zm4 4h8m-8 3h5',
+  gift: 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14m0-14H8.5A2.5 2.5 0 1 1 11 4.5L12 7Zm0 0h3.5A2.5 2.5 0 1 0 13 4.5L12 7Z',
   fee: 'M3 6h18v12H3zM9 9l3 3 3-3m-5 3h4m-4 3h4m-2-3v4',
   seller: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM5 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2',
 

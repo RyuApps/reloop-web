@@ -131,7 +131,8 @@ async function shareItem() {
       :disabled="Boolean(applicationNotice)"
       @click="applicationOpen = true"
     >
-      {{ applicationNotice ? '申し込み済み' : isExchange ? '交換を申し込む' : '譲渡を申し込む' }}
+      <ItemFactIcon :name="isExchange ? 'handover' : 'gift'" :size="18"/>
+      <span>{{ applicationNotice ? '申し込み済み' : isExchange ? '交換を申し込む' : '譲渡を申し込む' }}</span>
     </button>
     <p v-if="applicationNotice" class="action-notice" role="status">{{ applicationNotice }}</p>
     <ItemApplicationDialog
@@ -144,7 +145,8 @@ async function shareItem() {
     <RouterLink v-if="item.publishedItem && item.ownListing === false && item.sellerUid"
       class="contact-seller"
       :to="{ name: 'messages', query: { conversation: item.sellerUid, contact: '1' } }">
-      出品者に問い合わせる
+      <ItemFactIcon name="message" :size="18"/>
+      <span>出品者に問い合わせる</span>
     </RouterLink>
 
     <div class="secondary-actions">
@@ -265,8 +267,12 @@ dd {
 }
 
 .request-button {
+  display: flex;
   width: 100%;
   min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   padding: 9px 14px;
   border: 0;
   border-radius: 10px;
@@ -284,9 +290,11 @@ dd {
 }
 
 .contact-seller {
-  display: grid;
+  display: flex;
   min-height: 44px;
-  place-items: center;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   margin-top: 10px;
   padding: 8px 14px;
   border: 1px solid #b7d2c0;
