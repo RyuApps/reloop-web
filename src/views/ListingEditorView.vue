@@ -235,7 +235,15 @@ async function saveListing() {
 
 <template>
   <div class="listing-editor">
-    <h1 v-if="!publishedItem" ref="pageHeading" tabindex="-1">{{ title }}</h1>
+    <header v-if="!publishedItem" class="editor-header">
+      <h1 ref="pageHeading" tabindex="-1">{{ title }}</h1>
+      <div v-if="!isEditing" class="editor-actions">
+        <RouterLink class="cancel-link" :to="{ name: 'my-listings' }">キャンセル</RouterLink>
+        <button class="save-button" type="submit" form="listing-editor-form" :disabled="saving || editConflict">
+          {{ saving ? '保存中…' : '出品する' }}
+        </button>
+      </div>
+    </header>
 
     <template v-if="isEditing && loadingEdit">
       <span class="visually-hidden" role="status">出品内容を読み込み中…</span>
@@ -303,7 +311,7 @@ async function saveListing() {
       <RouterLink class="save-button" :to="{ name: 'my-listings' }">出品したアイテムへ</RouterLink>
     </section>
 
-    <form v-else class="editor-form" :aria-busy="saving" novalidate @submit.prevent="saveListing">
+    <form v-else id="listing-editor-form" class="editor-form" :aria-busy="saving" novalidate @submit.prevent="saveListing">
       <div class="editor-card" :inert="saving ? '' : null">
         <ListingImageField v-model="form.images"/>
       </div>
@@ -378,8 +386,21 @@ async function saveListing() {
   margin-inline: auto;
 }
 
+.editor-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 20px;
+}
+
+.editor-header .editor-actions {
+  margin-inline-start: auto;
+}
+
 h1 {
-  margin: 0 0 20px;
+  margin: 0;
   font-size: clamp(1.55rem, 3vw, 2.15rem);
   font-weight: 750;
 }
