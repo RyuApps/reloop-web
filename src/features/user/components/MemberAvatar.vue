@@ -4,14 +4,17 @@
  */
 defineProps({
   name: { type: String, required: true },
-  src: { type: String, default: '' },
+  src: { type: String, default: "" },
 });
 </script>
 
 <template>
-  <span class="member-avatar d-grid flex-shrink-0 overflow-hidden rounded-circle" aria-hidden="true">
-    <img class="w-100 h-100" v-if="src" :src="src" alt="">
-    <template v-else>{{ Array.from(name.trim())[0] || 'R' }}</template>
+  <span
+    class="member-avatar d-grid flex-shrink-0 overflow-hidden rounded-circle"
+    aria-hidden="true"
+  >
+    <img class="w-100 h-100" v-if="src" :src="src" alt="" />
+    <template v-else>{{ Array.from(name.trim())[0] || "R" }}</template>
   </span>
 </template>
 

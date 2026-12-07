@@ -2,91 +2,131 @@
 /**
  * 会員ページの共通レイアウト
  */
-import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { computed, onBeforeUnmount, onMounted, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 
-import { useStore } from 'vuex';
+import { useStore } from "vuex";
 
-import MemberSidebar from './MemberSidebar.vue';
+import MemberSidebar from "./MemberSidebar.vue";
 
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
 
-watch(() => store.state.auth.firebaseUid, (uid) => {
-  store.commit('favorites/update', {
-    items: [], status: 'idle', pending: false, error: '', revision: store.state.favorites.revision + 1,
-  });
-  if (uid) store.dispatch('favorites/load', uid);
-}, { immediate: true });
+watch(
+  () => store.state.auth.firebaseUid,
+  (uid) => {
+    store.commit("favorites/update", {
+      items: [],
+      status: "idle",
+      pending: false,
+      error: "",
+      revision: store.state.favorites.revision + 1,
+    });
+    if (uid) store.dispatch("favorites/load", uid);
+  },
+  { immediate: true },
+);
 let notificationTimer;
 function refreshNotifications() {
-  if (!document.hidden) store.dispatch('notifications/load');
+  if (!document.hidden) store.dispatch("notifications/load");
 }
 
-watch(() => store.state.auth.firebaseUid, (uid) => {
-  store.commit('notifications/update', {
-    entries: [], status: 'loading', refreshing: false, pending: 0, error: '',
-    revision: store.state.notifications.revision + 1,
-  });
-  if (uid) refreshNotifications();
-}, { immediate: true });
+watch(
+  () => store.state.auth.firebaseUid,
+  (uid) => {
+    store.commit("notifications/update", {
+      entries: [],
+      status: "loading",
+      refreshing: false,
+      pending: 0,
+      error: "",
+      revision: store.state.notifications.revision + 1,
+    });
+    if (uid) refreshNotifications();
+  },
+  { immediate: true },
+);
 
-watch(() => route.name, (name) => {
-  if (name === 'notifications') refreshNotifications();
-});
+watch(
+  () => route.name,
+  (name) => {
+    if (name === "notifications") refreshNotifications();
+  },
+);
 
 onMounted(() => {
   notificationTimer = window.setInterval(refreshNotifications, 15000);
-  document.addEventListener('visibilitychange', refreshNotifications);
+  document.addEventListener("visibilitychange", refreshNotifications);
 });
 onBeforeUnmount(() => {
   window.clearInterval(notificationTimer);
-  document.removeEventListener('visibilitychange', refreshNotifications);
+  document.removeEventListener("visibilitychange", refreshNotifications);
 });
 
-const showFavoriteFeedback = computed(() => route.query.view === 'favorites'
-  || route.name === 'item-search' || route.name === 'item-detail');
+const showFavoriteFeedback = computed(
+  () =>
+    route.query.view === "favorites" ||
+    route.name === "item-search" ||
+    route.name === "item-detail",
+);
 
 const activeMenu = computed(() => {
-  if (route.name === 'help-center') return 'help';
-  if (route.name === 'settings') return 'settings';
-  if (route.name === 'member-profile') return 'profile';
-  if (route.name === 'notifications') return 'notifications';
-  if (route.name === 'messages') return 'messages';
-  if (route.name === 'transaction-list' || route.name === 'transaction-detail') return 'transactions';
-  if (route.name === 'my-listings' || route.name === 'item-edit') return 'listings';
-  if (route.name === 'item-publish') return 'publish';
-  if (route.name === 'item-search' || route.name === 'item-detail') return 'search';
-  return route.query.view === 'favorites' ? 'favorites' : 'home';
+  if (route.name === "help-center") return "help";
+  if (route.name === "settings") return "settings";
+  if (route.name === "member-profile") return "profile";
+  if (route.name === "notifications") return "notifications";
+  if (route.name === "messages") return "messages";
+  if (route.name === "transaction-list" || route.name === "transaction-detail")
+    return "transactions";
+  if (route.name === "my-listings" || route.name === "item-edit")
+    return "listings";
+  if (route.name === "item-publish") return "publish";
+  if (route.name === "item-search" || route.name === "item-detail")
+    return "search";
+  return route.query.view === "favorites" ? "favorites" : "home";
 });
 
 function selectNavigation(id) {
-  if (id === 'help') return router.push({ name: 'help-center' });
-  if (id === 'settings') return router.push({ name: 'settings' });
-  if (id === 'notifications') return router.push({ name: 'notifications' });
-  if (id === 'messages') return router.push({ name: 'messages' });
-  if (id === 'transactions') return router.push({ name: 'transaction-list' });
-  if (id === 'listings') return router.push({ name: 'my-listings' });
-  if (id === 'publish') return router.push({ name: 'item-publish' });
-  if (id === 'search') return router.push({ name: 'item-search' });
+  if (id === "help") return router.push({ name: "help-center" });
+  if (id === "settings") return router.push({ name: "settings" });
+  if (id === "notifications") return router.push({ name: "notifications" });
+  if (id === "messages") return router.push({ name: "messages" });
+  if (id === "transactions") return router.push({ name: "transaction-list" });
+  if (id === "listings") return router.push({ name: "my-listings" });
+  if (id === "publish") return router.push({ name: "item-publish" });
+  if (id === "search") return router.push({ name: "item-search" });
 
-  const query = id === 'favorites' ? { view: 'favorites' } : {};
-  return router.push({ name: 'member-home', query });
+  const query = id === "favorites" ? { view: "favorites" } : {};
+  return router.push({ name: "member-home", query });
 }
 </script>
 
 <template>
   <div class="member-layout d-grid w-100 overflow-hidden">
-    <MemberSidebar :active-menu="activeMenu" @select="selectNavigation"/>
-    <div :key="$route.name === 'seller-profile' ? $route.path : $route.fullPath" class="member-panel overflow-auto">
-      <div v-if="$route.query.view !== 'favorites' && showFavoriteFeedback && store.state.favorites.status === 'error'" class="favorite-feedback mt-0 mx-0 mb-3">
+    <MemberSidebar :active-menu="activeMenu" @select="selectNavigation" />
+    <div
+      :key="$route.name === 'seller-profile' ? $route.path : $route.fullPath"
+      class="member-panel overflow-auto"
+    >
+      <div
+        v-if="
+          $route.query.view !== 'favorites' &&
+          showFavoriteFeedback &&
+          store.state.favorites.status === 'error'
+        "
+        class="favorite-feedback mt-0 mx-0 mb-3"
+      >
         <p class="d-inline" role="alert">お気に入りを読み込めませんでした。</p>
       </div>
-      <p v-else-if="showFavoriteFeedback && store.state.favorites.error" class="favorite-feedback mt-0 mx-0 mb-3" role="alert">
+      <p
+        v-else-if="showFavoriteFeedback && store.state.favorites.error"
+        class="favorite-feedback mt-0 mx-0 mb-3"
+        role="alert"
+      >
         {{ store.state.favorites.error }}
       </p>
-      <RouterView/>
+      <RouterView />
     </div>
   </div>
 </template>

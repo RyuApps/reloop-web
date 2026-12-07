@@ -2,63 +2,115 @@
 /**
  * 公開ホーム画面
  */
-import { ref } from 'vue';
+import { ref } from "vue";
 
-import AuthCard from '../features/auth/components/AuthCard.vue';
-import NeighborhoodMap from '../features/item/map/NeighborhoodMap.vue';
+import AuthCard from "../features/auth/components/AuthCard.vue";
+import NeighborhoodMap from "../features/item/map/NeighborhoodMap.vue";
 
-const mapProvider = ref('');
-const showMapCredit = process.env.NODE_ENV === 'production';
+const mapProvider = ref("");
+const showMapCredit = process.env.NODE_ENV === "production";
 const mapWindow = ref(null);
 </script>
 
 <template>
   <div class="landing position-relative d-grid align-items-center">
-    <RouterLink class="wordmark position-fixed" to="/" aria-label="ReLoop ホーム">
-      <img class="position-absolute top-50 start-50 translate-middle d-block h-auto pe-none" src="../assets/images/reloop-logo.webp" alt="ReLoop" width="720" height="240">
+    <RouterLink
+      class="wordmark position-fixed"
+      to="/"
+      aria-label="ReLoop ホーム"
+    >
+      <img
+        class="position-absolute top-50 start-50 translate-middle d-block h-auto pe-none"
+        src="../assets/images/reloop-logo.webp"
+        alt="ReLoop"
+        width="720"
+        height="240"
+      />
     </RouterLink>
 
     <section class="hero position-relative" aria-labelledby="landing-title">
       <div class="hero-content w-100">
         <p class="tagline">捨てるより、つなげる。</p>
         <h1 class="m-0" id="landing-title">
-          <span class="d-block text-nowrap"><span class="title-context">あなたの</span><span class="title-quote fw-normal">「</span>いらない<span class="title-quote fw-normal">」</span><span class="title-context">を、</span></span>
-          <span class="title-accent d-block text-nowrap"><span class="title-context">誰かの</span><span class="title-quote fw-normal">「</span>ほしい<span class="title-quote fw-normal">」</span><span class="title-context">へ。</span></span>
+          <span class="d-block text-nowrap">
+            <span class="title-context">あなたの</span>
+            <span class="title-quote fw-normal">「</span>いらない<span
+              class="title-quote fw-normal"
+              >」</span
+            >
+            <span class="title-context">を、</span>
+          </span>
+          <span class="title-accent d-block text-nowrap">
+            <span class="title-context">誰かの</span>
+            <span class="title-quote fw-normal">「</span>ほしい<span
+              class="title-quote fw-normal"
+              >」</span
+            >
+            <span class="title-context">へ。</span>
+          </span>
         </h1>
         <p class="introduction my-3">
           ReLoopは、不要になったアイテムを無償で譲ったり、物々交換したりできる地域型のWebアプリです。
         </p>
-        <ul class="feature-list d-flex flex-wrap list-unstyled m-0" aria-label="ReLoop の特徴">
+        <ul
+          class="feature-list d-flex flex-wrap list-unstyled m-0"
+          aria-label="ReLoop の特徴"
+        >
           <li class="feature-gift rounded-pill">無償譲渡</li>
           <li class="feature-exchange rounded-pill">物々交換</li>
         </ul>
       </div>
     </section>
 
-    <NeighborhoodMap :viewport="mapWindow" @provider-change="mapProvider = $event" />
+    <NeighborhoodMap
+      :viewport="mapWindow"
+      @provider-change="mapProvider = $event"
+    />
 
-    <div id="items" ref="mapWindow" class="map-window position-relative align-self-stretch pe-none" tabindex="-1" aria-label="近くのアイテム例" />
+    <div
+      id="items"
+      ref="mapWindow"
+      class="map-window position-relative align-self-stretch pe-none"
+      tabindex="-1"
+      aria-label="近くのアイテム例"
+    />
 
-    <aside class="account-area position-relative d-grid gap-2" aria-label="アカウント">
+    <aside
+      class="account-area position-relative d-grid gap-2"
+      aria-label="アカウント"
+    >
       <AuthCard />
     </aside>
   </div>
 
-  <footer v-if="showMapCredit && mapProvider" class="map-credit text-end" aria-label="地図データの出典">
+  <footer
+    v-if="showMapCredit && mapProvider"
+    class="map-credit text-end"
+    aria-label="地図データの出典"
+  >
     <template v-if="mapProvider === 'openfreemap'">
       © OpenMapTiles.org（CC BY 4.0） · © OpenStreetMap contributors（ODbL）
     </template>
-    <a v-else href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>
+    <a v-else href="https://maps.gsi.go.jp/development/ichiran.html"
+      >国土地理院</a
+    >
   </footer>
 </template>
 
 <style scoped>
 .landing {
-  --logo-inset: max(clamp(10px, 1.3vw, 24px), env(safe-area-inset-top), env(safe-area-inset-left));
+  --logo-inset: max(
+    clamp(10px, 1.3vw, 24px),
+    env(safe-area-inset-top),
+    env(safe-area-inset-left)
+  );
   --logo-height: clamp(43px, 3.75vw, 60px);
   --page-gutter: clamp(18px, 3vw, 64px);
   isolation: isolate;
-  grid-template-columns: minmax(290px, .99fr) minmax(0, 1.3fr) minmax(285px, .9fr);
+  grid-template-columns: minmax(290px, 0.99fr) minmax(0, 1.3fr) minmax(
+      285px,
+      0.9fr
+    );
   gap: clamp(14px, 2.2vw, 40px);
   min-height: 100vh;
   min-height: 100svh;
@@ -81,10 +133,18 @@ const mapWindow = ref(null);
   background: linear-gradient(135deg, #f8fbf463, #eef6ec30);
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
-  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 30% 20%, #000 67%, transparent 100%);
-  mask-image: radial-gradient(ellipse 70% 80% at 30% 20%, #000 67%, transparent 100%);
+  -webkit-mask-image: radial-gradient(
+    ellipse 70% 80% at 30% 20%,
+    #000 67%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 70% 80% at 30% 20%,
+    #000 67%,
+    transparent 100%
+  );
   pointer-events: none;
-  content: '';
+  content: "";
 }
 
 .hero-content {
@@ -115,36 +175,36 @@ const mapWindow = ref(null);
 .tagline {
   margin: 0 0 10px;
   color: var(--reloop-green);
-  font-size: .86rem;
+  font-size: 0.86rem;
   font-weight: 800;
-  letter-spacing: .10em;
+  letter-spacing: 0.1em;
 }
 
 h1 {
   font-size: clamp(1.45rem, 10cqw, 3.25rem);
   font-weight: 850;
   line-height: 1.22;
-  letter-spacing: .025em;
+  letter-spacing: 0.025em;
 }
 
 .title-accent {
-  margin-top: .12em;
+  margin-top: 0.12em;
   color: var(--reloop-green);
 }
 
 .title-context {
-  font-size: .6em;
+  font-size: 0.6em;
   font-weight: 650;
 }
 
 .title-quote {
-  font-size: .8em;
+  font-size: 0.8em;
 }
 
 .introduction {
   max-width: 37em;
   color: var(--reloop-muted);
-  font-size: .95rem;
+  font-size: 0.95rem;
   line-height: 1.9;
 }
 
@@ -155,7 +215,7 @@ h1 {
 .feature-list li {
   padding: 4px 11px;
   border: 1px solid;
-  font-size: .72rem;
+  font-size: 0.72rem;
   font-weight: 750;
 }
 
@@ -179,7 +239,7 @@ h1 {
   padding: 7px clamp(14px, 3vw, 48px);
   background: #f6f8f2;
   color: #40564a;
-  font-size: .65rem;
+  font-size: 0.65rem;
 }
 
 .map-credit a {

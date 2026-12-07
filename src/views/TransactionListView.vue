@@ -2,24 +2,28 @@
 /**
  * 取引管理一覧画面
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { useStore } from 'vuex';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { useStore } from "vuex";
 
-import { itemTransactionsApi } from '../api/itemTransactions';
-import { metadataApi } from '../api/metadata';
-import TransactionListCard from '../features/transaction/components/TransactionListCard.vue';
-import { itemTransactionView } from '../features/transaction/itemTransactionView';
+import { itemTransactionsApi } from "../api/itemTransactions";
+import { metadataApi } from "../api/metadata";
+import TransactionListCard from "../features/transaction/components/TransactionListCard.vue";
+import { itemTransactionView } from "../features/transaction/itemTransactionView";
 
-import { usePageLoadError } from '../router/usePageLoadError';
+import { usePageLoadError } from "../router/usePageLoadError";
 
 const { showPageLoadError } = usePageLoadError();
 const sections = ref([]);
-const sectionsStatus = ref('loading');
+const sectionsStatus = ref("loading");
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
-const section = computed(() => sections.value.find(({ id }) => id === route.query.view) || sections.value[0]);
+const section = computed(
+  () =>
+    sections.value.find(({ id }) => id === route.query.view) ||
+    sections.value[0],
+);
 const page = computed(() => {
   const value = Number(route.query.page);
   return Number.isSafeInteger(value) && value > 0 ? value : 1;
@@ -27,14 +31,16 @@ const page = computed(() => {
 const transactions = ref([]);
 const totalPages = ref(0);
 const totalElements = ref(0);
-const status = ref('loading');
+const status = ref("loading");
 let version = 0;
 
 function selectPage(sectionId, pageNumber = 1) {
-  router.replace({ query: {
-    view: sectionId === sections.value[0].id ? undefined : sectionId,
-    page: pageNumber > 1 ? pageNumber : undefined,
-  } });
+  router.replace({
+    query: {
+      view: sectionId === sections.value[0].id ? undefined : sectionId,
+      page: pageNumber > 1 ? pageNumber : undefined,
+    },
+  });
 }
 
 async function loadTransactions() {
@@ -43,17 +49,29 @@ async function loadTransactions() {
   if (!section.value) return;
   const sectionId = section.value.id;
   const requestedPage = page.value;
-  const isCurrent = () => current === version && uid === store.state.auth.firebaseUid
-    && sectionId === section.value.id && requestedPage === page.value;
+  const isCurrent = () =>
+    current === version &&
+    uid === store.state.auth.firebaseUid &&
+    sectionId === section.value.id &&
+    requestedPage === page.value;
   transactions.value = [];
-  status.value = 'loading';
+  status.value = "loading";
   if (!uid) return;
 
   try {
-    const result = await itemTransactionsApi.list(sectionId, requestedPage, uid);
+    const result = await itemTransactionsApi.list(
+      sectionId,
+      requestedPage,
+      uid,
+    );
     if (!isCurrent()) return;
-    if (!result || !Array.isArray(result.items) || !Number.isSafeInteger(result.totalPages)
-      || !Number.isSafeInteger(result.totalElements)) throw new Error('取引一覧の応答形式が不正です。');
+    if (
+      !result ||
+      !Array.isArray(result.items) ||
+      !Number.isSafeInteger(result.totalPages) ||
+      !Number.isSafeInteger(result.totalElements)
+    )
+      throw new Error("取引一覧の応答形式が不正です。");
     if (requestedPage > Math.max(1, result.totalPages)) {
       selectPage(sectionId, Math.max(1, result.totalPages));
       return;
@@ -61,60 +79,118 @@ async function loadTransactions() {
     transactions.value = result.items.map(itemTransactionView);
     totalPages.value = result.totalPages;
     totalElements.value = result.totalElements;
-    status.value = 'ready';
+    status.value = "ready";
   } catch {
     if (isCurrent()) {
-      showPageLoadError('取引一覧を読み込めませんでした');
-      status.value = 'error';
+      showPageLoadError("取引一覧を読み込めませんでした");
+      status.value = "error";
     }
   }
 }
 
 async function loadSections() {
-  sectionsStatus.value = 'loading';
+  sectionsStatus.value = "loading";
   try {
     const options = await metadataApi.listTransactionSections();
-    if (!Array.isArray(options) || !options.length || options.some((option) => (
-      !option || typeof option.id !== 'string' || !option.id || typeof option.label !== 'string' || !option.label
-    ))) throw new Error('取引一覧区分の応答形式が不正です。');
+    if (
+      !Array.isArray(options) ||
+      !options.length ||
+      options.some(
+        (option) =>
+          !option ||
+          typeof option.id !== "string" ||
+          !option.id ||
+          typeof option.label !== "string" ||
+          !option.label,
+      )
+    )
+      throw new Error("取引一覧区分の応答形式が不正です。");
     sections.value = options;
-    sectionsStatus.value = 'ready';
+    sectionsStatus.value = "ready";
   } catch {
-    if (!sections.value.length) showPageLoadError('取引の絞り込みを読み込めませんでした');
-    sectionsStatus.value = 'error';
+    if (!sections.value.length)
+      showPageLoadError("取引の絞り込みを読み込めませんでした");
+    sectionsStatus.value = "error";
   }
 }
 
 onMounted(loadSections);
-watch([section, page, () => store.state.auth.firebaseUid], loadTransactions, { immediate: true });
-onBeforeUnmount(() => { version++; });
+watch([section, page, () => store.state.auth.firebaseUid], loadTransactions, {
+  immediate: true,
+});
+onBeforeUnmount(() => {
+  version++;
+});
 </script>
 
 <template>
   <div class="transaction-list mx-auto">
     <h1>取引管理</h1>
 
-    <div v-if="sectionsStatus === 'loading'" class="transaction-sections d-flex flex-wrap gap-2" aria-hidden="true">
-      <span v-for="tab in 4" :key="tab" class="section-placeholder rounded-pill"/>
+    <div
+      v-if="sectionsStatus === 'loading'"
+      class="transaction-sections d-flex flex-wrap gap-2"
+      aria-hidden="true"
+    >
+      <span
+        v-for="tab in 4"
+        :key="tab"
+        class="section-placeholder rounded-pill"
+      />
     </div>
-    <div v-else-if="sectionsStatus === 'ready'" class="transaction-sections d-flex flex-wrap gap-2" role="group" aria-label="取引の表示">
-      <button v-for="option in sections" :key="option.id" class="btn transaction-section rounded-pill"
-        :class="{ active: section.id === option.id }" type="button" :aria-pressed="section.id === option.id" @click="selectPage(option.id)">
+    <div
+      v-else-if="sectionsStatus === 'ready'"
+      class="transaction-sections d-flex flex-wrap gap-2"
+      role="group"
+      aria-label="取引の表示"
+    >
+      <button
+        v-for="option in sections"
+        :key="option.id"
+        class="btn transaction-section rounded-pill"
+        :class="{ active: section.id === option.id }"
+        type="button"
+        :aria-pressed="section.id === option.id"
+        @click="selectPage(option.id)"
+      >
         {{ option.label }}
       </button>
     </div>
 
-    <section v-if="sectionsStatus !== 'error'" aria-labelledby="transaction-results" :aria-busy="status === 'loading'">
-      <h2 id="transaction-results" class="results-heading d-flex align-items-center gap-2">
-        {{ section ? section.label : '取引一覧' }} <span v-if="status === 'ready'" role="status">{{ totalElements }}件</span>
+    <section
+      v-if="sectionsStatus !== 'error'"
+      aria-labelledby="transaction-results"
+      :aria-busy="status === 'loading'"
+    >
+      <h2
+        id="transaction-results"
+        class="results-heading d-flex align-items-center gap-2"
+      >
+        {{ section ? section.label : "取引一覧" }}
+        <span v-if="status === 'ready'" role="status"
+          >{{ totalElements }}件</span
+        >
       </h2>
       <template v-if="status === 'loading'">
         <span class="visually-hidden" role="status">取引を読み込み中…</span>
         <div class="transaction-results d-grid" aria-hidden="true">
-          <div v-for="row in 3" :key="row" class="transaction-skeleton d-grid align-items-center gap-3 bg-white"><span/><div><span/><span/></div></div>
+          <div
+            v-for="row in 3"
+            :key="row"
+            class="transaction-skeleton d-grid align-items-center gap-3 bg-white"
+          >
+            <span />
+            <div>
+              <span />
+              <span />
+            </div>
+          </div>
         </div>
       </template>
-      <div v-else-if="status === 'ready' && transactions.length" class="transaction-results d-grid">
+      <div
+        v-else-if="status === 'ready' && transactions.length"
+        class="transaction-results d-grid"
+      >
         <TransactionListCard
           v-for="transaction in transactions"
           :key="transaction.id"
@@ -123,12 +199,35 @@ onBeforeUnmount(() => { version++; });
           :return-query="{ view: section.id, page: $route.query.page }"
         />
       </div>
-      <p v-else-if="status === 'ready'" class="empty-transactions m-0 px-3 text-center bg-white">該当する取引はありません。</p>
+      <p
+        v-else-if="status === 'ready'"
+        class="empty-transactions m-0 px-3 text-center bg-white"
+      >
+        該当する取引はありません。
+      </p>
 
-      <nav v-if="section && status === 'ready' && totalPages > 1" class="transaction-pagination d-flex justify-content-center align-items-center" aria-label="取引一覧のページ">
-        <button type="button" class="btn btn-outline-secondary btn-sm" :disabled="page <= 1" @click="selectPage(section.id, page - 1)">前へ</button>
+      <nav
+        v-if="section && status === 'ready' && totalPages > 1"
+        class="transaction-pagination d-flex justify-content-center align-items-center"
+        aria-label="取引一覧のページ"
+      >
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          :disabled="page <= 1"
+          @click="selectPage(section.id, page - 1)"
+        >
+          前へ
+        </button>
         <span>{{ page }} / {{ totalPages }}ページ</span>
-        <button type="button" class="btn btn-outline-secondary btn-sm" :disabled="page >= totalPages" @click="selectPage(section.id, page + 1)">次へ</button>
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          :disabled="page >= totalPages"
+          @click="selectPage(section.id, page + 1)"
+        >
+          次へ
+        </button>
       </nav>
     </section>
   </div>
@@ -158,7 +257,7 @@ h1 {
 .transaction-section {
   --bs-btn-padding-y: 7px;
   --bs-btn-padding-x: 13px;
-  --bs-btn-font-size: .86rem;
+  --bs-btn-font-size: 0.86rem;
   --bs-btn-color: var(--reloop-muted);
   --bs-btn-bg: #fff;
   --bs-btn-border-color: var(--reloop-control-border);
@@ -184,7 +283,7 @@ h1 {
 
 .results-heading span {
   color: var(--reloop-muted);
-  font-size: .8rem;
+  font-size: 0.8rem;
   font-weight: 400;
 }
 

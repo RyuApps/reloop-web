@@ -2,44 +2,52 @@
 /**
  * アイテム詳細画面
  */
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import { useStore } from 'vuex';
-import { useRoute, useRouter } from 'vue-router';
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { useStore } from "vuex";
+import { useRoute, useRouter } from "vue-router";
 
-import { itemTransactionsApi } from '../api/itemTransactions';
-import { itemsApi } from '../api/items';
-import ItemDetailGallery from '../features/item/components/ItemDetailGallery.vue';
-import ItemDetailSummary from '../features/item/components/ItemDetailSummary.vue';
-import ItemListingGrid from '../features/item/components/ItemListingGrid.vue';
-import RecommendedItemCard from '../features/item/components/RecommendedItemCard.vue';
-import ItemFactIcon from '../features/item/components/ItemFactIcon.vue';
-import SellerAvatar from '../features/user/components/SellerAvatar.vue';
-import { shippingFeeLabel } from '../features/item/listingHandover';
-import { listingConditions } from '../features/item/listingOptions';
-import { publishedListingCard } from '../features/item/publishedListingCard';
-import { useListingCategories } from '../features/item/useListingCategories';
+import { itemTransactionsApi } from "../api/itemTransactions";
+import { itemsApi } from "../api/items";
+import ItemDetailGallery from "../features/item/components/ItemDetailGallery.vue";
+import ItemDetailSummary from "../features/item/components/ItemDetailSummary.vue";
+import ItemListingGrid from "../features/item/components/ItemListingGrid.vue";
+import RecommendedItemCard from "../features/item/components/RecommendedItemCard.vue";
+import ItemFactIcon from "../features/item/components/ItemFactIcon.vue";
+import SellerAvatar from "../features/user/components/SellerAvatar.vue";
+import { shippingFeeLabel } from "../features/item/listingHandover";
+import { listingConditions } from "../features/item/listingOptions";
+import { publishedListingCard } from "../features/item/publishedListingCard";
+import { useListingCategories } from "../features/item/useListingCategories";
 
-import { usePageLoadError } from '../router/usePageLoadError';
+import { usePageLoadError } from "../router/usePageLoadError";
 
 const { showPageLoadError } = usePageLoadError();
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
 const { categories } = useListingCategories();
-const transactionUid = computed(() => typeof route.query.transaction === 'string' ? route.query.transaction : '');
+const transactionUid = computed(() =>
+  typeof route.query.transaction === "string" ? route.query.transaction : "",
+);
 const serverItem = ref(null);
-const detailStatus = ref('loading');
-const numberFormat = new Intl.NumberFormat('ja-JP');
+const detailStatus = ref("loading");
+const numberFormat = new Intl.NumberFormat("ja-JP");
 const suggestedListings = ref([]);
 const suggestionsLoading = ref(false);
 const suggestionLimit = 4;
-const categoryLabels = computed(() => new Map(categories.value.map(({ id, label }) => [id, label])));
-const suggestions = computed(() => suggestedListings.value.map((listing) => publishedListingCard(listing, categoryLabels.value)));
+const categoryLabels = computed(
+  () => new Map(categories.value.map(({ id, label }) => [id, label])),
+);
+const suggestions = computed(() =>
+  suggestedListings.value.map((listing) =>
+    publishedListingCard(listing, categoryLabels.value),
+  ),
+);
 let detailVersion = 0;
 
 function readLabel(options, code) {
   const option = options.find(({ id }) => id === code);
-  return option ? option.label : '—';
+  return option ? option.label : "—";
 }
 
 const item = computed(() => {
@@ -49,7 +57,10 @@ const item = computed(() => {
   const [cover] = listing.images || [];
   return {
     id: listing.uid,
-    publishedItem: listing.published !== false ? { ...listing, coverUrl: cover && cover.url } : null,
+    publishedItem:
+      listing.published !== false
+        ? { ...listing, coverUrl: cover && cover.url }
+        : null,
     name: listing.title,
     ownListing: listing.ownListing,
     canContactSeller: listing.canContactSeller,
@@ -64,8 +75,9 @@ const item = computed(() => {
     exchangePreference: listing.exchangePreference,
     area: listing.area,
     handoverDetails: listing.handoverDetails,
-    isShipping: listing.handoverMethod === 'shipping',
-    handoverLabel: listing.handoverMethod === 'shipping' ? '配送' : '直接手渡し',
+    isShipping: listing.handoverMethod === "shipping",
+    handoverLabel:
+      listing.handoverMethod === "shipping" ? "配送" : "直接手渡し",
     shippingFeeLabel: shippingFeeLabel(listing.tradeType, listing.shippingFee),
     seller: listing.sellerName,
     sellerArea: listing.sellerArea,
@@ -78,12 +90,17 @@ const item = computed(() => {
 
 async function loadSuggestions(listing, expectedUid, isCurrentRequest) {
   suggestionsLoading.value = true;
-  const filters = { order: 'newest', page: '1' };
+  const filters = { order: "newest", page: "1" };
 
   try {
-    const related = await itemsApi.searchPublished({ ...filters, category: listing.category }, expectedUid);
+    const related = await itemsApi.searchPublished(
+      { ...filters, category: listing.category },
+      expectedUid,
+    );
     if (!isCurrentRequest()) return;
-    suggestedListings.value = related.items.filter(({ uid }) => uid !== listing.uid).slice(0, suggestionLimit);
+    suggestedListings.value = related.items
+      .filter(({ uid }) => uid !== listing.uid)
+      .slice(0, suggestionLimit);
   } catch {
     if (!isCurrentRequest()) return;
   }
@@ -92,9 +109,15 @@ async function loadSuggestions(listing, expectedUid, isCurrentRequest) {
     if (suggestedListings.value.length < suggestionLimit) {
       const recent = await itemsApi.searchPublished(filters, expectedUid);
       if (!isCurrentRequest()) return;
-      const excluded = new Set([listing.uid, ...suggestedListings.value.map(({ uid }) => uid)]);
+      const excluded = new Set([
+        listing.uid,
+        ...suggestedListings.value.map(({ uid }) => uid),
+      ]);
       const additional = recent.items.filter(({ uid }) => !excluded.has(uid));
-      suggestedListings.value = [...suggestedListings.value, ...additional].slice(0, suggestionLimit);
+      suggestedListings.value = [
+        ...suggestedListings.value,
+        ...additional,
+      ].slice(0, suggestionLimit);
     }
   } catch {
     // 取得済みの同じカテゴリーの出品を表示する。
@@ -108,102 +131,179 @@ async function loadDetail() {
   const expectedUid = store.state.auth.firebaseUid;
   const uid = route.params.id;
   const tradeUid = transactionUid.value;
-  const isCurrentRequest = () => version === detailVersion && uid === route.params.id
-    && tradeUid === transactionUid.value && expectedUid === store.state.auth.firebaseUid;
+  const isCurrentRequest = () =>
+    version === detailVersion &&
+    uid === route.params.id &&
+    tradeUid === transactionUid.value &&
+    expectedUid === store.state.auth.firebaseUid;
   serverItem.value = null;
   suggestedListings.value = [];
   suggestionsLoading.value = false;
   if (!expectedUid || !uid) return;
 
-  detailStatus.value = 'loading';
+  detailStatus.value = "loading";
   try {
     const result = tradeUid
       ? await itemTransactionsApi.getItemDetail(tradeUid, uid, expectedUid)
       : await itemsApi.getPublished(uid, expectedUid);
     if (!isCurrentRequest()) return;
     serverItem.value = result;
-    detailStatus.value = 'loaded';
-    if (result.published !== false) loadSuggestions(result, expectedUid, isCurrentRequest);
+    detailStatus.value = "loaded";
+    if (result.published !== false)
+      loadSuggestions(result, expectedUid, isCurrentRequest);
   } catch (error) {
     if (isCurrentRequest()) {
-      if (error.status === 404) detailStatus.value = 'missing';
-      else showPageLoadError('アイテムを読み込めませんでした');
+      if (error.status === 404) detailStatus.value = "missing";
+      else showPageLoadError("アイテムを読み込めませんでした");
     }
   }
 }
 
-watch([() => route.params.id, transactionUid, () => store.state.auth.firebaseUid], loadDetail, { immediate: true });
-onBeforeUnmount(() => { detailVersion++; });
+watch(
+  [() => route.params.id, transactionUid, () => store.state.auth.firebaseUid],
+  loadDetail,
+  { immediate: true },
+);
+onBeforeUnmount(() => {
+  detailVersion++;
+});
 
 const backPageLabels = {
-  'member-home': 'ホーム',
-  'item-search': 'アイテムを探す',
-  'my-listings': '出品したアイテム',
-  'transaction-list': '取引管理',
-  'transaction-detail': '取引詳細',
-  'item-detail': 'アイテム詳細',
-  'seller-profile': '出品者プロフィール',
+  "member-home": "ホーム",
+  "item-search": "アイテムを探す",
+  "my-listings": "出品したアイテム",
+  "transaction-list": "取引管理",
+  "transaction-detail": "取引詳細",
+  "item-detail": "アイテム詳細",
+  "seller-profile": "出品者プロフィール",
 };
 
-const sellerProfileLink = computed(() => item.value && item.value.sellerUid
-  ? { name: 'seller-profile', params: { id: item.value.sellerUid } }
-  : undefined);
+const sellerProfileLink = computed(() =>
+  item.value && item.value.sellerUid
+    ? { name: "seller-profile", params: { id: item.value.sellerUid } }
+    : undefined,
+);
 
 const previousPage = computed(() => {
   const previous = router.options.history.state.back;
-  if (typeof previous !== 'string' || previous === route.fullPath) return null;
+  if (typeof previous !== "string" || previous === route.fullPath) return null;
 
   const { name, query } = router.resolve(previous);
   if (!Object.prototype.hasOwnProperty.call(backPageLabels, name)) return null;
 
-  return name === 'member-home' && query.view === 'favorites' ? 'お気に入り' : backPageLabels[name];
+  return name === "member-home" && query.view === "favorites"
+    ? "お気に入り"
+    : backPageLabels[name];
 });
 
 function goBack() {
   if (previousPage.value) router.back();
-  else if (transactionUid.value) router.push({ name: 'transaction-detail', params: { id: transactionUid.value } });
-  else router.push({ name: 'item-search' });
+  else if (transactionUid.value)
+    router.push({
+      name: "transaction-detail",
+      params: { id: transactionUid.value },
+    });
+  else router.push({ name: "item-search" });
 }
 </script>
 
 <template>
   <div class="item-detail w-100 mx-auto">
-    <button class="back-link d-inline-flex p-0 border-0 bg-transparent" type="button" @click="goBack">
-      <span aria-hidden="true">←</span> {{ previousPage || (transactionUid ? '取引詳細' : 'アイテムを探す') }}
+    <button
+      class="back-link d-inline-flex p-0 border-0 bg-transparent"
+      type="button"
+      @click="goBack"
+    >
+      <span aria-hidden="true">←</span>
+      {{ previousPage || (transactionUid ? "取引詳細" : "アイテムを探す") }}
     </button>
 
     <template v-if="item">
-      <article class="detail-grid d-grid align-items-stretch" aria-labelledby="item-title">
+      <article
+        class="detail-grid d-grid align-items-stretch"
+        aria-labelledby="item-title"
+      >
         <div class="detail-summary d-grid align-content-start">
-          <ItemDetailSummary :key="'summary-' + item.id" :item="item"/>
-          <section class="detail-seller bg-white" aria-labelledby="seller-title">
-            <h2 id="seller-title" class="d-flex align-items-center"><ItemFactIcon name="seller"/><span>出品者</span></h2>
-            <component :is="sellerProfileLink ? 'RouterLink' : 'div'" class="seller-details d-flex align-items-center text-decoration-none" :to="sellerProfileLink">
-              <SellerAvatar v-if="item.sellerAvatarUrl" class="seller-initial" :name="item.seller" :src="item.sellerAvatarUrl" decorative/>
-              <span v-else class="seller-placeholder d-grid rounded-circle" aria-hidden="true"><ItemFactIcon name="seller" :size="20"/></span>
+          <ItemDetailSummary :key="'summary-' + item.id" :item="item" />
+          <section
+            class="detail-seller bg-white"
+            aria-labelledby="seller-title"
+          >
+            <h2 id="seller-title" class="d-flex align-items-center">
+              <ItemFactIcon name="seller" />
+              <span>出品者</span>
+            </h2>
+            <component
+              :is="sellerProfileLink ? 'RouterLink' : 'div'"
+              class="seller-details d-flex align-items-center text-decoration-none"
+              :to="sellerProfileLink"
+            >
+              <SellerAvatar
+                v-if="item.sellerAvatarUrl"
+                class="seller-initial"
+                :name="item.seller"
+                :src="item.sellerAvatarUrl"
+                decorative
+              />
+              <span
+                v-else
+                class="seller-placeholder d-grid rounded-circle"
+                aria-hidden="true"
+              >
+                <ItemFactIcon name="seller" :size="20" />
+              </span>
               <div class="seller-text">
                 <p class="seller-name m-0 fw-bold">{{ item.seller }}</p>
-                <p v-if="item.sellerArea" class="seller-area m-0">{{ item.sellerArea }}</p>
+                <p v-if="item.sellerArea" class="seller-area m-0">
+                  {{ item.sellerArea }}
+                </p>
               </div>
-              <span v-if="sellerProfileLink" class="seller-arrow" aria-hidden="true">›</span>
+              <span
+                v-if="sellerProfileLink"
+                class="seller-arrow"
+                aria-hidden="true"
+                >›</span
+              >
             </component>
-            <dl v-if="Number.isSafeInteger(item.sellerActiveListingCount) || Number.isSafeInteger(item.sellerCompletedTradeCount)"
-              class="seller-trades d-grid gap-4">
-              <div v-if="Number.isSafeInteger(item.sellerActiveListingCount)" class="seller-trade-stat d-flex align-items-center justify-content-between">
+            <dl
+              v-if="
+                Number.isSafeInteger(item.sellerActiveListingCount) ||
+                Number.isSafeInteger(item.sellerCompletedTradeCount)
+              "
+              class="seller-trades d-grid gap-4"
+            >
+              <div
+                v-if="Number.isSafeInteger(item.sellerActiveListingCount)"
+                class="seller-trade-stat d-flex align-items-center justify-content-between"
+              >
                 <dt>出品中</dt>
-                <dd class="m-0">{{ numberFormat.format(item.sellerActiveListingCount) }}件</dd>
+                <dd class="m-0">
+                  {{ numberFormat.format(item.sellerActiveListingCount) }}件
+                </dd>
               </div>
-              <div v-if="Number.isSafeInteger(item.sellerCompletedTradeCount)" class="seller-trade-stat d-flex align-items-center justify-content-between">
+              <div
+                v-if="Number.isSafeInteger(item.sellerCompletedTradeCount)"
+                class="seller-trade-stat d-flex align-items-center justify-content-between"
+              >
                 <dt>取引完了</dt>
-                <dd class="m-0">{{ numberFormat.format(item.sellerCompletedTradeCount) }}件</dd>
+                <dd class="m-0">
+                  {{ numberFormat.format(item.sellerCompletedTradeCount) }}件
+                </dd>
               </div>
             </dl>
           </section>
         </div>
 
-        <ItemDetailGallery :key="'gallery-' + item.id" class="detail-media w-100 align-self-start" :item="item"/>
+        <ItemDetailGallery
+          :key="'gallery-' + item.id"
+          class="detail-media w-100 align-self-start"
+          :item="item"
+        />
 
-        <section class="item-description bg-white" aria-labelledby="item-description-title">
+        <section
+          class="item-description bg-white"
+          aria-labelledby="item-description-title"
+        >
           <h2 id="item-description-title" class="m-0">アイテムの説明</h2>
           <p>{{ item.description }}</p>
           <template v-if="item.exchangePreference">
@@ -217,12 +317,27 @@ function goBack() {
         </section>
       </article>
 
-      <section v-if="suggestionsLoading || suggestions.length" class="detail-suggestions d-grid" aria-labelledby="suggested-items-title">
+      <section
+        v-if="suggestionsLoading || suggestions.length"
+        class="detail-suggestions d-grid"
+        aria-labelledby="suggested-items-title"
+      >
         <h2 id="suggested-items-title" class="m-0">おすすめのアイテム</h2>
         <ItemListingGrid :items="suggestions" :loading="suggestionsLoading">
-          <template #card="{ item: suggestion, favorite, favoriteDisabled, toggleFavorite }">
-            <RecommendedItemCard :item="suggestion" :favorite="favorite"
-              :favorite-disabled="favoriteDisabled" @favorite="toggleFavorite"/>
+          <template
+            #card="{
+              item: suggestion,
+              favorite,
+              favoriteDisabled,
+              toggleFavorite,
+            }"
+          >
+            <RecommendedItemCard
+              :item="suggestion"
+              :favorite="favorite"
+              :favorite-disabled="favoriteDisabled"
+              @favorite="toggleFavorite"
+            />
           </template>
         </ItemListingGrid>
       </section>
@@ -230,42 +345,72 @@ function goBack() {
 
     <template v-else-if="detailStatus === 'loading'">
       <span class="visually-hidden" role="status">アイテムを読み込み中…</span>
-      <div class="detail-grid detail-skeleton d-grid align-items-stretch" aria-hidden="true">
-        <div class="detail-media skeleton-gallery w-100 align-self-start d-grid bg-white">
-          <span class="skeleton-photo"/>
+      <div
+        class="detail-grid detail-skeleton d-grid align-items-stretch"
+        aria-hidden="true"
+      >
+        <div
+          class="detail-media skeleton-gallery w-100 align-self-start d-grid bg-white"
+        >
+          <span class="skeleton-photo" />
           <div class="skeleton-thumbnails d-flex gap-2">
-            <span v-for="photo in 3" :key="photo"/>
+            <span v-for="photo in 3" :key="photo" />
           </div>
         </div>
         <div class="detail-summary d-grid align-content-start">
           <div class="skeleton-summary d-grid align-content-center bg-white">
-            <span class="skeleton-tag"/>
-            <span class="skeleton-title"/>
-            <span class="skeleton-published-at"/>
+            <span class="skeleton-tag" />
+            <span class="skeleton-title" />
+            <span class="skeleton-published-at" />
             <div class="skeleton-facts d-grid">
-              <div v-for="field in 4" :key="field" class="skeleton-fact d-flex justify-content-between">
-                <span/><span/>
+              <div
+                v-for="field in 4"
+                :key="field"
+                class="skeleton-fact d-flex justify-content-between"
+              >
+                <span />
+                <span />
               </div>
             </div>
-            <span class="skeleton-action"/>
-            <span class="skeleton-action"/>
-            <div class="skeleton-secondary d-grid"><span/><span/></div>
+            <span class="skeleton-action" />
+            <span class="skeleton-action" />
+            <div class="skeleton-secondary d-grid">
+              <span />
+              <span />
+            </div>
           </div>
           <div class="detail-seller bg-white">
-            <span class="skeleton-seller-heading"/>
-            <div class="seller-details d-flex align-items-center text-decoration-none"><span class="skeleton-seller-avatar rounded-circle"/><span class="skeleton-seller-name"/></div>
+            <span class="skeleton-seller-heading" />
+            <div
+              class="seller-details d-flex align-items-center text-decoration-none"
+            >
+              <span class="skeleton-seller-avatar rounded-circle" />
+              <span class="skeleton-seller-name" />
+            </div>
             <div class="seller-trades d-grid gap-4">
-              <div v-for="stat in 2" :key="stat" class="seller-trade-stat d-flex align-items-center justify-content-between">
-                <span class="skeleton-seller-heading"/><span class="skeleton-seller-count"/>
+              <div
+                v-for="stat in 2"
+                :key="stat"
+                class="seller-trade-stat d-flex align-items-center justify-content-between"
+              >
+                <span class="skeleton-seller-heading" />
+                <span class="skeleton-seller-count" />
               </div>
             </div>
           </div>
         </div>
-        <div class="item-description skeleton-description bg-white d-grid"><span/><span/><span/></div>
+        <div class="item-description skeleton-description bg-white d-grid">
+          <span />
+          <span />
+          <span />
+        </div>
       </div>
     </template>
 
-    <section v-else-if="detailStatus === 'missing'" class="unavailable bg-white">
+    <section
+      v-else-if="detailStatus === 'missing'"
+      class="unavailable bg-white"
+    >
       <h1>アイテムが見つかりません</h1>
       <p>アイテム一覧から別の出品をお探しください。</p>
     </section>
@@ -273,7 +418,6 @@ function goBack() {
 </template>
 
 <style scoped>
-
 .item-detail {
   --detail-gallery-size: 400px;
   --detail-gallery-card-size: calc(var(--detail-gallery-size) + 24px);
@@ -284,7 +428,7 @@ function goBack() {
   gap: 7px;
   margin-bottom: 10px;
   color: var(--reloop-green);
-  font-size: .87rem;
+  font-size: 0.87rem;
 }
 
 .detail-suggestions {
@@ -298,7 +442,10 @@ function goBack() {
 }
 
 .detail-grid {
-  grid-template-columns: minmax(0, var(--detail-gallery-card-size)) minmax(0, 1fr);
+  grid-template-columns: minmax(0, var(--detail-gallery-card-size)) minmax(
+      0,
+      1fr
+    );
   grid-template-areas:
     "visual summary"
     "description description";
@@ -320,7 +467,7 @@ function goBack() {
   gap: 6px;
   margin: 0 0 12px;
   color: var(--reloop-placeholder);
-  font-size: .88rem;
+  font-size: 0.88rem;
   font-weight: 500;
 }
 
@@ -360,7 +507,7 @@ function goBack() {
   padding-top: 12px;
   border-top: 1px solid #e7ede6;
   color: var(--reloop-placeholder);
-  font-size: .85rem;
+  font-size: 0.85rem;
 }
 
 .seller-trade-stat {
@@ -375,7 +522,7 @@ function goBack() {
   position: absolute;
   inset: 2px auto 2px -12px;
   border-left: 1px solid #e7ede6;
-  content: '';
+  content: "";
 }
 
 .seller-trades dt {
@@ -388,7 +535,7 @@ function goBack() {
 
 .seller-area {
   color: var(--reloop-placeholder);
-  font-size: .8rem;
+  font-size: 0.8rem;
 }
 
 .seller-name {
@@ -420,7 +567,7 @@ function goBack() {
 
 .item-description h3 {
   margin: 14px 0 0;
-  font-size: .95rem;
+  font-size: 0.95rem;
   font-weight: 700;
 }
 

@@ -2,26 +2,26 @@
 /**
  * メッセージ履歴と入力欄
  */
-import { computed, nextTick, ref, watch } from 'vue';
-import LoadingButtonContent from '../../../components/LoadingButtonContent.vue';
+import { computed, nextTick, ref, watch } from "vue";
+import LoadingButtonContent from "../../../components/LoadingButtonContent.vue";
 
-import SellerAvatar from '../../user/components/SellerAvatar.vue';
+import SellerAvatar from "../../user/components/SellerAvatar.vue";
 
 const props = defineProps({
   floating: Boolean,
   conversation: { type: Object, required: true },
   canSend: { type: Boolean, default: false },
-  status: { type: String, default: 'loading' },
+  status: { type: String, default: "loading" },
   sending: { type: Boolean, default: false },
-  error: { type: String, default: '' },
-  draft: { type: String, default: '' },
+  error: { type: String, default: "" },
+  draft: { type: String, default: "" },
 });
-const emit = defineEmits(['back', 'send', 'update:draft']);
+const emit = defineEmits(["back", "send", "update:draft"]);
 
 const heading = ref(null);
 const draftInput = computed({
   get: () => props.draft,
-  set: (value) => emit('update:draft', value),
+  set: (value) => emit("update:draft", value),
 });
 
 function focusHeading() {
@@ -31,58 +31,115 @@ function focusHeading() {
 defineExpose({ focusHeading });
 const log = ref(null);
 const messageCount = computed(() => props.conversation.messages.length);
-const dayFormat = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long', day: 'numeric' });
-const timeFormat = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' });
+const dayFormat = new Intl.DateTimeFormat("ja-JP", {
+  timeZone: "Asia/Tokyo",
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+const timeFormat = new Intl.DateTimeFormat("ja-JP", {
+  timeZone: "Asia/Tokyo",
+  hourCycle: "h23",
+  hour: "2-digit",
+  minute: "2-digit",
+});
 const formattedMessages = computed(() => {
-  let previousDay = '';
+  let previousDay = "";
   return props.conversation.messages.map((message) => {
     const date = new Date(message.sentAt);
     const day = dayFormat.format(date);
-    const dayLabel = day === previousDay ? '' : day;
+    const dayLabel = day === previousDay ? "" : day;
     previousDay = day;
     return { ...message, dayLabel, timeLabel: timeFormat.format(date) };
   });
 });
 
-watch(messageCount, async () => {
-  await nextTick();
-  if (log.value) log.value.scrollTop = log.value.scrollHeight;
-}, { immediate: true });
+watch(
+  messageCount,
+  async () => {
+    await nextTick();
+    if (log.value) log.value.scrollTop = log.value.scrollHeight;
+  },
+  { immediate: true },
+);
 
 function send() {
   const text = draftInput.value.trim();
-  if (text && !props.sending) emit('send', text);
+  if (text && !props.sending) emit("send", text);
 }
 </script>
 
 <template>
   <section class="message-thread" aria-labelledby="thread-title">
     <header class="thread-header d-flex align-items-center">
-      <button v-if="!floating" type="button" class="thread-back" @click="$emit('back')" aria-label="会話一覧に戻る">←</button>
-      <SellerAvatar :name="conversation.person" :src="conversation.avatarUrl || ''" decorative/>
+      <button
+        v-if="!floating"
+        type="button"
+        class="thread-back"
+        @click="$emit('back')"
+        aria-label="会話一覧に戻る"
+      >
+        ←
+      </button>
+      <SellerAvatar
+        :name="conversation.person"
+        :src="conversation.avatarUrl || ''"
+        decorative
+      />
       <div class="thread-heading">
-        <h2 id="thread-title" ref="heading" tabindex="-1">{{ conversation.person }}さん</h2>
+        <h2 id="thread-title" ref="heading" tabindex="-1">
+          {{ conversation.person }}さん
+        </h2>
       </div>
-      <button v-if="floating" type="button" class="thread-close ms-auto" aria-label="閉じる"
-        :disabled="sending" @click="$emit('back')">×</button>
+      <button
+        v-if="floating"
+        type="button"
+        class="thread-close ms-auto"
+        aria-label="閉じる"
+        :disabled="sending"
+        @click="$emit('back')"
+      >
+        ×
+      </button>
     </header>
 
-    <div ref="log" class="message-log" :class="{ 'is-empty': status === 'ready' && !formattedMessages.length }"
-         role="log" aria-label="メッセージ履歴" tabindex="0">
+    <div
+      ref="log"
+      class="message-log"
+      :class="{ 'is-empty': status === 'ready' && !formattedMessages.length }"
+      role="log"
+      aria-label="メッセージ履歴"
+      tabindex="0"
+    >
       <template v-if="status === 'loading'">
-        <span class="visually-hidden" role="status">メッセージを読み込み中…</span>
+        <span class="visually-hidden" role="status"
+          >メッセージを読み込み中…</span
+        >
         <div class="thread-skeleton d-grid" aria-hidden="true">
-          <span/><span/><span/>
+          <span />
+          <span />
+          <span />
         </div>
       </template>
-      <p v-else-if="status === 'ready' && !formattedMessages.length" class="thread-state thread-empty-message text-center">
-        {{ canSend ? 'メッセージを送って、会話を始めましょう。' : 'この会話にはメッセージの履歴がありません。' }}
+      <p
+        v-else-if="status === 'ready' && !formattedMessages.length"
+        class="thread-state thread-empty-message text-center"
+      >
+        {{
+          canSend
+            ? "メッセージを送って、会話を始めましょう。"
+            : "この会話にはメッセージの履歴がありません。"
+        }}
       </p>
       <ol v-else-if="status === 'ready'">
         <li v-for="message in formattedMessages" :key="message.id">
-          <p v-if="message.dayLabel" class="message-date text-center">{{ message.dayLabel }}</p>
+          <p v-if="message.dayLabel" class="message-date text-center">
+            {{ message.dayLabel }}
+          </p>
           <div class="message-row" :class="{ sent: message.sender === 'self' }">
-            <span class="visually-hidden">{{ message.sender === 'self' ? '自分' : conversation.person }}</span>
+            <span class="visually-hidden">{{
+              message.sender === "self" ? "自分" : conversation.person
+            }}</span>
             <p>{{ message.text }}</p>
             <time :datetime="message.sentAt">{{ message.timeLabel }}</time>
           </div>
@@ -90,14 +147,38 @@ function send() {
       </ol>
     </div>
 
-    <form v-if="canSend" class="message-form d-grid align-items-stretch gap-2 bg-white" @submit.prevent="send">
+    <form
+      v-if="canSend"
+      class="message-form d-grid align-items-stretch gap-2 bg-white"
+      @submit.prevent="send"
+    >
       <p v-if="error" class="send-error" role="alert">{{ error }}</p>
-      <textarea v-model="draftInput" rows="2" maxlength="1000" aria-label="メッセージ" placeholder="メッセージを入力"></textarea>
-      <button type="submit" class="btn send-button d-flex align-items-center justify-content-center border-0 text-nowrap"
-        :disabled="!draft.trim() || sending || status !== 'ready'" :aria-busy="sending">
+      <textarea
+        v-model="draftInput"
+        rows="2"
+        maxlength="1000"
+        aria-label="メッセージ"
+        placeholder="メッセージを入力"
+      ></textarea>
+      <button
+        type="submit"
+        class="btn send-button d-flex align-items-center justify-content-center border-0 text-nowrap"
+        :disabled="!draft.trim() || sending || status !== 'ready'"
+        :aria-busy="sending"
+      >
         <LoadingButtonContent :loading="sending">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m3 11 17-7-6 17-3-7-8-3Zm8 3 9-10"/>
+          <svg
+            viewBox="0 0 24 24"
+            width="17"
+            height="17"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m3 11 17-7-6 17-3-7-8-3Zm8 3 9-10" />
           </svg>
           送信
         </LoadingButtonContent>
@@ -138,14 +219,14 @@ function send() {
 
 .thread-state {
   color: var(--reloop-muted);
-  font-size: .85rem;
+  font-size: 0.85rem;
 }
 
 .message-form .send-error {
   grid-column: 1 / -1;
   margin: 0;
   color: #983e39;
-  font-size: .85rem;
+  font-size: 0.85rem;
 }
 
 .thread-header {
@@ -232,7 +313,7 @@ function send() {
   background: #fff;
   box-shadow: 0 1px 3px #19352513;
   color: var(--reloop-muted);
-  font-size: .72rem;
+  font-size: 0.72rem;
 }
 
 .message-row {
@@ -252,7 +333,7 @@ function send() {
   border-radius: 15px 15px 15px 5px;
   background: #fff;
   box-shadow: 0 1px 2px #1935250d;
-  font-size: .89rem;
+  font-size: 0.89rem;
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -267,7 +348,7 @@ function send() {
 .message-row time {
   padding-bottom: 2px;
   color: var(--reloop-muted);
-  font-size: .7rem;
+  font-size: 0.7rem;
   white-space: nowrap;
 }
 
@@ -293,7 +374,7 @@ function send() {
   border: 0;
   border-radius: 10px;
   background: transparent;
-  font-size: .88rem;
+  font-size: 0.88rem;
   resize: vertical;
 }
 

@@ -2,9 +2,9 @@
 /**
  * 取引状態のバッジ
  */
-import { computed } from 'vue';
+import { computed } from "vue";
 
-import { transactionStatuses } from '../transactionWorkflow';
+import { transactionStatuses } from "../transactionWorkflow";
 
 const props = defineProps({
   status: { type: String, required: true },
@@ -14,7 +14,12 @@ const presentation = computed(() => transactionStatuses[props.status]);
 </script>
 
 <template>
-  <span v-if="presentation" class="status-tag d-inline-flex align-items-center" :class="{ 'with-dot': showDot }" :data-tone="presentation.tone">
+  <span
+    v-if="presentation"
+    class="status-tag d-inline-flex align-items-center"
+    :class="{ 'with-dot': showDot }"
+    :data-tone="presentation.tone"
+  >
     {{ presentation.label }}
   </span>
 </template>
@@ -26,7 +31,7 @@ const presentation = computed(() => transactionStatuses[props.status]);
   border-radius: 6px;
   background: #edf0ed;
   color: var(--reloop-muted);
-  font-size: .73rem;
+  font-size: 0.73rem;
   font-weight: 650;
 }
 
@@ -36,15 +41,15 @@ const presentation = computed(() => transactionStatuses[props.status]);
   flex: 0 0 auto;
   border-radius: 50%;
   background: currentColor;
-  content: '';
+  content: "";
 }
 
-.status-tag[data-tone='pending'] {
+.status-tag[data-tone="pending"] {
   background: #eee7f8;
   color: #594078;
 }
 
-.status-tag[data-tone='active'] {
+.status-tag[data-tone="active"] {
   background: #e6eff7;
   color: #2a5475;
 }

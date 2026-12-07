@@ -6,9 +6,12 @@ defineProps({ status: { type: String, required: true } });
 </script>
 
 <template>
-  <div v-if="status === 'loading'" class="category-status flex-wrap align-items-baseline gap-2">
+  <div
+    v-if="status === 'loading'"
+    class="category-status flex-wrap align-items-baseline gap-2"
+  >
     <span class="visually-hidden" role="status">カテゴリーを読み込み中…</span>
-    <span class="category-skeleton d-block" aria-hidden="true"/>
+    <span class="category-skeleton d-block" aria-hidden="true" />
   </div>
 </template>
 
@@ -16,7 +19,7 @@ defineProps({ status: { type: String, required: true } });
 .category-status {
   display: flex;
   color: var(--reloop-muted);
-  font-size: .86rem;
+  font-size: 0.86rem;
 }
 
 .category-skeleton {
@@ -25,5 +28,4 @@ defineProps({ status: { type: String, required: true } });
   border-radius: 6px;
   background: #e8efe7;
 }
-
 </style>

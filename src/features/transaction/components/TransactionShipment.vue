@@ -2,26 +2,30 @@
 /**
  * 配送状況と発送・受取確認
  */
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { useStore } from 'vuex';
-import LoadingButtonContent from '../../../components/LoadingButtonContent.vue';
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { useStore } from "vuex";
+import LoadingButtonContent from "../../../components/LoadingButtonContent.vue";
 
-import { itemTransactionsApi } from '../../../api/itemTransactions';
+import { itemTransactionsApi } from "../../../api/itemTransactions";
 
-import { usePageLoadError } from '../../../router/usePageLoadError';
+import { usePageLoadError } from "../../../router/usePageLoadError";
 
 const { showPageLoadError } = usePageLoadError();
 const props = defineProps({ transaction: { type: Object, required: true } });
-const emit = defineEmits(['updated', 'shipments']);
+const emit = defineEmits(["updated", "shipments"]);
 const store = useStore();
 const shipments = ref([]);
-const status = ref('loading');
-const pending = ref('');
-const actionError = ref('');
+const status = ref("loading");
+const pending = ref("");
+const actionError = ref("");
 let version = 0;
 let mounted = true;
-const isExchange = computed(() => props.transaction.item.type === 'exchange');
-const directions = computed(() => isExchange.value ? [true, false] : [props.transaction.direction === 'incoming']);
+const isExchange = computed(() => props.transaction.item.type === "exchange");
+const directions = computed(() =>
+  isExchange.value
+    ? [true, false]
+    : [props.transaction.direction === "incoming"],
+);
 
 function shipmentFor(outgoing) {
   return shipments.value.find((shipment) => shipment.outgoing === outgoing);
@@ -29,57 +33,77 @@ function shipmentFor(outgoing) {
 
 function shipmentLabel(outgoing) {
   const shipment = shipmentFor(outgoing);
-  if (shipment && shipment.receivedAt) return '受取確認済み';
-  if (shipment && shipment.shippedAt) return '発送済み';
-  return '発送待ち';
+  if (shipment && shipment.receivedAt) return "受取確認済み";
+  if (shipment && shipment.shippedAt) return "発送済み";
+  return "発送待ち";
 }
 
 async function loadShipments() {
   const current = ++version;
   const uid = store.state.auth.firebaseUid;
-  status.value = 'loading';
+  status.value = "loading";
   try {
-    const result = await itemTransactionsApi.listShipments(props.transaction.id, uid);
+    const result = await itemTransactionsApi.listShipments(
+      props.transaction.id,
+      uid,
+    );
     if (current !== version || uid !== store.state.auth.firebaseUid) return;
-    if (!Array.isArray(result)) throw new Error('配送状況の応答形式が不正です。');
+    if (!Array.isArray(result))
+      throw new Error("配送状況の応答形式が不正です。");
     shipments.value = result;
-    status.value = 'ready';
-    emit('shipments', result);
+    status.value = "ready";
+    emit("shipments", result);
   } catch {
     if (current === version && uid === store.state.auth.firebaseUid) {
-      showPageLoadError('配送状況を読み込めませんでした');
-      status.value = 'error';
+      showPageLoadError("配送状況を読み込めませんでした");
+      status.value = "error";
     }
   }
 }
 
 async function updateShipment(action) {
-  if (pending.value || status.value !== 'ready' || props.transaction.status !== 'approved') return;
+  if (
+    pending.value ||
+    status.value !== "ready" ||
+    props.transaction.status !== "approved"
+  )
+    return;
 
   const id = props.transaction.id;
   const uid = store.state.auth.firebaseUid;
-  const isCurrent = () => mounted && id === props.transaction.id && uid === store.state.auth.firebaseUid;
+  const isCurrent = () =>
+    mounted &&
+    id === props.transaction.id &&
+    uid === store.state.auth.firebaseUid;
   pending.value = action;
-  actionError.value = '';
+  actionError.value = "";
   try {
-    const update = action === 'dispatch' ? itemTransactionsApi.markShipped : itemTransactionsApi.markReceived;
+    const update =
+      action === "dispatch"
+        ? itemTransactionsApi.markShipped
+        : itemTransactionsApi.markReceived;
     const result = await update(id, uid);
     if (!isCurrent()) return;
-    if (!result || result.uid !== id) throw new Error('配送更新の応答形式が不正です。');
-    emit('updated', result);
+    if (!result || result.uid !== id)
+      throw new Error("配送更新の応答形式が不正です。");
+    emit("updated", result);
     await loadShipments();
   } catch (error) {
     if (isCurrent()) {
-      actionError.value = (error.status && error.status < 500 && error.message)
-        || '配送状況を更新できませんでした。';
+      actionError.value =
+        (error.status && error.status < 500 && error.message) ||
+        "配送状況を更新できませんでした。";
     }
   } finally {
-    pending.value = '';
+    pending.value = "";
   }
 }
 
 onMounted(loadShipments);
-onBeforeUnmount(() => { mounted = false; version++; });
+onBeforeUnmount(() => {
+  mounted = false;
+  version++;
+});
 </script>
 
 <template>
@@ -90,32 +114,64 @@ onBeforeUnmount(() => { mounted = false; version++; });
       <ul aria-hidden="true">
         <li v-for="outgoing in directions" :key="String(outgoing)">
           <div class="shipment-loading-copy d-grid">
-            <span class="shipment-placeholder d-block"/>
-            <span class="shipment-placeholder shipment-status-placeholder d-block"/>
+            <span class="shipment-placeholder d-block" />
+            <span
+              class="shipment-placeholder shipment-status-placeholder d-block"
+            />
           </div>
-          <span v-if="transaction.status === 'approved' && outgoing" class="shipment-placeholder shipment-action-placeholder d-block"/>
+          <span
+            v-if="transaction.status === 'approved' && outgoing"
+            class="shipment-placeholder shipment-action-placeholder d-block"
+          />
         </li>
       </ul>
     </template>
     <ul v-else-if="status === 'ready'">
       <li v-for="outgoing in directions" :key="String(outgoing)">
         <div>
-          <strong>{{ outgoing ? '自分が送る荷物' : '相手から届く荷物' }}</strong>
+          <strong>{{
+            outgoing ? "自分が送る荷物" : "相手から届く荷物"
+          }}</strong>
           <p role="status">{{ shipmentLabel(outgoing) }}</p>
         </div>
         <template v-if="transaction.status === 'approved'">
-          <button v-if="outgoing && (!shipmentFor(true) || !shipmentFor(true).shippedAt)"
-                  type="button" class="btn shipment-action border-0" :disabled="Boolean(pending)" @click="updateShipment('dispatch')" :aria-busy="pending === 'dispatch'">
-            <LoadingButtonContent :loading="pending === 'dispatch'">発送しました</LoadingButtonContent>
+          <button
+            v-if="
+              outgoing && (!shipmentFor(true) || !shipmentFor(true).shippedAt)
+            "
+            type="button"
+            class="btn shipment-action border-0"
+            :disabled="Boolean(pending)"
+            @click="updateShipment('dispatch')"
+            :aria-busy="pending === 'dispatch'"
+          >
+            <LoadingButtonContent :loading="pending === 'dispatch'"
+              >発送しました</LoadingButtonContent
+            >
           </button>
-          <button v-if="!outgoing && shipmentFor(false) && shipmentFor(false).shippedAt && !shipmentFor(false).receivedAt"
-                  type="button" class="btn shipment-action border-0" :disabled="Boolean(pending)" @click="updateShipment('receipt')" :aria-busy="pending === 'receipt'">
-            <LoadingButtonContent :loading="pending === 'receipt'">受け取りました</LoadingButtonContent>
+          <button
+            v-if="
+              !outgoing &&
+              shipmentFor(false) &&
+              shipmentFor(false).shippedAt &&
+              !shipmentFor(false).receivedAt
+            "
+            type="button"
+            class="btn shipment-action border-0"
+            :disabled="Boolean(pending)"
+            @click="updateShipment('receipt')"
+            :aria-busy="pending === 'receipt'"
+          >
+            <LoadingButtonContent :loading="pending === 'receipt'"
+              >受け取りました</LoadingButtonContent
+            >
           </button>
         </template>
       </li>
     </ul>
-    <p v-if="actionError" class="shipment-error" role="alert">{{ actionError }}</p>
+    <p v-if="actionError" class="shipment-error" role="alert">
+      {{ actionError }}
+    </p>
   </section>
 </template>
 
@@ -129,7 +185,7 @@ h2 {
 p {
   margin: 5px 0 0;
   color: var(--reloop-muted);
-  font-size: .85rem;
+  font-size: 0.85rem;
 }
 
 ul {
@@ -186,7 +242,7 @@ li {
   --bs-btn-active-bg: var(--bs-btn-bg);
   --bs-btn-disabled-color: var(--bs-btn-color);
   --bs-btn-disabled-bg: var(--bs-btn-bg);
-  --bs-btn-disabled-opacity: .55;
+  --bs-btn-disabled-opacity: 0.55;
   --bs-btn-focus-box-shadow: 0 0 0 3px var(--reloop-control-focus);
   min-height: 40px;
 }

@@ -2,26 +2,26 @@
 /**
  * アカウント設定画面
  */
-import { ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { useStore } from 'vuex';
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import { useStore } from "vuex";
 
 const router = useRouter();
 const store = useStore();
 const dialog = ref(null);
 const loggingOut = ref(false);
-const logoutError = ref('');
+const logoutError = ref("");
 
 async function logout() {
   if (loggingOut.value) return;
   loggingOut.value = true;
-  logoutError.value = '';
+  logoutError.value = "";
   try {
-    await store.dispatch('auth/logout');
+    await store.dispatch("auth/logout");
     dialog.value.close();
-    await router.replace({ name: 'home' });
+    await router.replace({ name: "home" });
   } catch {
-    logoutError.value = 'ログアウトできませんでした。再度お試しください。';
+    logoutError.value = "ログアウトできませんでした。再度お試しください。";
   } finally {
     loggingOut.value = false;
   }
@@ -32,36 +32,83 @@ async function logout() {
   <div class="settings-page mx-auto">
     <h1>設定</h1>
     <div class="settings-sections d-grid">
-      <section class="settings-card bg-white" aria-labelledby="account-settings">
+      <section
+        class="settings-card bg-white"
+        aria-labelledby="account-settings"
+      >
         <h2 class="m-0" id="account-settings">アカウント</h2>
-        <RouterLink class="settings-link d-flex align-items-center justify-content-between text-decoration-none" :to="{ name: 'member-profile' }">
-          <span><strong class="d-block">マイプロフィール</strong><small class="d-block">プロフィール画像やニックネーム、お住まいのエリアを編集します。</small></span>
+        <RouterLink
+          class="settings-link d-flex align-items-center justify-content-between text-decoration-none"
+          :to="{ name: 'member-profile' }"
+        >
+          <span>
+            <strong class="d-block">マイプロフィール</strong>
+            <small class="d-block"
+              >プロフィール画像やニックネーム、お住まいのエリアを編集します。</small
+            >
+          </span>
           <span class="link-arrow" aria-hidden="true">›</span>
         </RouterLink>
-        <RouterLink class="settings-link d-flex align-items-center justify-content-between text-decoration-none" :to="{ name: 'home', query: { mode: 'reset' } }">
-          <span><strong class="d-block">パスワードの再設定</strong><small class="d-block">登録したメールアドレスで再設定手続きに進みます。</small></span>
+        <RouterLink
+          class="settings-link d-flex align-items-center justify-content-between text-decoration-none"
+          :to="{ name: 'home', query: { mode: 'reset' } }"
+        >
+          <span>
+            <strong class="d-block">パスワードの再設定</strong>
+            <small class="d-block"
+              >登録したメールアドレスで再設定手続きに進みます。</small
+            >
+          </span>
           <span class="link-arrow" aria-hidden="true">›</span>
         </RouterLink>
       </section>
 
-      <section class="settings-card session-card bg-white d-flex align-items-center justify-content-between" aria-labelledby="session-settings">
+      <section
+        class="settings-card session-card bg-white d-flex align-items-center justify-content-between"
+        aria-labelledby="session-settings"
+      >
         <div>
           <h2 class="m-0" id="session-settings">ログアウト</h2>
           <p class="muted-text">ログイン画面に戻ります。</p>
         </div>
-        <button class="secondary-button warning-action btn text-nowrap" type="button" @click="dialog.showModal()">
+        <button
+          class="secondary-button warning-action btn text-nowrap"
+          type="button"
+          @click="dialog.showModal()"
+        >
           ログアウト
         </button>
       </section>
     </div>
 
-    <dialog ref="dialog" class="settings-dialog border-0" aria-labelledby="dialog-title">
+    <dialog
+      ref="dialog"
+      class="settings-dialog border-0"
+      aria-labelledby="dialog-title"
+    >
       <h2 class="m-0" id="dialog-title">ログアウトしますか？</h2>
       <p class="muted-text">ログイン画面に戻ります。</p>
       <p v-if="logoutError" role="status">{{ logoutError }}</p>
-      <div class="dialog-actions d-flex flex-wrap justify-content-end gap-2 mt-3">
-        <button class="secondary-button btn text-nowrap" type="button" autofocus :disabled="loggingOut" @click="dialog.close()">キャンセル</button>
-        <button class="confirm-button btn text-nowrap" type="button" :disabled="loggingOut" @click="logout">ログアウト</button>
+      <div
+        class="dialog-actions d-flex flex-wrap justify-content-end gap-2 mt-3"
+      >
+        <button
+          class="secondary-button btn text-nowrap"
+          type="button"
+          autofocus
+          :disabled="loggingOut"
+          @click="dialog.close()"
+        >
+          キャンセル
+        </button>
+        <button
+          class="confirm-button btn text-nowrap"
+          type="button"
+          :disabled="loggingOut"
+          @click="logout"
+        >
+          ログアウト
+        </button>
       </div>
     </dialog>
   </div>
@@ -117,14 +164,14 @@ h2 {
 }
 
 .settings-link strong {
-  font-size: .9rem;
+  font-size: 0.9rem;
 }
 
 .settings-link small,
 .muted-text {
   margin: 4px 0 0;
   color: var(--reloop-muted);
-  font-size: .82rem;
+  font-size: 0.82rem;
 }
 
 .secondary-button,
@@ -132,7 +179,7 @@ h2 {
   --bs-btn-padding-y: 6px;
   --bs-btn-padding-x: 11px;
   --bs-btn-border-radius: 8px;
-  --bs-btn-font-size: .84rem;
+  --bs-btn-font-size: 0.84rem;
   --bs-btn-hover-color: var(--bs-btn-color);
   --bs-btn-hover-border-color: var(--bs-btn-border-color);
   --bs-btn-active-color: var(--bs-btn-hover-color);

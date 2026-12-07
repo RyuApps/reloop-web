@@ -2,21 +2,29 @@
 /**
  * 会話一覧とメッセージ画面
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
-import { useStore } from 'vuex';
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from "vue";
+import { useRoute } from "vue-router";
+import { useStore } from "vuex";
 
-import { transactionMessagesApi } from '../api/transactionMessages';
-import SellerAvatar from '../features/user/components/SellerAvatar.vue';
-import MessageThread from '../features/message/components/MessageThread.vue';
+import { transactionMessagesApi } from "../api/transactionMessages";
+import SellerAvatar from "../features/user/components/SellerAvatar.vue";
+import MessageThread from "../features/message/components/MessageThread.vue";
 
-import { usePageLoadError } from '../router/usePageLoadError';
+import { usePageLoadError } from "../router/usePageLoadError";
 
 const { showPageLoadError, retryFilters } = usePageLoadError();
 const store = useStore();
 const route = useRoute();
 const accountUid = computed(() => store.state.auth.firebaseUid);
-const activeId = ref('');
+const activeId = ref("");
 const initialPartner = ref(null);
 const mobileThread = ref(false);
 const thread = ref(null);
@@ -24,56 +32,109 @@ const conversationTitle = ref(null);
 const drafts = reactive(Object.create(null));
 const conversations = ref([]);
 const messages = ref([]);
-const listStatus = ref('loading');
-const threadStatus = ref('loading');
-const sendingId = ref('');
-const sendError = ref('');
+const listStatus = ref("loading");
+const threadStatus = ref("loading");
+const sendingId = ref("");
+const sendError = ref("");
 let lastConversationButton;
 let session = 0;
 let threadVersion = 0;
 let listPending = false;
 let threadPending = false;
-let lastReadUid = '';
+let lastReadUid = "";
 let timer;
 
 const draft = computed({
-  get: () => drafts[activeId.value] || '',
-  set: (value) => { drafts[activeId.value] = value; },
+  get: () => drafts[activeId.value] || "",
+  set: (value) => {
+    drafts[activeId.value] = value;
+  },
 });
-const dateFormat = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric' });
-const timeFormat = new Intl.DateTimeFormat('ja-JP', {
-  timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+const dateFormat = new Intl.DateTimeFormat("ja-JP", {
+  timeZone: "Asia/Tokyo",
+  month: "numeric",
+  day: "numeric",
 });
-const dayKey = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric' });
+const timeFormat = new Intl.DateTimeFormat("ja-JP", {
+  timeZone: "Asia/Tokyo",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+const dayKey = new Intl.DateTimeFormat("ja-JP", {
+  timeZone: "Asia/Tokyo",
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+});
 
 function previewTime(sentAt) {
   const date = new Date(sentAt);
-  return dayKey.format(date) === dayKey.format(new Date()) ? timeFormat.format(date) : dateFormat.format(date);
+  return dayKey.format(date) === dayKey.format(new Date())
+    ? timeFormat.format(date)
+    : dateFormat.format(date);
 }
 
 const displayedConversations = computed(() => {
   const partner = initialPartner.value;
-  if (!partner || conversations.value.some(({ uid }) => uid === partner.uid)) return conversations.value;
+  if (!partner || conversations.value.some(({ uid }) => uid === partner.uid))
+    return conversations.value;
   return [partner, ...conversations.value];
 });
 const activeConversation = computed(() => {
-  const entry = displayedConversations.value.find(({ uid }) => uid === activeId.value);
-  return entry && { id: entry.uid, person: entry.partnerName, avatarUrl: entry.partnerAvatarUrl, messages: messages.value };
+  const entry = displayedConversations.value.find(
+    ({ uid }) => uid === activeId.value,
+  );
+  return (
+    entry && {
+      id: entry.uid,
+      person: entry.partnerName,
+      avatarUrl: entry.partnerAvatarUrl,
+      messages: messages.value,
+    }
+  );
 });
-const canSend = computed(() => displayedConversations.value.some(({ uid, canSend }) => uid === activeId.value && canSend));
-const requestedConversation = computed(() => retryFilters && retryFilters.conversation
-  ? retryFilters.conversation : typeof route.query.conversation === 'string' ? route.query.conversation : '');
-const requestedConversationUnavailable = computed(() => listStatus.value === 'ready' && requestedConversation.value
-  && !displayedConversations.value.some(({ uid }) => uid === requestedConversation.value));
-const isInboxEmpty = computed(() => listStatus.value === 'ready' && !displayedConversations.value.length
-  && !requestedConversationUnavailable.value);
+const canSend = computed(() =>
+  displayedConversations.value.some(
+    ({ uid, canSend }) => uid === activeId.value && canSend,
+  ),
+);
+const requestedConversation = computed(() =>
+  retryFilters && retryFilters.conversation
+    ? retryFilters.conversation
+    : typeof route.query.conversation === "string"
+    ? route.query.conversation
+    : "",
+);
+const requestedConversationUnavailable = computed(
+  () =>
+    listStatus.value === "ready" &&
+    requestedConversation.value &&
+    !displayedConversations.value.some(
+      ({ uid }) => uid === requestedConversation.value,
+    ),
+);
+const isInboxEmpty = computed(
+  () =>
+    listStatus.value === "ready" &&
+    !displayedConversations.value.length &&
+    !requestedConversationUnavailable.value,
+);
 
 function toMessage(entry) {
-  return { id: entry.uid, text: entry.text, sentAt: entry.sentAt, sender: entry.outgoing ? 'self' : 'partner' };
+  return {
+    id: entry.uid,
+    text: entry.text,
+    sentAt: entry.sentAt,
+    sender: entry.outgoing ? "self" : "partner",
+  };
 }
 
 function isThreadVisible() {
-  return !document.hidden && (mobileThread.value || !window.matchMedia('(max-width: 850px)').matches);
+  return (
+    !document.hidden &&
+    (mobileThread.value || !window.matchMedia("(max-width: 850px)").matches)
+  );
 }
 
 async function loadConversations() {
@@ -84,11 +145,16 @@ async function loadConversations() {
   try {
     const result = await transactionMessagesApi.listConversations(uid);
     if (current !== session || uid !== accountUid.value) return;
-    if (!Array.isArray(result)) throw new Error('会話一覧の応答形式が不正です。');
+    if (!Array.isArray(result))
+      throw new Error("会話一覧の応答形式が不正です。");
     conversations.value = result;
     const target = requestedConversation.value;
-    if (!activeId.value && target && route.query.contact === '1'
-      && !displayedConversations.value.some(({ uid: id }) => id === target)) {
+    if (
+      !activeId.value &&
+      target &&
+      route.query.contact === "1" &&
+      !displayedConversations.value.some(({ uid: id }) => id === target)
+    ) {
       try {
         const partner = await transactionMessagesApi.getPartner(target, uid);
         if (current !== session || uid !== accountUid.value) return;
@@ -97,20 +163,31 @@ async function loadConversations() {
         if (current !== session || uid !== accountUid.value) return;
       }
     }
-    listStatus.value = 'ready';
-    if (activeId.value && !displayedConversations.value.some(({ uid: id }) => id === activeId.value)) {
-      activeId.value = '';
+    listStatus.value = "ready";
+    if (
+      activeId.value &&
+      !displayedConversations.value.some(({ uid: id }) => id === activeId.value)
+    ) {
+      activeId.value = "";
       mobileThread.value = false;
       threadVersion++;
       threadPending = false;
     }
-    if (!activeId.value && target && displayedConversations.value.some(({ uid: id }) => id === target)) {
+    if (
+      !activeId.value &&
+      target &&
+      displayedConversations.value.some(({ uid: id }) => id === target)
+    ) {
       openConversation(target, null);
     }
   } catch {
-    if (current === session && uid === accountUid.value && listStatus.value !== 'ready') {
-      showPageLoadError('会話一覧を読み込めませんでした');
-      listStatus.value = 'error';
+    if (
+      current === session &&
+      uid === accountUid.value &&
+      listStatus.value !== "ready"
+    ) {
+      showPageLoadError("会話一覧を読み込めませんでした");
+      listStatus.value = "error";
     }
   } finally {
     if (current === session) listPending = false;
@@ -120,16 +197,27 @@ async function loadConversations() {
 async function loadMessages() {
   const uid = accountUid.value;
   const id = activeId.value;
-  if (!uid || !id || threadPending || sendingId.value === id || !isThreadVisible()) return;
+  if (
+    !uid ||
+    !id ||
+    threadPending ||
+    sendingId.value === id ||
+    !isThreadVisible()
+  )
+    return;
   const version = threadVersion;
-  const isCurrent = () => version === threadVersion && uid === accountUid.value && id === activeId.value;
+  const isCurrent = () =>
+    version === threadVersion &&
+    uid === accountUid.value &&
+    id === activeId.value;
   threadPending = true;
   try {
     const result = await transactionMessagesApi.listMessages(id, uid);
     if (!isCurrent()) return;
-    if (!Array.isArray(result)) throw new Error('メッセージ一覧の応答形式が不正です。');
+    if (!Array.isArray(result))
+      throw new Error("メッセージ一覧の応答形式が不正です。");
     messages.value = result.map(toMessage);
-    threadStatus.value = 'ready';
+    threadStatus.value = "ready";
     const latest = [...result].reverse().find((entry) => !entry.outgoing);
     if (latest && latest.uid !== lastReadUid && isThreadVisible()) {
       try {
@@ -142,9 +230,11 @@ async function loadMessages() {
       }
     }
   } catch {
-    if (isCurrent() && threadStatus.value !== 'ready') {
-      showPageLoadError('メッセージを読み込めませんでした', { conversation: id });
-      threadStatus.value = 'error';
+    if (isCurrent() && threadStatus.value !== "ready") {
+      showPageLoadError("メッセージを読み込めませんでした", {
+        conversation: id,
+      });
+      threadStatus.value = "error";
     }
   } finally {
     if (isCurrent()) threadPending = false;
@@ -158,14 +248,15 @@ async function openConversation(id, button) {
     activeId.value = id;
     threadVersion++;
     threadPending = false;
-    lastReadUid = '';
+    lastReadUid = "";
     messages.value = [];
-    threadStatus.value = 'loading';
-    sendError.value = '';
+    threadStatus.value = "loading";
+    sendError.value = "";
   }
   loadMessages();
   await nextTick();
-  if (window.matchMedia('(max-width: 850px)').matches && thread.value) thread.value.focusHeading();
+  if (window.matchMedia("(max-width: 850px)").matches && thread.value)
+    thread.value.focusHeading();
 }
 
 async function closeConversation() {
@@ -179,26 +270,41 @@ async function sendMessage(text) {
   const id = activeId.value;
   const uid = accountUid.value;
   const current = session;
-  if (!id || !uid || sendingId.value || !canSend.value || threadStatus.value !== 'ready') return;
+  if (
+    !id ||
+    !uid ||
+    sendingId.value ||
+    !canSend.value ||
+    threadStatus.value !== "ready"
+  )
+    return;
   sendingId.value = id;
-  sendError.value = '';
+  sendError.value = "";
   // 送信前に開始した取得結果で会話を上書きしない。
   threadVersion++;
   threadPending = false;
   try {
     const result = await transactionMessagesApi.send(id, text, uid);
     if (current !== session || uid !== accountUid.value) return;
-    if (!result || !result.uid) throw new Error('送信結果の応答形式が不正です。');
-    if (drafts[id] === text || (drafts[id] || '').trim() === text) drafts[id] = '';
-    if (activeId.value === id) messages.value = [...messages.value, toMessage(result)];
+    if (!result || !result.uid)
+      throw new Error("送信結果の応答形式が不正です。");
+    if (drafts[id] === text || (drafts[id] || "").trim() === text)
+      drafts[id] = "";
+    if (activeId.value === id)
+      messages.value = [...messages.value, toMessage(result)];
     loadConversations();
   } catch (error) {
-    if (current === session && uid === accountUid.value && id === activeId.value) {
-      sendError.value = (error.status && error.status < 500 && error.message)
-        || 'メッセージを送信できませんでした。';
+    if (
+      current === session &&
+      uid === accountUid.value &&
+      id === activeId.value
+    ) {
+      sendError.value =
+        (error.status && error.status < 500 && error.message) ||
+        "メッセージを送信できませんでした。";
     }
   } finally {
-    if (current === session) sendingId.value = '';
+    if (current === session) sendingId.value = "";
   }
 }
 
@@ -209,81 +315,145 @@ function refreshVisible() {
   }
 }
 
-watch(accountUid, () => {
-  session++;
-  threadVersion++;
-  listPending = false;
-  threadPending = false;
-  sendingId.value = '';
-  conversations.value = [];
-  initialPartner.value = null;
-  messages.value = [];
-  activeId.value = '';
-  mobileThread.value = false;
-  lastReadUid = '';
-  lastConversationButton = null;
-  sendError.value = '';
-  listStatus.value = 'loading';
-  threadStatus.value = 'loading';
-  Object.keys(drafts).forEach((id) => { delete drafts[id]; });
-  loadConversations();
-}, { immediate: true });
+watch(
+  accountUid,
+  () => {
+    session++;
+    threadVersion++;
+    listPending = false;
+    threadPending = false;
+    sendingId.value = "";
+    conversations.value = [];
+    initialPartner.value = null;
+    messages.value = [];
+    activeId.value = "";
+    mobileThread.value = false;
+    lastReadUid = "";
+    lastConversationButton = null;
+    sendError.value = "";
+    listStatus.value = "loading";
+    threadStatus.value = "loading";
+    Object.keys(drafts).forEach((id) => {
+      delete drafts[id];
+    });
+    loadConversations();
+  },
+  { immediate: true },
+);
 
 onMounted(() => {
   timer = window.setInterval(refreshVisible, 5000);
-  document.addEventListener('visibilitychange', refreshVisible);
+  document.addEventListener("visibilitychange", refreshVisible);
 });
 onBeforeUnmount(() => {
   session++;
   threadVersion++;
   window.clearInterval(timer);
-  document.removeEventListener('visibilitychange', refreshVisible);
+  document.removeEventListener("visibilitychange", refreshVisible);
 });
 </script>
 
 <template>
   <div class="message-page d-grid w-100 h-100 mx-auto">
     <h1>メッセージ</h1>
-    <section v-if="isInboxEmpty" class="inbox-empty d-grid text-center" aria-labelledby="inbox-empty-title">
+    <section
+      v-if="isInboxEmpty"
+      class="inbox-empty d-grid text-center"
+      aria-labelledby="inbox-empty-title"
+    >
       <div class="inbox-empty-icon d-grid mb-1" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 5h16v11H9l-5 4V5Zm4 4h8m-8 3h5"/>
+        <svg
+          viewBox="0 0 24 24"
+          width="32"
+          height="32"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 5h16v11H9l-5 4V5Zm4 4h8m-8 3h5" />
         </svg>
       </div>
       <h2 id="inbox-empty-title" class="m-0 fw-bold">会話はまだありません</h2>
       <p class="m-0">詳細ページから出品者に問い合わせてみましょう。</p>
-      <RouterLink class="btn inbox-empty-action d-inline-flex align-items-center justify-content-center mt-2"
-        :to="{ name: 'item-search' }">アイテムを探す</RouterLink>
+      <RouterLink
+        class="btn inbox-empty-action d-inline-flex align-items-center justify-content-center mt-2"
+        :to="{ name: 'item-search' }"
+        >アイテムを探す</RouterLink
+      >
     </section>
-    <div v-else class="message-layout d-grid overflow-hidden bg-white" :class="{ 'show-thread': mobileThread }">
+    <div
+      v-else
+      class="message-layout d-grid overflow-hidden bg-white"
+      :class="{ 'show-thread': mobileThread }"
+    >
       <section class="conversation-panel" aria-labelledby="conversation-title">
-        <h2 id="conversation-title" ref="conversationTitle" tabindex="-1">会話一覧</h2>
-        <p v-if="requestedConversationUnavailable" class="conversation-state" role="status">
+        <h2 id="conversation-title" ref="conversationTitle" tabindex="-1">
+          会話一覧
+        </h2>
+        <p
+          v-if="requestedConversationUnavailable"
+          class="conversation-state"
+          role="status"
+        >
           会話を開けませんでした。
         </p>
         <template v-if="listStatus === 'loading'">
           <span class="visually-hidden" role="status">会話を読み込み中…</span>
-          <ul class="conversation-skeleton d-grid list-unstyled m-0" aria-hidden="true">
-            <li v-for="row in 4" :key="row" class="d-grid align-items-center"><span/><div><span/><span/></div></li>
+          <ul
+            class="conversation-skeleton d-grid list-unstyled m-0"
+            aria-hidden="true"
+          >
+            <li v-for="row in 4" :key="row" class="d-grid align-items-center">
+              <span />
+              <div>
+                <span />
+                <span />
+              </div>
+            </li>
           </ul>
         </template>
-        <ul v-else-if="displayedConversations.length" class="d-grid list-unstyled m-0">
-          <li v-for="conversation in displayedConversations" :key="conversation.uid">
+        <ul
+          v-else-if="displayedConversations.length"
+          class="d-grid list-unstyled m-0"
+        >
+          <li
+            v-for="conversation in displayedConversations"
+            :key="conversation.uid"
+          >
             <button
               type="button"
               class="conversation position-relative d-grid w-100 align-items-center border-0 text-start"
               :aria-pressed="activeId === conversation.uid"
               @click="openConversation(conversation.uid, $event.currentTarget)"
             >
-              <SellerAvatar :name="conversation.partnerName" :src="conversation.partnerAvatarUrl || ''" decorative/>
+              <SellerAvatar
+                :name="conversation.partnerName"
+                :src="conversation.partnerAvatarUrl || ''"
+                decorative
+              />
               <span class="conversation-copy d-grid gap-1">
                 <span class="conversation-heading d-grid align-items-baseline">
-                  <strong class="text-truncate">{{ conversation.partnerName }}さん</strong>
-                  <time v-if="conversation.latestSentAt" :datetime="conversation.latestSentAt">{{ previewTime(conversation.latestSentAt) }}</time>
+                  <strong class="text-truncate"
+                    >{{ conversation.partnerName }}さん</strong
+                  >
+                  <time
+                    v-if="conversation.latestSentAt"
+                    :datetime="conversation.latestSentAt"
+                    >{{ previewTime(conversation.latestSentAt) }}</time
+                  >
                 </span>
-                <span class="last-message text-truncate">{{ conversation.latestText || 'メッセージはまだありません' }}</span>
+                <span class="last-message text-truncate">{{
+                  conversation.latestText || "メッセージはまだありません"
+                }}</span>
               </span>
-              <span v-if="conversation.unread" class="unread position-absolute rounded-circle"><span class="visually-hidden">未読</span></span>
+              <span
+                v-if="conversation.unread"
+                class="unread position-absolute rounded-circle"
+              >
+                <span class="visually-hidden">未読</span>
+              </span>
             </button>
           </li>
         </ul>
@@ -303,8 +473,18 @@ onBeforeUnmount(() => {
         @send="sendMessage"
       />
       <div v-else class="thread-empty p-3 text-center">
-        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 5h16v11H9l-5 4V5Zm4 4h8m-8 3h5"/>
+        <svg
+          viewBox="0 0 24 24"
+          width="34"
+          height="34"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 5h16v11H9l-5 4V5Zm4 4h8m-8 3h5" />
         </svg>
         <p class="m-0">会話を選択すると、メッセージが表示されます。</p>
       </div>
@@ -359,7 +539,7 @@ h1 {
 .inbox-empty p {
   max-width: 29em;
   color: var(--reloop-muted);
-  font-size: .9rem;
+  font-size: 0.9rem;
   line-height: 1.65;
 }
 
@@ -424,7 +604,7 @@ h1 {
 .conversation-state {
   margin: 10px;
   color: var(--reloop-muted);
-  font-size: .85rem;
+  font-size: 0.85rem;
 }
 
 .conversation-panel ul {
@@ -445,19 +625,19 @@ h1 {
   background: #f5f8f3;
 }
 
-.conversation[aria-pressed='true'] {
+.conversation[aria-pressed="true"] {
   background: #e6f0e3;
   box-shadow: inset 0 0 0 1px #d4e5d0;
 }
 
-.conversation[aria-pressed='true']::before {
+.conversation[aria-pressed="true"]::before {
   position: absolute;
   inset-block: 15px;
   inset-inline-start: 0;
   width: 3px;
   border-radius: 4px;
   background: #f58220;
-  content: '';
+  content: "";
 }
 
 .conversation:focus-visible {
@@ -470,7 +650,7 @@ h1 {
 }
 
 .conversation-copy {
-  font-size: .9rem;
+  font-size: 0.9rem;
 }
 
 .conversation-heading {
@@ -480,12 +660,12 @@ h1 {
 
 .conversation-heading time {
   color: var(--reloop-muted);
-  font-size: .69rem;
+  font-size: 0.69rem;
 }
 
 .last-message {
   color: var(--reloop-muted);
-  font-size: .76rem;
+  font-size: 0.76rem;
   padding-inline-end: 13px;
 }
 
@@ -513,7 +693,7 @@ h1 {
 }
 
 .thread-empty p {
-  font-size: .88rem;
+  font-size: 0.88rem;
 }
 
 @media (max-width: 850px) {

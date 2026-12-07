@@ -4,7 +4,7 @@
  */
 defineProps({
   name: { type: String, required: true },
-  src: { type: String, default: '' },
+  src: { type: String, default: "" },
   decorative: { type: Boolean, default: false },
 });
 </script>
@@ -17,7 +17,7 @@ defineProps({
     :aria-label="decorative ? undefined : '出品者：' + name"
     :title="decorative ? undefined : name"
   >
-    <img class="w-100 h-100" v-if="src" :src="src" alt="">
+    <img class="w-100 h-100" v-if="src" :src="src" alt="" />
     <template v-else>{{ name.charAt(0) }}</template>
   </span>
 </template>

@@ -2,9 +2,9 @@
 /**
  * 地図上のアイテムカード
  */
-import { computed } from 'vue';
+import { computed } from "vue";
 
-import ItemPhoto from '../components/ItemPhoto.vue';
+import ItemPhoto from "../components/ItemPhoto.vue";
 
 const props = defineProps({
   item: {
@@ -13,8 +13,8 @@ const props = defineProps({
   },
 });
 
-const isExchange = computed(() => props.item.type === 'exchange');
-const status = computed(() => isExchange.value ? '交換' : '無償');
+const isExchange = computed(() => props.item.type === "exchange");
+const status = computed(() => (isExchange.value ? "交換" : "無償"));
 </script>
 
 <template>
@@ -23,8 +23,10 @@ const status = computed(() => isExchange.value ? '交換' : '無償');
     :class="{ 'item-card-exchange': isExchange }"
   >
     <span class="item-status position-absolute text-nowrap">{{ status }}</span>
-    <ItemPhoto class="map-item-photo" :item="item"/>
-    <span class="item-name w-100 overflow-hidden text-center text-nowrap">{{ item.name }}</span>
+    <ItemPhoto class="map-item-photo" :item="item" />
+    <span class="item-name w-100 overflow-hidden text-center text-nowrap">{{
+      item.name
+    }}</span>
   </div>
 </template>
 
@@ -51,7 +53,7 @@ const status = computed(() => isExchange.value ? '交換' : '無償');
   border: 5px solid transparent;
   border-top-color: #43875d;
   transform: translateX(-50%);
-  content: '';
+  content: "";
 }
 
 .item-card-exchange {
@@ -70,7 +72,7 @@ const status = computed(() => isExchange.value ? '交換' : '無償');
   background: #e3f3e5;
   color: #245238;
   box-shadow: 0 2px 5px #294b3026;
-  font-size: .62rem;
+  font-size: 0.62rem;
   font-weight: 750;
   line-height: 1.2;
   transform: translateX(-50%);
@@ -88,7 +90,7 @@ const status = computed(() => isExchange.value ? '交換' : '無償');
 }
 
 .item-name {
-  font-size: .59rem;
+  font-size: 0.59rem;
   font-weight: 750;
   line-height: 1.15;
   text-overflow: ellipsis;

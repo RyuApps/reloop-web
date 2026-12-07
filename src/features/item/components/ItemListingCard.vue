@@ -2,25 +2,30 @@
 /**
  * アイテム一覧カード
  */
-import ItemFactIcon from './ItemFactIcon.vue';
-import ItemFavoriteIcon from './ItemFavoriteIcon.vue';
-import SellerAvatar from '../../user/components/SellerAvatar.vue';
-import ItemPhoto from './ItemPhoto.vue';
+import ItemFactIcon from "./ItemFactIcon.vue";
+import ItemFavoriteIcon from "./ItemFavoriteIcon.vue";
+import SellerAvatar from "../../user/components/SellerAvatar.vue";
+import ItemPhoto from "./ItemPhoto.vue";
 
 defineProps({
   item: { type: Object, required: true },
   favorite: { type: Boolean, default: false },
   favoriteDisabled: { type: Boolean, default: false },
 });
-defineEmits(['favorite']);
+defineEmits(["favorite"]);
 </script>
 
 <template>
   <article class="listing position-relative overflow-hidden">
-    <div class="listing-media position-relative d-grid align-content-center overflow-hidden">
-      <ItemPhoto :item="item"/>
-      <span class="listing-type" :class="{ exchange: item.type === 'exchange' }">
-        {{ item.type === 'exchange' ? '交換' : '無償譲渡' }}
+    <div
+      class="listing-media position-relative d-grid align-content-center overflow-hidden"
+    >
+      <ItemPhoto :item="item" />
+      <span
+        class="listing-type"
+        :class="{ exchange: item.type === 'exchange' }"
+      >
+        {{ item.type === "exchange" ? "交換" : "無償譲渡" }}
       </span>
       <button
         class="favorite-button d-grid p-0 border-0 rounded-circle bg-white"
@@ -30,29 +35,51 @@ defineEmits(['favorite']);
         :disabled="favoriteDisabled"
         @click="$emit('favorite', item.id)"
       >
-        <ItemFavoriteIcon :selected="favorite"/>
+        <ItemFavoriteIcon :selected="favorite" />
       </button>
     </div>
-    <div class="listing-copy d-flex align-items-center justify-content-between gap-2">
+    <div
+      class="listing-copy d-flex align-items-center justify-content-between gap-2"
+    >
       <div class="listing-text">
         <h3>
-          <RouterLink class="listing-link text-decoration-none" :to="{ name: 'item-detail', params: { id: item.id } }">
+          <RouterLink
+            class="listing-link text-decoration-none"
+            :to="{ name: 'item-detail', params: { id: item.id } }"
+          >
             {{ item.name }}
           </RouterLink>
         </h3>
-        <p v-if="item.category || item.area" class="listing-details d-flex align-items-center m-0">
-          <span v-if="item.category" class="listing-detail d-inline-flex align-items-center gap-1">
-            <ItemFactIcon name="category" :size="15"/>
+        <p
+          v-if="item.category || item.area"
+          class="listing-details d-flex align-items-center m-0"
+        >
+          <span
+            v-if="item.category"
+            class="listing-detail d-inline-flex align-items-center gap-1"
+          >
+            <ItemFactIcon name="category" :size="15" />
             <span>{{ item.category }}</span>
           </span>
-          <span v-if="item.category && item.area" class="listing-detail-divider" aria-hidden="true"/>
-          <span v-if="item.area" class="listing-detail listing-detail-area d-inline-flex align-items-center gap-1">
-            <ItemFactIcon name="area" :size="15"/>
+          <span
+            v-if="item.category && item.area"
+            class="listing-detail-divider"
+            aria-hidden="true"
+          />
+          <span
+            v-if="item.area"
+            class="listing-detail listing-detail-area d-inline-flex align-items-center gap-1"
+          >
+            <ItemFactIcon name="area" :size="15" />
             <span>{{ item.area }}</span>
           </span>
         </p>
       </div>
-      <SellerAvatar v-if="item.seller" :name="item.seller" :src="item.sellerAvatarUrl || ''"/>
+      <SellerAvatar
+        v-if="item.seller"
+        :name="item.seller"
+        :src="item.sellerAvatarUrl || ''"
+      />
     </div>
   </article>
 </template>
@@ -83,7 +110,7 @@ defineEmits(['favorite']);
   border-radius: 6px;
   background: #e3f1e4;
   color: #24563a;
-  font-size: .75rem;
+  font-size: 0.75rem;
   font-weight: 650;
 }
 
@@ -117,7 +144,7 @@ defineEmits(['favorite']);
   position: absolute;
   z-index: 1;
   inset: 0;
-  content: '';
+  content: "";
 }
 
 h3 {
@@ -130,7 +157,7 @@ h3 {
 .listing-details {
   gap: 7px;
   color: var(--reloop-muted);
-  font-size: .83rem;
+  font-size: 0.83rem;
 }
 
 .listing-detail {
@@ -154,7 +181,7 @@ h3 {
 
 .listing-detail-divider {
   width: 1px;
-  height: .9em;
+  height: 0.9em;
   flex: 0 0 auto;
   background: var(--reloop-control-border);
 }

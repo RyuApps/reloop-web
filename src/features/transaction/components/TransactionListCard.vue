@@ -2,8 +2,8 @@
 /**
  * 取引一覧カード
  */
-import TransactionStatusBadge from './TransactionStatusBadge.vue';
-import ItemPhoto from '../../item/components/ItemPhoto.vue';
+import TransactionStatusBadge from "./TransactionStatusBadge.vue";
+import ItemPhoto from "../../item/components/ItemPhoto.vue";
 
 defineProps({
   transaction: { type: Object, required: true },
@@ -14,26 +14,44 @@ defineProps({
 
 <template>
   <article class="transaction-card position-relative align-items-center">
-    <div class="transaction-photo overflow-hidden"><ItemPhoto :item="item"/></div>
+    <div class="transaction-photo overflow-hidden">
+      <ItemPhoto :item="item" />
+    </div>
     <div class="transaction-copy">
-      <TransactionStatusBadge :status="transaction.status" show-dot/>
+      <TransactionStatusBadge :status="transaction.status" show-dot />
       <h3>{{ item.name }}</h3>
       <p>
-        {{ item.type === 'exchange' ? '物々交換' : '無償譲渡' }}
+        {{ item.type === "exchange" ? "物々交換" : "無償譲渡" }}
         <span aria-hidden="true"> ・ </span>
-        {{ transaction.person }}さん{{ transaction.direction === 'incoming' ? 'からの申請' : 'への申請' }}
+        {{ transaction.person }}さん{{
+          transaction.direction === "incoming" ? "からの申請" : "への申請"
+        }}
         <span aria-hidden="true"> ・ </span>
         <time :datetime="transaction.date">{{ transaction.dateLabel }}</time>
       </p>
     </div>
     <RouterLink
       class="transaction-link d-inline-flex align-items-center gap-1 text-decoration-none text-nowrap"
-      :to="{ name: 'transaction-detail', params: { id: transaction.id }, query: returnQuery }"
+      :to="{
+        name: 'transaction-detail',
+        params: { id: transaction.id },
+        query: returnQuery,
+      }"
       :aria-label="item.name + 'の取引詳細'"
     >
       取引の詳細
-      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="m8 5 5 5-5 5"/>
+      <svg
+        viewBox="0 0 20 20"
+        width="16"
+        height="16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m8 5 5 5-5 5" />
       </svg>
     </RouterLink>
   </article>
@@ -63,20 +81,20 @@ h3 {
 p {
   margin: 0;
   color: var(--reloop-muted);
-  font-size: .82rem;
+  font-size: 0.82rem;
 }
 
 .transaction-link {
   justify-self: end;
   color: var(--reloop-green);
-  font-size: .82rem;
+  font-size: 0.82rem;
 }
 
 .transaction-link::after {
   position: absolute;
   inset: 0;
   border-radius: 14px;
-  content: '';
+  content: "";
 }
 
 .transaction-link:focus-visible {

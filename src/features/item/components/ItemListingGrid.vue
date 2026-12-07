@@ -2,10 +2,10 @@
 /**
  * アイテム一覧のグリッド
  */
-import { computed } from 'vue';
-import { useStore } from 'vuex';
+import { computed } from "vue";
+import { useStore } from "vuex";
 
-import ItemListingCard from './ItemListingCard.vue';
+import ItemListingCard from "./ItemListingCard.vue";
 
 defineProps({
   items: { type: Array, required: true },
@@ -15,23 +15,36 @@ defineProps({
 
 const store = useStore();
 const favorites = computed(() => store.state.favorites);
-const savedIds = computed(() => new Set(favorites.value.items.map(({ uid }) => uid)));
+const savedIds = computed(
+  () => new Set(favorites.value.items.map(({ uid }) => uid)),
+);
 
 function toggleFavorite(item) {
-  if (item.publishedItem) store.dispatch('favorites/toggle', item.publishedItem);
+  if (item.publishedItem)
+    store.dispatch("favorites/toggle", item.publishedItem);
 }
 </script>
 
 <template>
   <div v-if="items.length" class="listing-grid">
     <template v-for="item in items" :key="item.id">
-      <slot name="card" :item="item" :favorite="savedIds.has(item.id)"
-        :favorite-disabled="item.publishedItem && (favorites.status !== 'ready' || favorites.pending)"
-        :toggle-favorite="() => toggleFavorite(item)">
+      <slot
+        name="card"
+        :item="item"
+        :favorite="savedIds.has(item.id)"
+        :favorite-disabled="
+          item.publishedItem &&
+          (favorites.status !== 'ready' || favorites.pending)
+        "
+        :toggle-favorite="() => toggleFavorite(item)"
+      >
         <ItemListingCard
           :item="item"
           :favorite="savedIds.has(item.id)"
-          :favorite-disabled="item.publishedItem && (favorites.status !== 'ready' || favorites.pending)"
+          :favorite-disabled="
+            item.publishedItem &&
+            (favorites.status !== 'ready' || favorites.pending)
+          "
           @favorite="toggleFavorite(item)"
         />
       </slot>
@@ -39,11 +52,19 @@ function toggleFavorite(item) {
   </div>
   <template v-else-if="loading">
     <span class="visually-hidden" role="status">アイテムを読み込み中…</span>
-    <div class="listing-grid" :class="{ 'two-loading-rows': twoLoadingRows }" aria-hidden="true">
-      <div v-for="card in (twoLoadingRows ? 8 : 4)" :key="card" class="listing-placeholder bg-white">
-        <span class="placeholder-image"/>
-        <span class="placeholder-title"/>
-        <span class="placeholder-area"/>
+    <div
+      class="listing-grid"
+      :class="{ 'two-loading-rows': twoLoadingRows }"
+      aria-hidden="true"
+    >
+      <div
+        v-for="card in twoLoadingRows ? 8 : 4"
+        :key="card"
+        class="listing-placeholder bg-white"
+      >
+        <span class="placeholder-image" />
+        <span class="placeholder-title" />
+        <span class="placeholder-area" />
       </div>
     </div>
   </template>

@@ -8,7 +8,9 @@ defineProps({
 </script>
 
 <template>
-  <span class="field-requirement text-nowrap" :class="{ optional }">{{ optional ? '任意' : '必須' }}</span>
+  <span class="field-requirement text-nowrap" :class="{ optional }">{{
+    optional ? "任意" : "必須"
+  }}</span>
 </template>
 
 <style scoped>
@@ -18,7 +20,7 @@ defineProps({
   border: 1px solid currentColor;
   border-radius: 4px;
   color: var(--reloop-required);
-  font-size: .68rem;
+  font-size: 0.68rem;
   font-weight: 400;
   line-height: 1.35;
   transform: translateY(-1px);

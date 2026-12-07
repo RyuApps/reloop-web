@@ -2,55 +2,109 @@
 /**
  * アイテム詳細の画像ギャラリー
  */
-import { computed, ref, watch } from 'vue';
+import { computed, ref, watch } from "vue";
 
-import ItemPhoto from './ItemPhoto.vue';
+import ItemPhoto from "./ItemPhoto.vue";
 
 const props = defineProps({ item: { type: Object, required: true } });
 
 const views = computed(() => {
-  if (!Array.isArray(props.item.images) || !props.item.images.length) return [{ label: '画像なし', photo: {} }];
+  if (!Array.isArray(props.item.images) || !props.item.images.length)
+    return [{ label: "画像なし", photo: {} }];
   return props.item.images.map(({ url }, index) => ({
-    label: `${index + 1}枚目`, photo: { imageUrl: url },
+    label: `${index + 1}枚目`,
+    photo: { imageUrl: url },
   }));
 });
 const selectedIndex = ref(0);
-watch(() => props.item.id, () => { selectedIndex.value = 0; });
-const selectedView = computed(() => views.value[selectedIndex.value] || views.value[0]);
+watch(
+  () => props.item.id,
+  () => {
+    selectedIndex.value = 0;
+  },
+);
+const selectedView = computed(
+  () => views.value[selectedIndex.value] || views.value[0],
+);
 
 function step(delta) {
-  selectedIndex.value = (selectedIndex.value + delta + views.value.length) % views.value.length;
+  selectedIndex.value =
+    (selectedIndex.value + delta + views.value.length) % views.value.length;
 }
-
 </script>
 
 <template>
   <figure class="detail-gallery">
     <div class="gallery-main">
       <div class="gallery-stage position-relative overflow-hidden">
-        <ItemPhoto :item="selectedView.photo" :alt="item.name + 'の写真（' + selectedView.label + '）'"/>
-        <button v-if="views.length > 1" class="gallery-arrow previous position-absolute" type="button" aria-label="前の写真" @click="step(-1)">
-          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m12 5-5 5 5 5"/>
+        <ItemPhoto
+          :item="selectedView.photo"
+          :alt="item.name + 'の写真（' + selectedView.label + '）'"
+        />
+        <button
+          v-if="views.length > 1"
+          class="gallery-arrow previous position-absolute"
+          type="button"
+          aria-label="前の写真"
+          @click="step(-1)"
+        >
+          <svg
+            viewBox="0 0 20 20"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m12 5-5 5 5 5" />
           </svg>
         </button>
-        <button v-if="views.length > 1" class="gallery-arrow next position-absolute" type="button" aria-label="次の写真" @click="step(1)">
-          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m8 5 5 5-5 5"/>
+        <button
+          v-if="views.length > 1"
+          class="gallery-arrow next position-absolute"
+          type="button"
+          aria-label="次の写真"
+          @click="step(1)"
+        >
+          <svg
+            viewBox="0 0 20 20"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m8 5 5 5-5 5" />
           </svg>
         </button>
-        <div v-if="views[0].photo.imageUrl" class="gallery-pagination position-absolute d-flex" role="group" aria-label="写真のページ">
+        <div
+          v-if="views[0].photo.imageUrl"
+          class="gallery-pagination position-absolute d-flex"
+          role="group"
+          aria-label="写真のページ"
+        >
           <button
             v-for="(view, index) in views"
             :key="view.label"
             type="button"
-            :aria-label="(index + 1) + '枚目：' + view.label"
+            :aria-label="index + 1 + '枚目：' + view.label"
             :aria-pressed="selectedIndex === index"
             @click="selectedIndex = index"
           />
         </div>
       </div>
-      <div v-if="views[0].photo.imageUrl" class="gallery-thumbnails d-flex justify-content-center" role="group" aria-label="写真の表示切り替え">
+      <div
+        v-if="views[0].photo.imageUrl"
+        class="gallery-thumbnails d-flex justify-content-center"
+        role="group"
+        aria-label="写真の表示切り替え"
+      >
         <button
           v-for="(view, index) in views"
           :key="view.label"
@@ -60,7 +114,7 @@ function step(delta) {
           @click="selectedIndex = index"
         >
           <span class="thumbnail-crop d-block overflow-hidden">
-            <ItemPhoto :item="view.photo"/>
+            <ItemPhoto :item="view.photo" />
           </span>
         </button>
       </div>
@@ -144,15 +198,15 @@ function step(delta) {
   border-radius: 50%;
   background: #ffffff85;
   box-shadow: 0 0 2px #20332880;
-  content: '';
+  content: "";
 }
 
-.gallery-pagination button[aria-pressed='true']::before {
+.gallery-pagination button[aria-pressed="true"]::before {
   background: #fff;
 }
 
 .gallery-thumbnails {
-  gap: clamp(3px, .6vw, 7px);
+  gap: clamp(3px, 0.6vw, 7px);
   margin-top: 10px;
 }
 
@@ -167,7 +221,7 @@ function step(delta) {
 }
 
 .gallery-thumbnails button:hover,
-.gallery-thumbnails button[aria-pressed='true'] {
+.gallery-thumbnails button[aria-pressed="true"] {
   border-color: var(--reloop-green);
 }
 

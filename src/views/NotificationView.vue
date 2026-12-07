@@ -2,61 +2,109 @@
 /**
  * お知らせ一覧画面
  */
-import { computed, ref, watch } from 'vue';
-import { useStore } from 'vuex';
+import { computed, ref, watch } from "vue";
+import { useStore } from "vuex";
 
-import NotificationRow from '../features/notification/components/NotificationRow.vue';
+import NotificationRow from "../features/notification/components/NotificationRow.vue";
 
-import { usePageLoadError } from '../router/usePageLoadError';
+import { usePageLoadError } from "../router/usePageLoadError";
 
 const { showPageLoadError } = usePageLoadError();
 const store = useStore();
 const unreadOnly = ref(false);
 const inbox = computed(() => store.state.notifications);
-watch(() => inbox.value.status, (status) => {
-  if (status === 'error') showPageLoadError('お知らせを読み込めませんでした');
-});
-const unreadCount = computed(() => store.getters['notifications/unreadCount']);
-const entries = computed(() => inbox.value.entries.filter(({ unread }) => !unreadOnly.value || unread));
-const dateFormat = new Intl.DateTimeFormat('ja-JP', {
-  timeZone: 'Asia/Tokyo',
-  hourCycle: 'h23',
-  month: 'numeric',
-  day: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
+watch(
+  () => inbox.value.status,
+  (status) => {
+    if (status === "error") showPageLoadError("お知らせを読み込めませんでした");
+  },
+);
+const unreadCount = computed(() => store.getters["notifications/unreadCount"]);
+const entries = computed(() =>
+  inbox.value.entries.filter(({ unread }) => !unreadOnly.value || unread),
+);
+const dateFormat = new Intl.DateTimeFormat("ja-JP", {
+  timeZone: "Asia/Tokyo",
+  hourCycle: "h23",
+  month: "numeric",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
 });
 </script>
 
 <template>
   <div class="notification-page mx-auto">
-    <header class="page-heading d-flex flex-wrap align-items-center justify-content-between">
+    <header
+      class="page-heading d-flex flex-wrap align-items-center justify-content-between"
+    >
       <h1 class="m-0">お知らせ</h1>
       <button
         class="btn read-button"
         type="button"
         :disabled="!unreadCount || Boolean(inbox.pending)"
         @click="store.dispatch('notifications/markRead')"
-      >すべて既読にする</button>
+      >
+        すべて既読にする
+      </button>
     </header>
 
-    <div class="notification-filters d-flex gap-2" role="group" aria-label="お知らせの表示">
-      <button type="button" class="btn notification-filter rounded-pill" :class="{ active: !unreadOnly }"
-        :aria-pressed="!unreadOnly" @click="unreadOnly = false">すべて</button>
-      <button type="button" class="btn notification-filter rounded-pill" :class="{ active: unreadOnly }"
-        :aria-pressed="unreadOnly" @click="unreadOnly = true">
+    <div
+      class="notification-filters d-flex gap-2"
+      role="group"
+      aria-label="お知らせの表示"
+    >
+      <button
+        type="button"
+        class="btn notification-filter rounded-pill"
+        :class="{ active: !unreadOnly }"
+        :aria-pressed="!unreadOnly"
+        @click="unreadOnly = false"
+      >
+        すべて
+      </button>
+      <button
+        type="button"
+        class="btn notification-filter rounded-pill"
+        :class="{ active: unreadOnly }"
+        :aria-pressed="unreadOnly"
+        @click="unreadOnly = true"
+      >
         未読 <span>{{ unreadCount }}</span>
       </button>
     </div>
 
-    <p v-if="inbox.error" class="notification-empty text-center bg-white" role="alert">{{ inbox.error }}</p>
+    <p
+      v-if="inbox.error"
+      class="notification-empty text-center bg-white"
+      role="alert"
+    >
+      {{ inbox.error }}
+    </p>
     <template v-if="inbox.status === 'loading'">
       <span class="visually-hidden" role="status">お知らせを読み込み中…</span>
-      <ul class="notification-list d-grid gap-2 m-0 list-unstyled" aria-hidden="true">
-        <li v-for="entry in 3" :key="entry" class="notification-skeleton d-grid align-items-center bg-white"><span/><div><span/><span/></div></li>
+      <ul
+        class="notification-list d-grid gap-2 m-0 list-unstyled"
+        aria-hidden="true"
+      >
+        <li
+          v-for="entry in 3"
+          :key="entry"
+          class="notification-skeleton d-grid align-items-center bg-white"
+        >
+          <span />
+          <div>
+            <span />
+            <span />
+          </div>
+        </li>
       </ul>
     </template>
-    <ul v-else-if="entries.length" class="notification-list d-grid gap-2 m-0 list-unstyled" aria-label="お知らせ一覧">
+    <ul
+      v-else-if="entries.length"
+      class="notification-list d-grid gap-2 m-0 list-unstyled"
+      aria-label="お知らせ一覧"
+    >
       <li v-for="entry in entries" :key="entry.id">
         <NotificationRow
           :entry="entry"
@@ -66,8 +114,14 @@ const dateFormat = new Intl.DateTimeFormat('ja-JP', {
       </li>
     </ul>
 
-    <p v-else-if="inbox.status === 'ready'" class="notification-empty text-center bg-white" role="status">
-      {{ unreadOnly ? '未読のお知らせはありません。' : 'お知らせはありません。' }}
+    <p
+      v-else-if="inbox.status === 'ready'"
+      class="notification-empty text-center bg-white"
+      role="status"
+    >
+      {{
+        unreadOnly ? "未読のお知らせはありません。" : "お知らせはありません。"
+      }}
     </p>
   </div>
 </template>
@@ -90,7 +144,7 @@ h1 {
 .read-button,
 .notification-filter {
   --bs-btn-padding-y: 7px;
-  --bs-btn-font-size: .85rem;
+  --bs-btn-font-size: 0.85rem;
   --bs-btn-border-color: var(--reloop-control-border);
   --bs-btn-bg: #fff;
   --bs-btn-hover-color: var(--bs-btn-color);
@@ -109,7 +163,7 @@ h1 {
   --bs-btn-disabled-color: var(--bs-btn-color);
   --bs-btn-disabled-bg: var(--bs-btn-bg);
   --bs-btn-disabled-border-color: var(--bs-btn-border-color);
-  --bs-btn-disabled-opacity: .55;
+  --bs-btn-disabled-opacity: 0.55;
   min-height: 40px;
 }
 
@@ -169,5 +223,4 @@ h1 {
   border-radius: 12px;
   color: var(--reloop-muted);
 }
-
 </style>

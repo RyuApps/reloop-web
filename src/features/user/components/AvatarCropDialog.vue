@@ -2,20 +2,20 @@
 /**
  * プロフィール画像の切り抜きダイアログ
  */
-import { onBeforeUnmount, onMounted, ref } from 'vue';
-import Cropper from 'cropperjs';
-import 'cropperjs/dist/cropper.css';
-import LoadingButtonContent from '../../../components/LoadingButtonContent.vue';
+import { onBeforeUnmount, onMounted, ref } from "vue";
+import Cropper from "cropperjs";
+import "cropperjs/dist/cropper.css";
+import LoadingButtonContent from "../../../components/LoadingButtonContent.vue";
 
-import { compressJpeg } from '../../../utils/compressJpeg';
+import { compressJpeg } from "../../../utils/compressJpeg";
 
 const props = defineProps({ file: { type: File, required: true } });
-const emit = defineEmits(['cancel', 'crop']);
+const emit = defineEmits(["cancel", "crop"]);
 
 const dialog = ref(null);
 const image = ref(null);
 const ready = ref(false);
-const error = ref('');
+const error = ref("");
 const compressing = ref(false);
 const imageUrl = URL.createObjectURL(props.file);
 let cropper;
@@ -25,7 +25,7 @@ onMounted(() => {
   cropper = new Cropper(image.value, {
     aspectRatio: 1,
     viewMode: 1,
-    dragMode: 'move',
+    dragMode: "move",
     autoCropArea: 1,
     guides: false,
     center: false,
@@ -51,23 +51,24 @@ onBeforeUnmount(() => {
 async function applyCrop() {
   if (!ready.value || compressing.value) return;
   compressing.value = true;
-  error.value = '';
+  error.value = "";
   try {
     const canvas = cropper.getCroppedCanvas({
       width: 512,
       height: 512,
-      fillColor: '#fff',
+      fillColor: "#fff",
       maxWidth: 512,
       maxHeight: 512,
-      imageSmoothingQuality: 'high',
+      imageSmoothingQuality: "high",
     });
     if (!canvas || !canvas.width || !canvas.height) {
-      error.value = '画像を切り抜けませんでした。';
+      error.value = "画像を切り抜けませんでした。";
       return;
     }
-    emit('crop', await compressJpeg(canvas));
+    emit("crop", await compressJpeg(canvas));
   } catch {
-    error.value = '画像を1MB未満に圧縮できませんでした。別の画像を選択してください。';
+    error.value =
+      "画像を1MB未満に圧縮できませんでした。別の画像を選択してください。";
   } finally {
     compressing.value = false;
   }
@@ -75,18 +76,48 @@ async function applyCrop() {
 </script>
 
 <template>
-  <dialog ref="dialog" class="crop-dialog" aria-labelledby="crop-title" @cancel.prevent="!compressing && $emit('cancel')">
+  <dialog
+    ref="dialog"
+    class="crop-dialog"
+    aria-labelledby="crop-title"
+    @cancel.prevent="!compressing && $emit('cancel')"
+  >
     <h2 id="crop-title">プロフィール画像を調整</h2>
-    <p class="crop-help">画像や枠をドラッグして、切り抜く範囲を調整してください。</p>
+    <p class="crop-help">
+      画像や枠をドラッグして、切り抜く範囲を調整してください。
+    </p>
 
     <div class="crop-stage overflow-hidden">
-      <img ref="image" :src="imageUrl" alt="切り抜く画像" @error="error = '画像を読み込めませんでした。'">
+      <img
+        ref="image"
+        :src="imageUrl"
+        alt="切り抜く画像"
+        @error="error = '画像を読み込めませんでした。'"
+      />
     </div>
 
     <p v-if="error" class="crop-error" role="alert">{{ error }}</p>
     <div class="crop-actions d-flex flex-wrap gap-2 justify-content-end">
-      <button type="button" class="btn crop-button" autofocus :disabled="compressing" @click="$emit('cancel')">キャンセル</button>
-      <button type="button" class="btn crop-button apply-button" :disabled="!ready || compressing" @click="applyCrop" :aria-busy="compressing"><LoadingButtonContent :loading="compressing">切り抜きを適用</LoadingButtonContent></button>
+      <button
+        type="button"
+        class="btn crop-button"
+        autofocus
+        :disabled="compressing"
+        @click="$emit('cancel')"
+      >
+        キャンセル
+      </button>
+      <button
+        type="button"
+        class="btn crop-button apply-button"
+        :disabled="!ready || compressing"
+        @click="applyCrop"
+        :aria-busy="compressing"
+      >
+        <LoadingButtonContent :loading="compressing"
+          >切り抜きを適用</LoadingButtonContent
+        >
+      </button>
     </div>
   </dialog>
 </template>
@@ -115,7 +146,7 @@ h2 {
 .crop-error {
   margin: 8px 0 14px;
   color: var(--reloop-muted);
-  font-size: .85rem;
+  font-size: 0.85rem;
 }
 
 .crop-error {
@@ -152,7 +183,7 @@ h2 {
   --bs-btn-padding-y: 6px;
   --bs-btn-padding-x: 11px;
   --bs-btn-border-radius: 8px;
-  --bs-btn-font-size: .85rem;
+  --bs-btn-font-size: 0.85rem;
   --bs-btn-border-color: var(--reloop-control-border);
   --bs-btn-bg: #fff;
   --bs-btn-color: var(--reloop-ink);
@@ -165,7 +196,7 @@ h2 {
   --bs-btn-disabled-color: var(--bs-btn-color);
   --bs-btn-disabled-bg: var(--bs-btn-bg);
   --bs-btn-disabled-border-color: var(--bs-btn-border-color);
-  --bs-btn-disabled-opacity: .55;
+  --bs-btn-disabled-opacity: 0.55;
   --bs-btn-focus-box-shadow: 0 0 0 3px var(--reloop-control-focus);
   min-width: 36px;
   min-height: 38px;
