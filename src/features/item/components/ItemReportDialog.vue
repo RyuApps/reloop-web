@@ -2,6 +2,8 @@
 import { computed, onMounted, ref } from 'vue';
 import { useStore } from 'vuex';
 
+import FieldRequirement from '../../../components/ui/FieldRequirement.vue';
+import { useFieldErrors } from '../../../components/ui/useFieldErrors';
 import { reportItem } from '../../../api/itemReports';
 import { metadataApi } from '../../../api/metadata';
 
@@ -17,8 +19,8 @@ const status = ref('loading');
 const pending = ref(false);
 const error = ref('');
 const requiresDetails = computed(() => reason.value === 'other');
-const canSubmit = computed(() => status.value === 'ready' && !pending.value
-  && options.value.some(({ id }) => id === reason.value) && (!requiresDetails.value || Boolean(details.value.trim())));
+const { fieldErrors, showFieldErrors, clearFieldError } = useFieldErrors();
+const canSubmit = computed(() => status.value === 'ready' && !pending.value);
 
 async function loadReasons() {
   status.value = 'loading';
@@ -32,10 +34,15 @@ async function loadReasons() {
   }
 }
 
-async function submit() {
+async function submit(event) {
   if (!canSubmit.value) return;
-  pending.value = true;
   error.value = '';
+  const errors = {};
+  if (!options.value.some(({ id }) => id === reason.value)) errors.reason = '通報理由を選択してください。';
+  if (requiresDetails.value && !details.value.trim()) errors.details = '詳細を入力してください。';
+  if (showFieldErrors(errors, event.currentTarget)) return;
+
+  pending.value = true;
   try {
     const result = await reportItem(props.item.id, {
       reason: reason.value, details: details.value.trim() || null,
@@ -64,21 +71,29 @@ onMounted(() => {
     <h2 id="report-title">アイテムを通報する</h2>
     <p class="report-item">{{ item.name }}</p>
 
-    <form @submit.prevent="submit">
+    <form class="validated-form" novalidate @submit.prevent="submit">
       <p v-if="status === 'loading'" role="status">通報理由を読み込み中…</p>
       <div v-else-if="status === 'error'">
         <p role="alert">通報理由を読み込めませんでした。</p>
         <button type="button" @click="loadReasons">再読み込み</button>
       </div>
       <template v-else>
-        <label for="report-reason">通報理由</label>
-        <select id="report-reason" v-model="reason" required :disabled="pending">
+        <label for="report-reason" class="field-label-with-requirement">通報理由<FieldRequirement/></label>
+        <select id="report-reason" v-model="reason" required
+          :aria-invalid="fieldErrors.reason ? true : undefined"
+          :aria-describedby="fieldErrors.reason ? 'report-reason-error' : undefined"
+          @change="clearFieldError('reason'); clearFieldError('details')" :disabled="pending">
           <option disabled value="">理由を選択</option>
           <option v-for="option in options" :key="option.id" :value="option.id">{{ option.label }}</option>
         </select>
-        <label for="report-details">詳細{{ requiresDetails ? '（必須）' : '（任意）' }}</label>
+        <p v-if="fieldErrors.reason" id="report-reason-error" class="form-field-error" role="alert">{{ fieldErrors.reason }}</p>
+        <label for="report-details" class="field-label-with-requirement">詳細<FieldRequirement :optional="!requiresDetails"/></label>
         <textarea id="report-details" v-model="details" rows="4" maxlength="500" :required="requiresDetails"
-                  :disabled="pending" placeholder="問題の内容を入力してください。"/>
+                  :disabled="pending" placeholder="問題の内容を入力してください。"
+                  :aria-invalid="fieldErrors.details ? true : undefined"
+                  :aria-describedby="fieldErrors.details ? 'report-details-error' : undefined"
+                  @input="clearFieldError('details')"/>
+        <p v-if="fieldErrors.details" id="report-details-error" class="form-field-error" role="alert">{{ fieldErrors.details }}</p>
       </template>
 
       <p v-if="error" class="report-error" role="alert">{{ error }}</p>
