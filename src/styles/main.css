@@ -36,7 +36,8 @@ textarea::placeholder {
   outline: none;
 }
 
-.listing-field-error {
+.listing-field-error,
+.form-field-error {
   display: block;
   margin: 4px 0 0;
   color: var(--reloop-required);
@@ -45,7 +46,8 @@ textarea::placeholder {
   line-height: 1.5;
 }
 
-#listing-editor-form :is(input, textarea, .filter-trigger)[aria-invalid='true'] {
+#listing-editor-form :is(input, textarea, .filter-trigger)[aria-invalid='true'],
+.validated-form :is(input, textarea, select)[aria-invalid='true'] {
   border-color: var(--reloop-required);
   background-color: #fff8f6;
   outline-color: var(--reloop-required);

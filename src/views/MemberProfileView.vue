@@ -2,6 +2,8 @@
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { useStore } from 'vuex';
 
+import FieldRequirement from '../components/ui/FieldRequirement.vue';
+import { useFieldErrors } from '../components/ui/useFieldErrors';
 import AvatarCropDialog from '../features/user/components/AvatarCropDialog.vue';
 import MemberAvatar from '../features/user/components/MemberAvatar.vue';
 import { profileLimits } from '../features/user/profileStore';
@@ -13,6 +15,7 @@ const cropFile = ref(null);
 const imagePicker = ref(null);
 const imageError = ref('');
 const notice = ref('');
+const { fieldErrors, showFieldErrors, clearFieldError, resetFieldErrors } = useFieldErrors();
 const loading = ref(false);
 const loaded = ref(false);
 const saving = ref(false);
@@ -66,6 +69,7 @@ async function applyAvatar(image) {
 }
 
 function resetForm() {
+  resetFieldErrors();
   Object.assign(form, profile.value);
   imageError.value = '';
   notice.value = '';
@@ -88,14 +92,14 @@ async function loadProfile() {
 
 onMounted(loadProfile);
 
-async function saveProfile() {
+async function saveProfile(event) {
   if (!loaded.value || busy.value || !changed.value) return;
   const name = form.name.trim();
   const area = form.area.trim();
-  if (!name || !area) {
-    notice.value = '表示名と地域を入力してください。';
-    return;
-  }
+  const errors = {};
+  if (!name) errors.name = 'ニックネームを入力してください。';
+  if (!area) errors.area = 'お住まいのエリアを入力してください。';
+  if (showFieldErrors(errors, event.currentTarget)) return;
 
   saving.value = true;
   notice.value = '';
@@ -116,7 +120,7 @@ async function saveProfile() {
 <template>
   <div class="profile-page">
     <h1>マイプロフィール</h1>
-    <form class="profile-form" @submit.prevent="saveProfile" @input="notice = ''">
+    <form class="profile-form validated-form" novalidate @submit.prevent="saveProfile" @input="notice = ''">
       <section class="profile-card" aria-labelledby="profile-avatar-title">
         <h2 id="profile-avatar-title">プロフィール画像</h2>
         <div class="avatar-row">
@@ -142,18 +146,24 @@ async function saveProfile() {
       <section class="profile-card profile-fields" aria-labelledby="profile-info-title">
         <h2 id="profile-info-title">基本情報</h2>
         <label>
-          ニックネーム
-          <input v-model="form.name" :disabled="!loaded || busy" :maxlength="profileLimits.name" required pattern=".*\S.*" autocomplete="nickname">
+          <span class="field-label-with-requirement">ニックネーム<FieldRequirement/></span>
+          <input v-model="form.name" @input="clearFieldError('name')"
+            :aria-invalid="fieldErrors.name ? true : undefined"
+            :aria-describedby="fieldErrors.name ? 'profile-name-error' : undefined" :disabled="!loaded || busy" :maxlength="profileLimits.name" required pattern=".*\S.*" autocomplete="nickname">
+          <span v-if="fieldErrors.name" id="profile-name-error" class="form-field-error" role="alert">{{ fieldErrors.name }}</span>
         </label>
         <label>
-          お住まいのエリア
-          <input v-model="form.area" :disabled="!loaded || busy" :maxlength="profileLimits.area" required pattern=".*\S.*" placeholder="例：世田谷区">
-          <span>市区町村まで入力してください。</span>
+          <span class="field-label-with-requirement">お住まいのエリア<FieldRequirement/></span>
+          <input v-model="form.area" @input="clearFieldError('area')"
+            :aria-invalid="fieldErrors.area ? true : undefined"
+            :aria-describedby="fieldErrors.area ? 'profile-area-error' : undefined" :disabled="!loaded || busy" :maxlength="profileLimits.area" required pattern=".*\S.*" placeholder="例：世田谷区">
+          <span v-if="fieldErrors.area" id="profile-area-error" class="form-field-error" role="alert">{{ fieldErrors.area }}</span>
+          <span class="profile-field-help">市区町村まで入力してください。</span>
         </label>
         <label>
-          自己紹介（任意）
+          <span class="field-label-with-requirement">自己紹介<FieldRequirement optional/></span>
           <textarea v-model="form.bio" :disabled="!loaded || busy" rows="4" :maxlength="profileLimits.bio" placeholder="趣味やリユースで大切にしていることなど"></textarea>
-          <span>{{ form.bio.length }} / {{ profileLimits.bio }}</span>
+          <span class="profile-field-help">{{ form.bio.length }} / {{ profileLimits.bio }}</span>
         </label>
       </section>
 
@@ -246,7 +256,7 @@ h2 {
 }
 
 .avatar-help,
-.profile-fields label span,
+.profile-field-help,
 .save-notice {
   margin: 5px 0 0;
   color: var(--reloop-muted);
@@ -278,7 +288,7 @@ h2 {
   resize: vertical;
 }
 
-.profile-fields label span {
+.profile-field-help {
   margin: 0;
 }
 
