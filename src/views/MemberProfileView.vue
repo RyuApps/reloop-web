@@ -1,8 +1,9 @@
 <script setup>
-import { computed, nextTick, onMounted, reactive, ref } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { useStore } from 'vuex';
 
 import FieldRequirement from '../components/ui/FieldRequirement.vue';
+import LoadingSpinner from '../components/ui/LoadingSpinner.vue';
 import { useFieldErrors } from '../components/ui/useFieldErrors';
 import AvatarCropDialog from '../features/user/components/AvatarCropDialog.vue';
 import MemberAvatar from '../features/user/components/MemberAvatar.vue';
@@ -15,8 +16,9 @@ const cropFile = ref(null);
 const imagePicker = ref(null);
 const imageError = ref('');
 const notice = ref('');
+const successNotice = ref('');
 const { fieldErrors, showFieldErrors, clearFieldError, resetFieldErrors } = useFieldErrors();
-const loading = ref(false);
+const loading = ref(true);
 const loaded = ref(false);
 const saving = ref(false);
 const uploadingAvatar = ref(false);
@@ -25,12 +27,23 @@ const avatarTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
 const changed = computed(() => ['name', 'area', 'bio'].some((field) => form[field] !== profile.value[field]));
 
+watch(successNotice, (message, previousMessage, onCleanup) => {
+  if (!message) return;
+  const timeout = window.setTimeout(() => { successNotice.value = ''; }, 5500);
+  onCleanup(() => window.clearTimeout(timeout));
+});
+
+function clearNotices() {
+  notice.value = '';
+  successNotice.value = '';
+}
+
 function selectAvatar(event) {
   const [file] = event.target.files;
   event.target.value = '';
   if (!file) return;
 
-  notice.value = '';
+  clearNotices();
   imageError.value = '';
   if (!avatarTypes.includes(file.type) || file.size === 0) {
     imageError.value = 'JPEG、PNG、WebP 形式の画像を選択してください。';
@@ -54,11 +67,11 @@ async function applyAvatar(image) {
   cropFile.value = null;
   uploadingAvatar.value = true;
   imageError.value = '';
-  notice.value = '';
+  clearNotices();
   try {
     if (await store.dispatch('user/saveAvatar', image)) {
       form.avatar = profile.value.avatar;
-      notice.value = 'プロフィール画像を更新しました。';
+      successNotice.value = 'プロフィール画像を更新しました。';
     }
   } catch {
     imageError.value = 'プロフィール画像を更新できませんでした。再度お試しください。';
@@ -72,12 +85,12 @@ function resetForm() {
   resetFieldErrors();
   Object.assign(form, profile.value);
   imageError.value = '';
-  notice.value = '';
+  clearNotices();
 }
 
 async function loadProfile() {
   loading.value = true;
-  notice.value = '';
+  clearNotices();
   try {
     if (await store.dispatch('user/loadProfile')) {
       Object.assign(form, profile.value);
@@ -102,12 +115,12 @@ async function saveProfile(event) {
   if (showFieldErrors(errors, event.currentTarget)) return;
 
   saving.value = true;
-  notice.value = '';
+  clearNotices();
   try {
     if (await store.dispatch('user/saveProfile', { name, area, bio: form.bio.trim() })) {
       Object.assign(form, profile.value);
       imageError.value = '';
-      notice.value = 'プロフィールを更新しました。';
+      successNotice.value = 'プロフィールを更新しました。';
     }
   } catch {
     notice.value = 'プロフィールを更新できませんでした。再度お試しください。';
@@ -120,7 +133,31 @@ async function saveProfile(event) {
 <template>
   <div class="profile-page">
     <h1>マイプロフィール</h1>
-    <form class="profile-form validated-form" novalidate @submit.prevent="saveProfile" @input="notice = ''">
+    <template v-if="loading">
+      <span class="visually-hidden" role="status">プロフィールを読み込み中…</span>
+      <div class="profile-form profile-skeleton" aria-hidden="true">
+        <div class="profile-card">
+          <span class="skeleton-heading"/>
+          <div class="avatar-row">
+            <span class="skeleton-avatar"/>
+            <span class="skeleton-avatar-help"/>
+          </div>
+        </div>
+        <div class="profile-card profile-fields">
+          <span class="skeleton-heading"/>
+          <div v-for="field in 3" :key="field" class="skeleton-field">
+            <span class="skeleton-label"/>
+            <span class="skeleton-input" :class="{ 'skeleton-textarea': field === 3 }"/>
+            <span v-if="field === 2" class="skeleton-label skeleton-field-help"/>
+          </div>
+        </div>
+        <div class="profile-actions">
+          <span class="skeleton-button"/>
+          <span class="skeleton-button"/>
+        </div>
+      </div>
+    </template>
+    <form v-else class="profile-form validated-form" novalidate @submit.prevent="saveProfile" @input="clearNotices">
       <section class="profile-card" aria-labelledby="profile-avatar-title">
         <h2 id="profile-avatar-title">プロフィール画像</h2>
         <div class="avatar-row">
@@ -128,18 +165,18 @@ async function saveProfile(event) {
             <MemberAvatar class="profile-preview" :name="form.name" :src="form.avatar"/>
             <label class="avatar-edit">
               <input ref="imagePicker" class="visually-hidden" type="file" :disabled="!loaded || busy" :accept="avatarTypes.join(',')" aria-label="プロフィール画像を変更" aria-describedby="profile-avatar-help" @change="selectAvatar">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <LoadingSpinner v-if="uploadingAvatar"/>
+              <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4 7h4l2-3h4l2 3h4a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/>
                 <circle cx="12" cy="13" r="3"/>
               </svg>
             </label>
           </div>
           <p id="profile-avatar-help" class="avatar-help">
-            カメラアイコンから、プロフィール画像を変更できます。<br>
-            JPEG、PNG、WebP 形式の画像を選択できます。切り抜き後に1MB未満に圧縮して保存します。
+            カメラアイコンから、プロフィール画像を変更できます。
           </p>
         </div>
-        <p v-if="uploadingAvatar" class="avatar-help" role="status">画像を保存中…</p>
+        <span v-if="uploadingAvatar" class="visually-hidden" role="status">画像を保存中…</span>
         <p v-if="imageError" class="form-error" role="alert">{{ imageError }}</p>
       </section>
 
@@ -163,17 +200,32 @@ async function saveProfile(event) {
         <label>
           <span class="field-label-with-requirement">自己紹介<FieldRequirement optional/></span>
           <textarea v-model="form.bio" :disabled="!loaded || busy" rows="4" :maxlength="profileLimits.bio" placeholder="趣味やリユースで大切にしていることなど"></textarea>
-          <span class="profile-field-help">{{ form.bio.length }} / {{ profileLimits.bio }}</span>
         </label>
       </section>
 
       <div class="profile-actions">
-        <p v-if="loading || notice" class="save-notice" role="status">{{ loading ? '読み込み中…' : notice }}</p>
+        <p v-if="notice" class="save-notice" role="status">{{ notice }}</p>
         <button v-if="!loaded && !loading" type="button" class="secondary-button" @click="loadProfile">再読み込み</button>
         <button type="button" class="secondary-button" :disabled="!loaded || busy || !changed" @click="resetForm">変更を元に戻す</button>
-        <button type="submit" class="primary-button" :disabled="!loaded || busy || !changed">{{ saving ? '保存中…' : '変更を保存' }}</button>
+        <button type="submit" class="primary-button profile-save-button" :disabled="!loaded || busy || !changed"
+          :aria-busy="saving" aria-label="変更を保存する">
+          <span :class="{ invisible: saving }">変更を保存する</span>
+          <LoadingSpinner v-if="saving" class="profile-save-spinner"/>
+        </button>
       </div>
     </form>
+    <div class="profile-toast-region" role="status" aria-atomic="true">
+      <Transition name="profile-toast">
+        <div v-if="successNotice" class="profile-toast">
+          <span class="profile-toast-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m5 10 3 3 7-7"/>
+            </svg>
+          </span>
+          <span>{{ successNotice }}</span>
+        </div>
+      </Transition>
+    </div>
     <AvatarCropDialog v-if="cropFile" :file="cropFile" @crop="applyAvatar" @cancel="closeCrop"/>
   </div>
 </template>
@@ -246,8 +298,9 @@ h2 {
   background: var(--reloop-green-hover);
 }
 
-.avatar-edit:focus-within {
-  background: #153b27;
+.avatar-edit:has(input:focus-visible) {
+  outline: 2px solid var(--reloop-green);
+  outline-offset: 2px;
 }
 
 .profile-preview {
@@ -294,6 +347,122 @@ h2 {
 
 .profile-actions {
   justify-content: flex-end;
+}
+
+.profile-skeleton span {
+  display: block;
+  border-radius: 7px;
+  background: #e8efe7;
+}
+
+.skeleton-heading {
+  width: 128px;
+  height: 21px;
+}
+
+.profile-skeleton .skeleton-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+}
+
+.skeleton-avatar-help {
+  width: min(72%, 300px);
+  height: 14px;
+  margin-block: 5px;
+}
+
+.skeleton-field {
+  display: grid;
+  gap: 5px;
+}
+
+.skeleton-label {
+  width: 100px;
+  height: 17px;
+}
+
+.skeleton-input {
+  height: 44px;
+}
+
+.skeleton-textarea {
+  height: 100px;
+}
+
+.skeleton-field-help {
+  width: 160px;
+}
+
+.skeleton-button {
+  width: 104px;
+  height: 40px;
+}
+
+.profile-save-button {
+  position: relative;
+}
+
+.profile-save-spinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+.profile-toast-region {
+  position: fixed;
+  z-index: 1000;
+  inset-block-end: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 40px);
+  pointer-events: none;
+}
+
+.profile-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 15px 10px 10px;
+  border: 1px solid #d7e6d9;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px #183d2521;
+  color: var(--reloop-ink);
+  font-size: .86rem;
+  font-weight: 650;
+}
+
+.profile-toast-enter-active {
+  transition: transform .26s cubic-bezier(.2, .75, .3, 1), opacity .2s ease-out;
+}
+
+.profile-toast-leave-active {
+  transition: transform .2s ease-in, opacity .18s ease-in;
+}
+
+.profile-toast-enter-from,
+.profile-toast-leave-to {
+  transform: translateY(14px);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-toast-enter-active,
+  .profile-toast-leave-active {
+    transition: none;
+  }
+}
+
+.profile-toast-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #e7f1e7;
+  color: var(--reloop-green);
 }
 
 .save-notice {
