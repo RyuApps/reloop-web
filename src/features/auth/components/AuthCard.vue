@@ -165,7 +165,6 @@ async function submit(event) {
     if (registered) {
       username.value = '';
       await open('login');
-      status.value = { tone: 'success', message: 'アカウントの登録が完了しました。' };
     }
     return;
   }

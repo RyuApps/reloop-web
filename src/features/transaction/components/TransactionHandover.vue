@@ -8,7 +8,6 @@ const props = defineProps({
   transaction: { type: Object, required: true },
   saving: { type: Boolean, default: false },
   editable: { type: Boolean, default: true },
-  notice: { type: String, default: '' },
   error: { type: String, default: '' },
 });
 const emit = defineEmits(['save']);
@@ -73,7 +72,6 @@ function saveHandover(event) {
       </button>
     </form>
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
-    <p v-else-if="notice" class="notice" role="status">{{ notice }}</p>
   </section>
 </template>
 

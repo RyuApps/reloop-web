@@ -66,20 +66,20 @@ function onReported() {
   reportOpen.value = false;
   reported.value = true;
 }
-const applicationNotice = ref('');
+const applied = ref(false);
 
-function onApplicationSubmitted(alreadyApplied) {
+function onApplicationSubmitted() {
   applicationOpen.value = false;
-  applicationNotice.value = alreadyApplied ? 'このアイテムには申し込み済みです。' : '申し込みを送信しました。';
+  applied.value = true;
 }
-const shareNotice = ref('');
+const shareError = ref('');
 
 async function shareItem() {
+  shareError.value = '';
   try {
     await navigator.clipboard.writeText(window.location.href);
-    shareNotice.value = 'リンクをコピーしました。';
   } catch {
-    shareNotice.value = 'リンクをコピーできませんでした。';
+    shareError.value = 'リンクをコピーできませんでした。';
   }
 }
 </script>
@@ -132,13 +132,12 @@ async function shareItem() {
       v-if="item.publishedItem && !item.ownListing"
       type="button"
       class="request-button"
-      :disabled="Boolean(applicationNotice)"
+      :disabled="applied"
       @click="applicationOpen = true"
     >
       <ItemFactIcon :name="isExchange ? 'handover' : 'gift'" :size="18"/>
-      <span>{{ applicationNotice ? '申し込み済み' : isExchange ? '交換を申し込む' : '譲渡を申し込む' }}</span>
+      <span>{{ applied ? '申し込み済み' : isExchange ? '交換を申し込む' : '譲渡を申し込む' }}</span>
     </button>
-    <p v-if="applicationNotice" class="action-notice" role="status">{{ applicationNotice }}</p>
     <ItemApplicationDialog
       v-if="applicationOpen"
       :item="item"
@@ -170,11 +169,10 @@ async function shareItem() {
         シェア
       </button>
     </div>
-    <p v-if="shareNotice" class="action-notice" role="status">{{ shareNotice }}</p>
+    <p v-if="shareError" class="share-error" role="alert">{{ shareError }}</p>
 
-    <div v-if="canReport" class="report-action">
-      <p v-if="reported" role="status">通報を受け付けました。</p>
-      <button v-else type="button" @click="reportOpen = true">このアイテムを通報する</button>
+    <div v-if="canReport && !reported" class="report-action">
+      <button type="button" @click="reportOpen = true">このアイテムを通報する</button>
     </div>
     <ItemReportDialog v-if="canReport && reportOpen" :item="item" @close="reportOpen = false" @reported="onReported"/>
   </div>
@@ -339,7 +337,7 @@ dd {
   background: #edf5eb;
 }
 
-.action-notice {
+.share-error {
   margin: 8px 0 0;
   color: var(--reloop-placeholder);
   font-size: .85rem;
@@ -351,10 +349,6 @@ dd {
   margin-top: 14px;
   color: var(--reloop-placeholder);
   font-size: .8rem;
-}
-
-.report-action p {
-  margin: 0;
 }
 
 .report-action button {

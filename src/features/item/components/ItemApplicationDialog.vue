@@ -57,10 +57,10 @@ async function submit(event) {
       message: message.value.trim() || null,
       shippingAddress: props.item.isShipping ? shippingAddress.value.trim() : null,
     }, expectedUid);
-    emit('submitted', false);
+    emit('submitted');
   } catch (failure) {
     if (failure.type === 'ITEM_APPLICATION_ALREADY_EXISTS') {
-      emit('submitted', true);
+      emit('submitted');
     } else {
       error.value = failure.status && failure.status < 500
         ? failure.message : '申し込み結果を確認できませんでした。時間をおいて再度お試しください。';

@@ -116,7 +116,6 @@ const nextStep = computed(() => {
   }
   return '';
 });
-const notice = ref('');
 const actionError = ref('');
 const updating = ref(false);
 const savingMeeting = ref(false);
@@ -129,7 +128,6 @@ const meetingConfirmation = ref(null);
 const requiresCandidates = computed(() => pendingStatus.value === 'approved'
   && transaction.value && transaction.value.handoverMethod === 'in-person');
 const { fieldErrors, showFieldErrors, clearFieldError, resetFieldErrors } = useFieldErrors();
-const meetingNotice = ref('');
 const meetingError = ref('');
 const pendingStatus = ref('');
 const pendingAction = computed(() => transactionActions[pendingStatus.value]);
@@ -177,7 +175,6 @@ async function confirmStatus() {
   const id = transaction.value.id;
   const uid = store.state.auth.firebaseUid;
   const isCurrent = () => id === route.params.id && uid === store.state.auth.firebaseUid;
-  notice.value = '';
   updating.value = true;
 
   try {
@@ -194,7 +191,6 @@ async function confirmStatus() {
       throw new Error('取引更新の応答形式が不正です。');
     }
     serverTransaction.value = itemTransactionView(result);
-    notice.value = '取引状況を更新しました。';
     confirmation.value.close();
     await nextTick();
     if (actionsHeading.value) actionsHeading.value.focus();
@@ -216,7 +212,6 @@ async function saveMeeting({ dateTime, place }) {
   const id = transaction.value.id;
   const uid = store.state.auth.firebaseUid;
   const isCurrent = () => id === route.params.id && uid === store.state.auth.firebaseUid;
-  meetingNotice.value = '';
   meetingError.value = '';
   savingMeeting.value = true;
 
@@ -228,7 +223,6 @@ async function saveMeeting({ dateTime, place }) {
     if (!isCurrent()) return;
     if (!result || result.uid !== id || !result.meetingAt) throw new Error('予定の応答形式が不正です。');
     serverTransaction.value = itemTransactionView(result);
-    meetingNotice.value = '受け渡しの予定を保存しました。';
   } catch (error) {
     if (isCurrent()) {
       meetingError.value = error.type === 'VALIDATION_FAILED' ? 'これからの日時と待ち合わせ場所を入力してください。'
@@ -285,7 +279,6 @@ async function selectMeeting() {
     if (!isCurrent()) return;
     if (!result || result.uid !== id || !result.meetingAt) throw new Error('予定の応答形式が不正です。');
     serverTransaction.value = itemTransactionView(result);
-    meetingNotice.value = '受け渡しの予定が確定しました。';
     meetingConfirmation.value.close();
   } catch (error) {
     if (!isCurrent()) return;
@@ -386,7 +379,6 @@ async function selectMeeting() {
               :transaction="transaction"
               :editable="candidateStatus === 'ready' && !meetingCandidates.length"
               :saving="savingMeeting || updating"
-              :notice="meetingNotice"
               :error="proposedCandidate ? '' : meetingError"
               @save="saveMeeting"
             />
@@ -439,7 +431,7 @@ async function selectMeeting() {
             </div>
           </section>
 
-          <section v-if="actions.length || notice || actionError || nextStep" class="detail-card" aria-labelledby="transaction-actions">
+          <section v-if="actions.length || actionError || nextStep" class="detail-card" aria-labelledby="transaction-actions">
             <h2 id="transaction-actions" ref="actionsHeading" tabindex="-1">取引の操作</h2>
             <p v-if="nextStep" class="next-step">{{ nextStep }}</p>
             <div v-if="actions.length" class="action-row">
@@ -452,7 +444,6 @@ async function selectMeeting() {
                 @click="askToChangeStatus(action)"
               >{{ transactionActions[action].label }}</button>
             </div>
-            <p v-if="notice" class="notice" role="status">{{ notice }}</p>
             <p v-if="actionError && !pendingStatus" class="notice action-error" role="alert">{{ actionError }}</p>
           </section>
         </div>
