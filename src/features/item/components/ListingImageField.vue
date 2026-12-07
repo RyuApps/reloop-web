@@ -116,7 +116,6 @@ h2 {
   cursor: pointer;
 }
 
-.upload-tile:hover,
 .upload-tile:focus-within {
   border-color: var(--reloop-green);
   background: #eaf3e7;
@@ -132,7 +131,9 @@ h2 {
   padding: 3px 7px;
   border: 0;
   border-radius: 6px;
-  background: #fff;
+  background: rgb(255 255 255 / 68%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   color: var(--reloop-ink);
   font-size: .68rem;
 }
@@ -140,9 +141,13 @@ h2 {
 .remove-image {
   top: 5px;
   right: 5px;
-  min-width: 27px;
-  min-height: 27px;
-  font-size: .92rem;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  font-size: .88rem;
+  line-height: 1;
 }
 
 .cover-label {
