@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 
 import LoadingSpinner from '../../../components/ui/LoadingSpinner.vue';
+import { maximumUsernameLength } from '../authStore';
 import { getFirebaseAuth } from '../firebaseAuth';
 
 const modes = {
@@ -31,19 +32,24 @@ const pendingAction = ref('');
 const submitting = computed(() => Boolean(pendingAction.value));
 const formPending = computed(() => pendingAction.value === 'form');
 const googlePending = computed(() => pendingAction.value === 'google');
+const minimumPasswordLength = 8;
 const password = ref('');
+const passwordConfirmation = ref('');
 const showPassword = ref(false);
 const status = ref(route.query.session === 'unavailable'
   ? { tone: 'error', message: 'ログイン状態を確認できませんでした。' }
   : null);
 const heading = ref(null);
+const fieldError = ref(null);
 const current = computed(() => modes[mode.value]);
 const submitLabel = computed(() => mode.value === 'reset' ? '再設定メールを送る' : current.value.title);
 
 async function open(nextMode) {
   if (submitting.value) return;
   mode.value = nextMode;
+  fieldError.value = null;
   password.value = '';
+  passwordConfirmation.value = '';
   showPassword.value = false;
   status.value = null;
   await nextTick();
@@ -84,11 +90,59 @@ async function run(action, source = 'form') {
   } finally {
     pendingAction.value = '';
     password.value = '';
+    passwordConfirmation.value = '';
     showPassword.value = false;
   }
 }
 
-async function submit() {
+function validateForm(form) {
+  const fields = form.elements;
+  if (mode.value === 'register') {
+    const displayName = username.value.trim();
+    if (!displayName) {
+      return { field: 'username', message: '表示名を入力してください。' };
+    }
+    if (displayName.length > maximumUsernameLength) {
+      return { field: 'username', message: `表示名は${maximumUsernameLength}文字以内で入力してください。` };
+    }
+  }
+  if (!email.value.trim()) {
+    return { field: 'email', message: 'メールアドレスを入力してください。' };
+  }
+  if (fields['auth-email'].validity.typeMismatch) {
+    return { field: 'email', message: 'メールアドレスの形式をご確認ください。' };
+  }
+  if (mode.value === 'reset') return null;
+  if (!password.value) {
+    return { field: 'password', message: 'パスワードを入力してください。' };
+  }
+  if (mode.value === 'login') return null;
+  if (password.value.length < minimumPasswordLength || !/[A-Za-z]/.test(password.value) || !/[0-9]/.test(password.value)) {
+    return {
+      field: 'password',
+      message: `パスワードは半角英字と数字を含め、${minimumPasswordLength}文字以上で入力してください。`,
+    };
+  }
+  if (!passwordConfirmation.value) {
+    return { field: 'password-confirmation', message: '確認用のパスワードを入力してください。' };
+  }
+  if (password.value !== passwordConfirmation.value) {
+    return { field: 'password-confirmation', message: 'パスワードが一致しません。' };
+  }
+  return null;
+}
+
+async function submit(event) {
+  if (submitting.value) return;
+
+  const form = event.currentTarget;
+  status.value = null;
+  fieldError.value = validateForm(form);
+  if (fieldError.value) {
+    form.elements['auth-' + fieldError.value.field].focus();
+    return;
+  }
+
   const address = email.value.trim();
   if (mode.value === 'reset') {
     const sent = await run(async () => {
@@ -105,10 +159,6 @@ async function submit() {
 
   if (mode.value === 'register') {
     const displayName = username.value.trim();
-    if (!displayName) {
-      status.value = { tone: 'error', message: '表示名を入力してください。' };
-      return;
-    }
     const registered = await run(() => store.dispatch('auth/register', {
       email: address, password: password.value, username: displayName,
     }));
@@ -127,6 +177,7 @@ async function submit() {
 }
 
 async function signInWithGoogle() {
+  fieldError.value = null;
   if (await run(() => store.dispatch('auth/loginWithGoogle'), 'google')) {
     await router.replace({ name: 'member-home' });
   }
@@ -138,30 +189,41 @@ async function signInWithGoogle() {
     <h2 id="auth-title" ref="heading" tabindex="-1">{{ current.title }}</h2>
     <p class="auth-description">{{ current.description }}</p>
 
-    <form @submit.prevent="submit" @input="status = null">
+    <form novalidate @submit.prevent="submit" @input="status = null; fieldError = null">
       <div v-if="mode === 'register'" class="field">
         <label for="auth-username">表示名</label>
         <input
           id="auth-username"
+          :aria-invalid="fieldError && fieldError.field === 'username' ? true : undefined"
+          :aria-describedby="fieldError && fieldError.field === 'username' ? 'auth-username-error' : undefined"
           v-model="username"
           autocomplete="nickname"
-          maxlength="30"
+          placeholder="例：さくら"
+          :maxlength="maximumUsernameLength"
           :disabled="submitting"
           required
         >
+        <p v-if="fieldError && fieldError.field === 'username'" id="auth-username-error" class="field-error" role="alert">
+          {{ fieldError.message }}
+        </p>
       </div>
 
       <div class="field">
         <label for="auth-email">メールアドレス</label>
         <input
           id="auth-email"
+          :aria-invalid="fieldError && fieldError.field === 'email' ? true : undefined"
+          :aria-describedby="fieldError && fieldError.field === 'email' ? 'auth-email-error' : undefined"
           v-model="email"
           type="email"
           autocomplete="email"
-          placeholder="name@example.com"
+          placeholder="例：name@example.com"
           :disabled="submitting"
           required
         >
+        <p v-if="fieldError && fieldError.field === 'email'" id="auth-email-error" class="field-error" role="alert">
+          {{ fieldError.message }}
+        </p>
       </div>
 
       <div v-if="mode !== 'reset'" class="field">
@@ -169,11 +231,13 @@ async function signInWithGoogle() {
         <div class="password-field">
           <input
             id="auth-password"
+            :aria-invalid="fieldError && fieldError.field === 'password' ? true : undefined"
+            :aria-describedby="fieldError && fieldError.field === 'password' ? 'auth-password-error' : undefined"
             v-model="password"
             :type="showPassword ? 'text' : 'password'"
             :autocomplete="mode === 'register' ? 'new-password' : 'current-password'"
-            :minlength="mode === 'register' ? 8 : undefined"
-            :placeholder="mode === 'register' ? '8文字以上' : 'パスワードを入力'"
+            :minlength="mode === 'register' ? minimumPasswordLength : undefined"
+            placeholder="パスワードを入力してください"
             :disabled="submitting"
             required
           >
@@ -195,6 +259,27 @@ async function signInWithGoogle() {
             </svg>
           </button>
         </div>
+        <p v-if="fieldError && fieldError.field === 'password'" id="auth-password-error" class="field-error" role="alert">
+          {{ fieldError.message }}
+        </p>
+      </div>
+
+      <div v-if="mode === 'register'" class="field">
+        <label for="auth-password-confirmation">パスワード（確認）</label>
+        <input
+          id="auth-password-confirmation"
+          :aria-invalid="fieldError && fieldError.field === 'password-confirmation' ? true : undefined"
+          :aria-describedby="fieldError && fieldError.field === 'password-confirmation' ? 'auth-password-confirmation-error' : undefined"
+          v-model="passwordConfirmation"
+          type="password"
+          autocomplete="new-password"
+          placeholder="パスワードを再入力してください"
+          :disabled="submitting"
+          required
+        >
+        <p v-if="fieldError && fieldError.field === 'password-confirmation'" id="auth-password-confirmation-error" class="field-error" role="alert">
+          {{ fieldError.message }}
+        </p>
       </div>
 
       <button type="submit" class="submit" :disabled="submitting" :aria-busy="formPending" :aria-label="submitLabel">
@@ -299,6 +384,21 @@ input {
 input::placeholder {
   color: #647369;
 }
+
+.field-error {
+  color: #8d3d32;
+  margin: 6px 0 0;
+  color: var(--reloop-muted);
+  font-size: .78rem;
+  line-height: 1.5;
+}
+
+input[aria-invalid='true'] {
+  border-color: #bd6053;
+  background: #fff8f6;
+  outline-color: #bd6053;
+}
+
 
 .password-field {
   position: relative;

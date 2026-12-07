@@ -1,6 +1,8 @@
 import { authApi } from '../../api/auth';
 import { getFirebaseAuth } from './firebaseAuth';
 
+export const maximumUsernameLength = 20;
+
 let restorePromise;
 
 function clearSession(commit) {
@@ -49,7 +51,7 @@ export default {
           return await authApi.getAccount(uid);
         } catch (error) {
           if (error.type !== 'ACCOUNT_NOT_REGISTERED') throw error;
-          const username = (user.displayName || '').trim().slice(0, 30).trim() || 'ReLoopユーザー';
+          const username = (user.displayName || '').trim().slice(0, maximumUsernameLength).trim() || 'ReLoopユーザー';
           return authApi.register(username, uid);
         }
       });
