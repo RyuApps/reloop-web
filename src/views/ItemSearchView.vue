@@ -6,6 +6,7 @@ import { itemsApi } from '../api/items';
 import FilterDropdown from '../components/ui/FilterDropdown.vue';
 import ItemListingGrid from '../features/item/components/ItemListingGrid.vue';
 import ListingCategoryStatus from '../features/item/components/ListingCategoryStatus.vue';
+import { japanesePrefectureOptions } from '../features/item/japanesePrefectures';
 import { listingSortOptions, listingTypes } from '../features/item/listingOptions';
 import { publishedListingCard } from '../features/item/publishedListingCard';
 import { useListingCategories } from '../features/item/useListingCategories';
@@ -21,7 +22,6 @@ const type = ref(retryFilters ? retryFilters.type : '');
 const sort = ref(retryFilters ? retryFilters.sort : 'newest');
 const page = ref(retryFilters ? retryFilters.page : 1);
 const items = ref([]);
-const areas = ref([]);
 const totalElements = ref(0);
 const totalPages = ref(0);
 const searchStatus = ref('loading');
@@ -41,10 +41,7 @@ const categoryOptions = computed(() => [
   { id: '', label: 'すべてのカテゴリー' },
   ...categories.value,
 ]);
-const areaOptions = computed(() => [
-  { id: '', label: 'すべてのエリア' },
-  ...areas.value.map((name) => ({ id: name, label: name })),
-]);
+const areaOptions = [{ id: '', label: 'すべてのエリア' }, ...japanesePrefectureOptions];
 const typeOptions = [
   { id: '', label: 'すべての取引方法' },
   ...listingTypes,
@@ -68,7 +65,7 @@ async function loadResults(version) {
       page: String(page.value),
     }, expectedUid);
     if (version !== requestVersion || expectedUid !== store.state.auth.firebaseUid) return;
-    if (!result || !Array.isArray(result.items) || !Array.isArray(result.areas)
+    if (!result || !Array.isArray(result.items)
       || !Number.isSafeInteger(result.totalPages) || result.totalPages < 0
       || !Number.isSafeInteger(result.totalElements) || result.totalElements < 0) {
       throw new Error('検索結果の形式が正しくありません。');
@@ -78,7 +75,6 @@ async function loadResults(version) {
       return;
     }
     items.value = result.items;
-    areas.value = result.areas;
     totalElements.value = result.totalElements;
     totalPages.value = result.totalPages;
     searchStatus.value = 'loaded';

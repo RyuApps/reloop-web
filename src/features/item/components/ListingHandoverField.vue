@@ -1,7 +1,9 @@
 <script setup>
 import { computed } from 'vue';
+import FilterDropdown from '../../../components/ui/FilterDropdown.vue';
 import FieldRequirement from '../../../components/ui/FieldRequirement.vue';
 
+import { japanesePrefectureOptions } from '../japanesePrefectures';
 import { shippingFeeOptions } from '../listingHandover';
 
 const props = defineProps({
@@ -55,13 +57,12 @@ function update(field, value) {
       <fieldset class="area-fields">
         <legend>受け渡しエリア</legend>
         <div class="area-inputs">
-          <label>
-            <span class="field-label-with-requirement">都道府県<FieldRequirement/></span>
-            <input id="listing-prefecture" :value="modelValue.prefecture"
-              :aria-invalid="fieldErrors['listing-prefecture'] ? true : undefined"
-              :aria-describedby="fieldErrors['listing-prefecture'] ? 'listing-prefecture-error' : undefined" maxlength="12" placeholder="例：東京都" required @input="update('prefecture', $event.target.value)">
-            <span v-if="fieldErrors['listing-prefecture']" id="listing-prefecture-error" class="listing-field-error" role="alert">{{ fieldErrors['listing-prefecture'] }}</span>
-          </label>
+          <FilterDropdown id="listing-prefecture" label="都道府県" placeholder="都道府県を選択"
+            :model-value="modelValue.prefecture" :options="japanesePrefectureOptions" searchable
+            :validation-error="fieldErrors['listing-prefecture']"
+            @update:model-value="update('prefecture', $event)">
+            <template #label-suffix><FieldRequirement/></template>
+          </FilterDropdown>
           <label>
             <span class="field-label-with-requirement">市区町村<FieldRequirement/></span>
             <input id="listing-municipality" :value="modelValue.municipality"
@@ -210,6 +211,19 @@ legend {
   background: #fff;
   color: var(--reloop-ink);
   font-weight: 400;
+}
+
+.area-fields label {
+  gap: 7px;
+  color: #435a4a;
+  font-size: .8rem;
+}
+
+.area-fields input {
+  min-height: 46px;
+  padding: 9px 13px;
+  border-radius: 12px;
+  font-size: .86rem;
 }
 
 .note-field {

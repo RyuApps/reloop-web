@@ -1,3 +1,5 @@
+import { japanesePrefectureOptions } from './japanesePrefectures';
+
 const shippingFees = [
   { id: 'prepaid', label: '元払い' },
   { id: 'collect', label: '着払い' },
@@ -35,8 +37,8 @@ export function validateListingHandover(handover, type) {
   if (!['in-person', 'shipping'].includes(handover.method)) {
     errors['listing-handover-method'] = '受け渡し方法を選択してください。';
   }
-  if (handover.method === 'in-person' && !handover.prefecture.trim()) {
-    errors['listing-prefecture'] = '都道府県を入力してください。';
+  if (handover.method === 'in-person' && !japanesePrefectureOptions.some(({ id }) => id === handover.prefecture)) {
+    errors['listing-prefecture'] = '都道府県を選択してください。';
   }
   if (handover.method === 'in-person' && !handover.municipality.trim()) {
     errors['listing-municipality'] = '市区町村を入力してください。';
