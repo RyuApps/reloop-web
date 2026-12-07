@@ -33,7 +33,9 @@ const formPending = computed(() => pendingAction.value === 'form');
 const googlePending = computed(() => pendingAction.value === 'google');
 const password = ref('');
 const showPassword = ref(false);
-const status = ref(route.query.session === 'unavailable' ? 'ログイン状態を確認できませんでした。' : '');
+const status = ref(route.query.session === 'unavailable'
+  ? { tone: 'error', message: 'ログイン状態を確認できませんでした。' }
+  : null);
 const heading = ref(null);
 const current = computed(() => modes[mode.value]);
 const submitLabel = computed(() => mode.value === 'reset' ? '再設定メールを送る' : current.value.title);
@@ -43,7 +45,7 @@ async function open(nextMode) {
   mode.value = nextMode;
   password.value = '';
   showPassword.value = false;
-  status.value = '';
+  status.value = null;
   await nextTick();
   heading.value.focus();
 }
@@ -67,14 +69,17 @@ getFirebaseAuth().catch(() => {});
 async function run(action, source = 'form') {
   if (submitting.value) return false;
   pendingAction.value = source;
-  status.value = '';
+  status.value = null;
   try {
     await action();
     return true;
   } catch (error) {
     if (error.code === 'auth/popup-closed-by-user') return false;
-    status.value = authMessages[error.code] || (error.type && error.message)
-      || '認証処理を完了できませんでした。時間をおいて再度お試しください。';
+    status.value = {
+      tone: 'error',
+      message: authMessages[error.code] || (error.type && error.message)
+        || '認証処理を完了できませんでした。時間をおいて再度お試しください。',
+    };
     return false;
   } finally {
     pendingAction.value = '';
@@ -94,14 +99,14 @@ async function submit() {
         if (error.code !== 'auth/user-not-found') throw error;
       }
     });
-    if (sent) status.value = '登録済みのメールアドレスには、再設定メールが届きます。';
+    if (sent) status.value = { tone: 'success', message: '登録済みのメールアドレスには、再設定メールが届きます。' };
     return;
   }
 
   if (mode.value === 'register') {
     const displayName = username.value.trim();
     if (!displayName) {
-      status.value = '表示名を入力してください。';
+      status.value = { tone: 'error', message: '表示名を入力してください。' };
       return;
     }
     const registered = await run(() => store.dispatch('auth/register', {
@@ -110,7 +115,7 @@ async function submit() {
     if (registered) {
       username.value = '';
       await open('login');
-      status.value = 'アカウントの登録が完了しました。';
+      status.value = { tone: 'success', message: 'アカウントの登録が完了しました。' };
     }
     return;
   }
@@ -133,7 +138,7 @@ async function signInWithGoogle() {
     <h2 id="auth-title" ref="heading" tabindex="-1">{{ current.title }}</h2>
     <p class="auth-description">{{ current.description }}</p>
 
-    <form @submit.prevent="submit" @input="status = ''">
+    <form @submit.prevent="submit" @input="status = null">
       <div v-if="mode === 'register'" class="field">
         <label for="auth-username">表示名</label>
         <input
@@ -214,7 +219,12 @@ async function signInWithGoogle() {
         </svg>
         <span v-if="!googlePending">Google でログイン</span>
       </button>
-      <p v-if="status" class="auth-status" role="status">{{ status }}</p>
+      <div role="status">
+        <p v-if="status" class="auth-status" :class="'auth-status--' + status.tone">
+          <span class="auth-status-icon" aria-hidden="true">{{ status.tone === 'error' ? '!' : '✓' }}</span>
+          <span>{{ status.message }}</span>
+        </p>
+      </div>
     </form>
 
     <button v-if="mode === 'login'" type="button" class="text-button reset-link" :disabled="submitting" @click="open('reset')">
@@ -379,12 +389,38 @@ input::placeholder {
 }
 
 .auth-status {
-  margin: 10px 0 0;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: #eef5ec;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #d5e6d8;
+  border-radius: 10px;
+  background: #f2f8f3;
   color: #285439;
-  font-size: .79rem;
+  font-size: .8rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.auth-status--error {
+  border-color: #f0d5cf;
+  background: #fff6f3;
+  color: #8d3d32;
+}
+
+.auth-status-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: .69rem;
+  font-weight: 750;
+  line-height: 1;
 }
 
 .auth-footer {
