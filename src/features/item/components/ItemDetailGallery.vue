@@ -36,7 +36,7 @@ function step(delta) {
             <path d="m8 5 5 5-5 5"/>
           </svg>
         </button>
-        <div v-if="views.length > 1" class="gallery-pagination" role="group" aria-label="写真のページ">
+        <div v-if="views[0].photo.imageUrl" class="gallery-pagination" role="group" aria-label="写真のページ">
           <button
             v-for="(view, index) in views"
             :key="view.label"
@@ -47,7 +47,7 @@ function step(delta) {
           />
         </div>
       </div>
-      <div v-if="views.length > 1" class="gallery-thumbnails" role="group" aria-label="写真の表示切り替え">
+      <div v-if="views[0].photo.imageUrl" class="gallery-thumbnails" role="group" aria-label="写真の表示切り替え">
         <button
           v-for="(view, index) in views"
           :key="view.label"

@@ -20,6 +20,7 @@ const store = useStore();
 const { categories } = useListingCategories();
 const serverItem = ref(null);
 const detailStatus = ref('loading');
+const numberFormat = new Intl.NumberFormat('ja-JP');
 const suggestedListings = ref([]);
 const suggestionsLoading = ref(false);
 const suggestionLimit = 4;
@@ -57,6 +58,8 @@ const item = computed(() => {
     handoverLabel: listing.handoverMethod === 'shipping' ? '配送' : '直接手渡し',
     shippingFeeLabel: shippingFeeLabel(listing.tradeType, listing.shippingFee),
     seller: listing.sellerName,
+    sellerArea: listing.sellerArea,
+    sellerCompletedTradeCount: listing.sellerCompletedTradeCount,
     sellerAvatarUrl: listing.sellerAvatarUrl,
     images: listing.images,
   };
@@ -154,13 +157,20 @@ function goBack() {
           <ItemDetailSummary :key="'summary-' + item.id" :item="item"/>
           <section class="detail-seller" aria-labelledby="seller-title">
             <h2 id="seller-title"><ItemFactIcon name="seller"/><span>出品者</span></h2>
-            <div class="seller-details">
-              <SellerAvatar class="seller-initial" :name="item.seller" :src="item.sellerAvatarUrl || ''" decorative/>
-              <div>
+            <component :is="item.ownListing ? 'RouterLink' : 'div'" class="seller-details"
+              :to="item.ownListing ? { name: 'member-profile' } : undefined">
+              <SellerAvatar v-if="item.sellerAvatarUrl" class="seller-initial" :name="item.seller" :src="item.sellerAvatarUrl" decorative/>
+              <span v-else class="seller-placeholder" aria-hidden="true"><ItemFactIcon name="seller" :size="20"/></span>
+              <div class="seller-text">
                 <p class="seller-name">{{ item.seller }}</p>
-                <p class="seller-area">{{ item.area }}</p>
+                <p v-if="item.sellerArea" class="seller-area">{{ item.sellerArea }}</p>
               </div>
-            </div>
+              <span v-if="item.ownListing" class="seller-arrow" aria-hidden="true">›</span>
+            </component>
+            <dl v-if="Number.isSafeInteger(item.sellerCompletedTradeCount)" class="seller-trades">
+              <dt>取引完了</dt>
+              <dd>{{ numberFormat.format(item.sellerCompletedTradeCount) }}件</dd>
+            </dl>
           </section>
         </div>
 
@@ -211,6 +221,7 @@ function goBack() {
           <div class="detail-seller">
             <span class="skeleton-seller-heading"/>
             <div class="seller-details"><span class="skeleton-seller-avatar"/><span class="skeleton-seller-name"/></div>
+            <div class="seller-trades"><span class="skeleton-seller-heading"/><span class="skeleton-seller-heading"/></div>
           </div>
         </div>
         <div class="item-description skeleton-description"><span/><span/><span/></div>
@@ -299,25 +310,63 @@ function goBack() {
   align-items: center;
   gap: 6px;
   margin: 0 0 12px;
-  font-size: .95rem;
-  font-weight: 700;
-}
-
-.detail-seller h2 svg {
-  width: 14px;
-  height: 14px;
   color: var(--reloop-muted);
+  font-size: .88rem;
+  font-weight: 500;
 }
 
 .seller-details {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
 }
 
 .seller-details .seller-initial {
   width: 44px;
   height: 44px;
+}
+
+.seller-placeholder {
+  display: grid;
+  flex: 0 0 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e3f1e4;
+  color: var(--reloop-green);
+}
+
+.seller-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.seller-arrow {
+  color: var(--reloop-muted);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.seller-trades {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #e7ede6;
+  color: var(--reloop-muted);
+  font-size: .85rem;
+}
+
+.seller-trades dt {
+  font-weight: 400;
+}
+
+.seller-trades dd {
+  margin: 0;
+  color: var(--reloop-ink);
 }
 
 .seller-area,
