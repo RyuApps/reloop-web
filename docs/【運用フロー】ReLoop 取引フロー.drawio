@@ -1,0 +1,405 @@
+<mxfile host="65bd71144e">
+    <diagram id="gift-in-person-flow" name="取引方法別フロー">
+        <mxGraphModel dx="2394" dy="1184" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2180" pageHeight="2980" background="#FFFFFF" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=middle;align=left;fontSize=30;fontColor=#23473A;strokeColor=none;fillColor=none;" value="&lt;b&gt;01　無償譲渡・直接手渡し&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="52" width="1710" x="52" y="32" as="geometry"/>
+                </mxCell>
+                <mxCell id="publish" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#E9F4ED;strokeColor=#A9C9B6;strokeWidth=1.5;fontColor=#265B43;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#265B43;&quot;&gt;出品者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;出品する&lt;/b&gt;&lt;br&gt;&lt;br&gt;受け渡し先の都道府県・市区町村" vertex="1">
+                    <mxGeometry height="166" width="208" x="52" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="apply" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#EDF3FC;strokeColor=#AEC3E3;strokeWidth=1.5;fontColor=#285385;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#285385;&quot;&gt;申請者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;申し込む&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="166" width="208" x="294" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="next-apply" edge="1" parent="1" source="publish" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="apply" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="approve" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#E9F4ED;strokeColor=#A9C9B6;strokeWidth=1.5;fontColor=#265B43;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#265B43;&quot;&gt;出品者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;申請を承認する&lt;/b&gt;&lt;br&gt;&lt;br&gt;候補日時（1〜3 件）・場所を提示&lt;br&gt;出品を取引中に変更、申請者に通知" vertex="1">
+                    <mxGeometry height="166" width="208" x="946" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="next-approve" edge="1" parent="1" source="decision" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="approve" value="承認">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint y="-15" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="schedule" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#EDF3FC;strokeColor=#AEC3E3;strokeWidth=1.5;fontColor=#285385;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#285385;&quot;&gt;申請者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;日時を確定する&lt;/b&gt;&lt;br&gt;&lt;br&gt;候補を 1 件選択し、出品者に通知" vertex="1">
+                    <mxGeometry height="166" width="208" x="1188" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="next-schedule" edge="1" parent="1" source="approve" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="schedule" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="handover" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#F8F1E4;strokeColor=#D9BF89;strokeWidth=1.5;fontColor=#6D522B;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#6D522B;&quot;&gt;出品者・申請者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;受け渡す&lt;/b&gt;&lt;br&gt;&lt;br&gt;出品者から申請者へアイテムを渡す" vertex="1">
+                    <mxGeometry height="166" width="208" x="1430" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="next-handover" edge="1" parent="1" source="schedule" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="handover" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="receipt" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#EDF3FC;strokeColor=#AEC3E3;strokeWidth=1.5;fontColor=#285385;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#285385;&quot;&gt;申請者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;受け渡し完了を確認&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="166" width="208" x="1672" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="next-receipt" edge="1" parent="1" source="handover" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="receipt" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="completed" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#F1F5F4;strokeColor=#B9CAC5;strokeWidth=1.5;fontColor=#445F56;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#445F56;&quot;&gt;システム&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;取引完了&lt;/b&gt;&lt;br&gt;&lt;br&gt;出品も取引完了に変更&lt;br&gt;出品者に通知" vertex="1">
+                    <mxGeometry height="166" width="208" x="1914" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="next-completed" edge="1" parent="1" source="receipt" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="completed" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pending" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#F8F1E4;strokeColor=#D9BF89;strokeWidth=1.5;fontColor=#6D522B;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#6D522B;&quot;&gt;システム&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;承認待ち&lt;/b&gt;&lt;br&gt;&lt;br&gt;出品者に申請を通知" vertex="1">
+                    <mxGeometry height="166" width="208" x="536" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="next-pending" edge="1" parent="1" source="apply" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="pending" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="decision" parent="1" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFF5DB;strokeColor=#CBAA65;strokeWidth=1.6;fontSize=15;fontColor=#684E24;" value="&lt;b&gt;申請への&lt;br&gt;対応&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="112" width="130" x="778" y="177" as="geometry"/>
+                </mxCell>
+                <mxCell id="pending-decision" edge="1" parent="1" source="pending" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#537A68;" target="decision" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="decline" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=#FBF2EF;strokeColor=#D8B5AA;fontColor=#71483D;strokeWidth=1.4;fontSize=13;align=left;verticalAlign=middle;spacingLeft=11;spacingRight=8;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;出品者が拒否&lt;/b&gt;&lt;br&gt;&lt;br&gt;申請者に通知" vertex="1">
+                    <mxGeometry height="95" width="208" x="946" y="408" as="geometry"/>
+                </mxCell>
+                <mxCell id="decline-done" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=#F1F5F4;strokeColor=#B7C9C0;fontColor=#425B50;strokeWidth=1.4;fontSize=13;align=left;verticalAlign=middle;spacingLeft=11;spacingRight=8;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;拒否で申請終了&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="95" width="208" x="1188" y="408" as="geometry"/>
+                </mxCell>
+                <mxCell id="decision-decline" edge="1" parent="1" source="decision" style="edgeStyle=segmentEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9A6655;strokeWidth=1.8;labelBackgroundColor=#FFFFFF;fontSize=12;fontColor=#71483D;exitX=0.72;exitY=0.78;exitPerimeter=0;entryX=0;entryY=0.5;" target="decline" value="拒否">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="27" y="-15" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="871.6" y="455.5"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="decline-result" edge="1" parent="1" source="decline" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#9A6655;" target="decline-done" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="withdraw" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=#FBF2EF;strokeColor=#D8B5AA;fontColor=#71483D;strokeWidth=1.4;fontSize=13;align=left;verticalAlign=middle;spacingLeft=11;spacingRight=8;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;申請者が撤回&lt;/b&gt;&lt;br&gt;&lt;br&gt;出品者に通知" vertex="1">
+                    <mxGeometry height="95" width="208" x="946" y="540" as="geometry"/>
+                </mxCell>
+                <mxCell id="withdraw-done" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=#F1F5F4;strokeColor=#B7C9C0;fontColor=#425B50;strokeWidth=1.4;fontSize=13;align=left;verticalAlign=middle;spacingLeft=11;spacingRight=8;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;撤回で申請終了&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="95" width="208" x="1188" y="540" as="geometry"/>
+                </mxCell>
+                <mxCell id="decision-withdraw" edge="1" parent="1" source="decision" style="edgeStyle=segmentEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9A6655;strokeWidth=1.8;labelBackgroundColor=#FFFFFF;fontSize=12;fontColor=#71483D;exitX=0.28;exitY=0.78;exitPerimeter=0;entryX=0;entryY=0.5;" target="withdraw" value="撤回">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="27" y="-15" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="814.4" y="587.5"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="withdraw-result" edge="1" parent="1" source="withdraw" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#9A6655;" target="withdraw-done" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-title" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=middle;align=left;fontSize=30;fontColor=#23473A;strokeColor=none;fillColor=none;" value="&lt;b&gt;02　物々交換・直接手渡し&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="52" width="1710" x="52" y="732" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-publish" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#E9F4ED;strokeColor=#A9C9B6;strokeWidth=1.5;fontColor=#265B43;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#265B43;&quot;&gt;出品者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;出品する&lt;/b&gt;&lt;br&gt;&lt;br&gt;受け渡し先の都道府県・市区町村" vertex="1">
+                    <mxGeometry height="166" width="208" x="52" y="850" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-apply" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#EDF3FC;strokeColor=#AEC3E3;strokeWidth=1.5;fontColor=#285385;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#285385;&quot;&gt;申請者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;申し込む&lt;/b&gt;&lt;br&gt;&lt;br&gt;自分の公開中の出品から交換品を選択" vertex="1">
+                    <mxGeometry height="166" width="208" x="294" y="850" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-next-apply" edge="1" parent="1" source="exchange-publish" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="exchange-apply" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-approve" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#E9F4ED;strokeColor=#A9C9B6;strokeWidth=1.5;fontColor=#265B43;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#265B43;&quot;&gt;出品者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;申請を承認する&lt;/b&gt;&lt;br&gt;&lt;br&gt;候補日時（1〜3 件）・場所を提示&lt;br&gt;双方の出品を取引中に変更、申請者に通知" vertex="1">
+                    <mxGeometry height="166" width="208" x="946" y="850" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-next-approve" edge="1" parent="1" source="exchange-decision" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="exchange-approve" value="承認">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint y="-15" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="exchange-schedule" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#EDF3FC;strokeColor=#AEC3E3;strokeWidth=1.5;fontColor=#285385;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#285385;&quot;&gt;申請者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;日時を確定する&lt;/b&gt;&lt;br&gt;&lt;br&gt;候補を 1 件選択し、出品者に通知" vertex="1">
+                    <mxGeometry height="166" width="208" x="1188" y="850" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-next-schedule" edge="1" parent="1" source="exchange-approve" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="exchange-schedule" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-handover" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#F8F1E4;strokeColor=#D9BF89;strokeWidth=1.5;fontColor=#6D522B;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#6D522B;&quot;&gt;出品者・申請者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;アイテムを交換&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="166" width="208" x="1430" y="850" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-next-handover" edge="1" parent="1" source="exchange-schedule" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="exchange-handover" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-receipt" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#EDF3FC;strokeColor=#AEC3E3;strokeWidth=1.5;fontColor=#285385;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#285385;&quot;&gt;申請者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;受け渡し完了を確認&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="166" width="208" x="1672" y="850" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-next-receipt" edge="1" parent="1" source="exchange-handover" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="exchange-receipt" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-completed" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#F1F5F4;strokeColor=#B9CAC5;strokeWidth=1.5;fontColor=#445F56;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#445F56;&quot;&gt;システム&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;取引完了&lt;/b&gt;&lt;br&gt;&lt;br&gt;双方の出品も取引完了に変更&lt;br&gt;出品者に通知" vertex="1">
+                    <mxGeometry height="166" width="208" x="1914" y="850" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-next-completed" edge="1" parent="1" source="exchange-receipt" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="exchange-completed" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-pending" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#F8F1E4;strokeColor=#D9BF89;strokeWidth=1.5;fontColor=#6D522B;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#6D522B;&quot;&gt;システム&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;承認待ち&lt;/b&gt;&lt;br&gt;&lt;br&gt;出品者に申請を通知" vertex="1">
+                    <mxGeometry height="166" width="208" x="536" y="850" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-next-pending" edge="1" parent="1" source="exchange-apply" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="exchange-pending" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-decision" parent="1" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFF5DB;strokeColor=#CBAA65;strokeWidth=1.6;fontSize=15;fontColor=#684E24;" value="&lt;b&gt;申請への&lt;br&gt;対応&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="112" width="130" x="778" y="877" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-pending-decision" edge="1" parent="1" source="exchange-pending" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#537A68;" target="exchange-decision" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-decline" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=#FBF2EF;strokeColor=#D8B5AA;fontColor=#71483D;strokeWidth=1.4;fontSize=13;align=left;verticalAlign=middle;spacingLeft=11;spacingRight=8;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;出品者が拒否&lt;/b&gt;&lt;br&gt;&lt;br&gt;申請者に通知" vertex="1">
+                    <mxGeometry height="95" width="208" x="946" y="1108" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-decline-done" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=#F1F5F4;strokeColor=#B7C9C0;fontColor=#425B50;strokeWidth=1.4;fontSize=13;align=left;verticalAlign=middle;spacingLeft=11;spacingRight=8;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;拒否で申請終了&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="95" width="208" x="1188" y="1108" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-decision-decline" edge="1" parent="1" source="exchange-decision" style="edgeStyle=segmentEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9A6655;strokeWidth=1.8;labelBackgroundColor=#FFFFFF;fontSize=12;fontColor=#71483D;exitX=0.72;exitY=0.78;exitPerimeter=0;entryX=0;entryY=0.5;" target="exchange-decline" value="拒否">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="27" y="-15" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="871.6" y="1155.5"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="exchange-decline-result" edge="1" parent="1" source="exchange-decline" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#9A6655;" target="exchange-decline-done" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-withdraw" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=#FBF2EF;strokeColor=#D8B5AA;fontColor=#71483D;strokeWidth=1.4;fontSize=13;align=left;verticalAlign=middle;spacingLeft=11;spacingRight=8;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;申請者が撤回&lt;/b&gt;&lt;br&gt;&lt;br&gt;出品者に通知" vertex="1">
+                    <mxGeometry height="95" width="208" x="946" y="1240" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-withdraw-done" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=#F1F5F4;strokeColor=#B7C9C0;fontColor=#425B50;strokeWidth=1.4;fontSize=13;align=left;verticalAlign=middle;spacingLeft=11;spacingRight=8;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;撤回で申請終了&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="95" width="208" x="1188" y="1240" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-decision-withdraw" edge="1" parent="1" source="exchange-decision" style="edgeStyle=segmentEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9A6655;strokeWidth=1.8;labelBackgroundColor=#FFFFFF;fontSize=12;fontColor=#71483D;exitX=0.28;exitY=0.78;exitPerimeter=0;entryX=0;entryY=0.5;" target="exchange-withdraw" value="撤回">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="27" y="-15" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="814.4" y="1287.5"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="exchange-withdraw-result" edge="1" parent="1" source="exchange-withdraw" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#9A6655;" target="exchange-withdraw-done" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-title" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=middle;align=left;fontSize=30;fontColor=#23473A;strokeColor=none;fillColor=none;" value="&lt;b&gt;03　無償譲渡・配送&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="52" width="1710" x="52" y="1432" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-publish" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#E9F4ED;strokeColor=#A9C9B6;strokeWidth=1.5;fontColor=#265B43;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#265B43;&quot;&gt;出品者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;出品する&lt;/b&gt;&lt;br&gt;&lt;br&gt;送料負担を選択（元払い／着払い）" vertex="1">
+                    <mxGeometry height="166" width="208" x="52" y="1550" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-apply" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#EDF3FC;strokeColor=#AEC3E3;strokeWidth=1.5;fontColor=#285385;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#285385;&quot;&gt;申請者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;申し込む&lt;/b&gt;&lt;br&gt;&lt;br&gt;自分の受取先住所を入力" vertex="1">
+                    <mxGeometry height="166" width="208" x="294" y="1550" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-next-apply" edge="1" parent="1" source="gift-shipping-publish" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="gift-shipping-apply" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-approve" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#E9F4ED;strokeColor=#A9C9B6;strokeWidth=1.5;fontColor=#265B43;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#265B43;&quot;&gt;出品者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;申請を承認する&lt;/b&gt;&lt;br&gt;&lt;br&gt;出品を取引中に変更&lt;br&gt;申請者に通知" vertex="1">
+                    <mxGeometry height="166" width="208" x="946" y="1550" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-next-approve" edge="1" parent="1" source="gift-shipping-decision" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="gift-shipping-approve" value="承認">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint y="-15" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="gift-shipping-schedule" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#E9F4ED;strokeColor=#A9C9B6;strokeWidth=1.5;fontColor=#265B43;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#265B43;&quot;&gt;出品者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;発送を記録する&lt;/b&gt;&lt;br&gt;&lt;br&gt;荷物を発送し「発送しました」を押す&lt;br&gt;申請者に通知" vertex="1">
+                    <mxGeometry height="166" width="208" x="1188" y="1550" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-next-schedule" edge="1" parent="1" source="gift-shipping-approve" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="gift-shipping-schedule" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-handover" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#EDF3FC;strokeColor=#AEC3E3;strokeWidth=1.5;fontColor=#285385;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#285385;&quot;&gt;申請者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;荷物を受け取る&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="166" width="208" x="1430" y="1550" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-next-handover" edge="1" parent="1" source="gift-shipping-schedule" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="gift-shipping-handover" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-receipt" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#EDF3FC;strokeColor=#AEC3E3;strokeWidth=1.5;fontColor=#285385;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#285385;&quot;&gt;申請者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;受取を確認する&lt;/b&gt;&lt;br&gt;&lt;br&gt;「受け取りました」を押す" vertex="1">
+                    <mxGeometry height="166" width="208" x="1672" y="1550" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-next-receipt" edge="1" parent="1" source="gift-shipping-handover" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="gift-shipping-receipt" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-completed" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#F1F5F4;strokeColor=#B9CAC5;strokeWidth=1.5;fontColor=#445F56;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#445F56;&quot;&gt;システム&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;取引完了&lt;/b&gt;&lt;br&gt;&lt;br&gt;出品も取引完了に変更&lt;br&gt;出品者に通知" vertex="1">
+                    <mxGeometry height="166" width="208" x="1914" y="1550" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-next-completed" edge="1" parent="1" source="gift-shipping-receipt" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="gift-shipping-completed" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-pending" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#F8F1E4;strokeColor=#D9BF89;strokeWidth=1.5;fontColor=#6D522B;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#6D522B;&quot;&gt;システム&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;承認待ち&lt;/b&gt;&lt;br&gt;&lt;br&gt;出品者に通知&lt;br&gt;出品者は申請者の受取先を確認できる" vertex="1">
+                    <mxGeometry height="166" width="208" x="536" y="1550" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-next-pending" edge="1" parent="1" source="gift-shipping-apply" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="gift-shipping-pending" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-decision" parent="1" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFF5DB;strokeColor=#CBAA65;strokeWidth=1.6;fontSize=15;fontColor=#684E24;" value="&lt;b&gt;申請への&lt;br&gt;対応&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="112" width="130" x="778" y="1577" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-pending-decision" edge="1" parent="1" source="gift-shipping-pending" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#537A68;" target="gift-shipping-decision" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-decline" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=#FBF2EF;strokeColor=#D8B5AA;fontColor=#71483D;strokeWidth=1.4;fontSize=13;align=left;verticalAlign=middle;spacingLeft=11;spacingRight=8;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;出品者が拒否&lt;/b&gt;&lt;br&gt;&lt;br&gt;申請者に通知" vertex="1">
+                    <mxGeometry height="95" width="208" x="946" y="1808" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-decline-done" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=#F1F5F4;strokeColor=#B7C9C0;fontColor=#425B50;strokeWidth=1.4;fontSize=13;align=left;verticalAlign=middle;spacingLeft=11;spacingRight=8;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;拒否で申請終了&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="95" width="208" x="1188" y="1808" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-decision-decline" edge="1" parent="1" source="gift-shipping-decision" style="edgeStyle=segmentEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9A6655;strokeWidth=1.8;labelBackgroundColor=#FFFFFF;fontSize=12;fontColor=#71483D;exitX=0.72;exitY=0.78;exitPerimeter=0;entryX=0;entryY=0.5;" target="gift-shipping-decline" value="拒否">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="27" y="-15" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="871.6" y="1855.5"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="gift-shipping-decline-result" edge="1" parent="1" source="gift-shipping-decline" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#9A6655;" target="gift-shipping-decline-done" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-withdraw" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=#FBF2EF;strokeColor=#D8B5AA;fontColor=#71483D;strokeWidth=1.4;fontSize=13;align=left;verticalAlign=middle;spacingLeft=11;spacingRight=8;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;申請者が撤回&lt;/b&gt;&lt;br&gt;&lt;br&gt;出品者に通知" vertex="1">
+                    <mxGeometry height="95" width="208" x="946" y="1940" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-withdraw-done" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=#F1F5F4;strokeColor=#B7C9C0;fontColor=#425B50;strokeWidth=1.4;fontSize=13;align=left;verticalAlign=middle;spacingLeft=11;spacingRight=8;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;撤回で申請終了&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="95" width="208" x="1188" y="1940" as="geometry"/>
+                </mxCell>
+                <mxCell id="gift-shipping-decision-withdraw" edge="1" parent="1" source="gift-shipping-decision" style="edgeStyle=segmentEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9A6655;strokeWidth=1.8;labelBackgroundColor=#FFFFFF;fontSize=12;fontColor=#71483D;exitX=0.28;exitY=0.78;exitPerimeter=0;entryX=0;entryY=0.5;" target="gift-shipping-withdraw" value="撤回">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="27" y="-15" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="814.4" y="1987.5"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="gift-shipping-withdraw-result" edge="1" parent="1" source="gift-shipping-withdraw" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#9A6655;" target="gift-shipping-withdraw-done" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-title" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=middle;align=left;fontSize=30;fontColor=#23473A;strokeColor=none;fillColor=none;" value="&lt;b&gt;04　物々交換・配送&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="52" width="1710" x="52" y="2132" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-publish" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#E9F4ED;strokeColor=#A9C9B6;strokeWidth=1.5;fontColor=#265B43;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#265B43;&quot;&gt;出品者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;出品する&lt;/b&gt;&lt;br&gt;&lt;br&gt;送料負担を選択&lt;br&gt;元払い／着払い／双方元払い／双方着払い" vertex="1">
+                    <mxGeometry height="166" width="208" x="52" y="2250" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-apply" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#EDF3FC;strokeColor=#AEC3E3;strokeWidth=1.5;fontColor=#285385;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#285385;&quot;&gt;申請者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;申し込む&lt;/b&gt;&lt;br&gt;&lt;br&gt;自分の公開中の出品から交換品を選択&lt;br&gt;自分の受取先住所を入力" vertex="1">
+                    <mxGeometry height="166" width="208" x="294" y="2250" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-next-apply" edge="1" parent="1" source="exchange-shipping-publish" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="exchange-shipping-apply" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-pending" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#F8F1E4;strokeColor=#D9BF89;strokeWidth=1.5;fontColor=#6D522B;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#6D522B;&quot;&gt;システム&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;承認待ち&lt;/b&gt;&lt;br&gt;&lt;br&gt;出品者に通知&lt;br&gt;出品者は申請者の受取先を確認できる" vertex="1">
+                    <mxGeometry height="166" width="208" x="536" y="2250" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-next-pending" edge="1" parent="1" source="exchange-shipping-apply" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="exchange-shipping-pending" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-decision" parent="1" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFF5DB;strokeColor=#CBAA65;strokeWidth=1.6;fontSize=15;fontColor=#684E24;" value="&lt;b&gt;申請への&lt;br&gt;対応&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="112" width="130" x="778" y="2277" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-pending-decision" edge="1" parent="1" source="exchange-shipping-pending" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#537A68;" target="exchange-shipping-decision" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-approve" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#E9F4ED;strokeColor=#A9C9B6;strokeWidth=1.5;fontColor=#265B43;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#265B43;&quot;&gt;出品者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;申請を承認する&lt;/b&gt;&lt;br&gt;&lt;br&gt;出品者の受取先住所を入力&lt;br&gt;双方の出品を取引中に変更、申請者に通知" vertex="1">
+                    <mxGeometry height="166" width="208" x="946" y="2250" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-next-approve" edge="1" parent="1" source="exchange-shipping-decision" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="exchange-shipping-approve" value="承認">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint y="-15" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="exchange-shipping-decline" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=#FBF2EF;strokeColor=#D8B5AA;fontColor=#71483D;strokeWidth=1.4;fontSize=13;align=left;verticalAlign=middle;spacingLeft=11;spacingRight=8;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;出品者が拒否&lt;/b&gt;&lt;br&gt;&lt;br&gt;申請者に通知" vertex="1">
+                    <mxGeometry height="95" width="208" x="946" y="2658" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-decline-done" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=#F1F5F4;strokeColor=#B7C9C0;fontColor=#425B50;strokeWidth=1.4;fontSize=13;align=left;verticalAlign=middle;spacingLeft=11;spacingRight=8;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;拒否で申請終了&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="95" width="208" x="1188" y="2658" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-decision-decline" edge="1" parent="1" source="exchange-shipping-decision" style="edgeStyle=segmentEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9A6655;strokeWidth=1.8;labelBackgroundColor=#FFFFFF;fontSize=12;fontColor=#71483D;exitX=0.72;exitY=0.78;exitPerimeter=0;entryX=0;entryY=0.5;" target="exchange-shipping-decline" value="拒否">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="27" y="-15" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="871.6" y="2705.5"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="exchange-shipping-decline-result" edge="1" parent="1" source="exchange-shipping-decline" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#9A6655;" target="exchange-shipping-decline-done" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-withdraw" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=#FBF2EF;strokeColor=#D8B5AA;fontColor=#71483D;strokeWidth=1.4;fontSize=13;align=left;verticalAlign=middle;spacingLeft=11;spacingRight=8;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;申請者が撤回&lt;/b&gt;&lt;br&gt;&lt;br&gt;出品者に通知" vertex="1">
+                    <mxGeometry height="95" width="208" x="946" y="2790" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-withdraw-done" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=#F1F5F4;strokeColor=#B7C9C0;fontColor=#425B50;strokeWidth=1.4;fontSize=13;align=left;verticalAlign=middle;spacingLeft=11;spacingRight=8;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;撤回で申請終了&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="95" width="208" x="1188" y="2790" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-decision-withdraw" edge="1" parent="1" source="exchange-shipping-decision" style="edgeStyle=segmentEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9A6655;strokeWidth=1.8;labelBackgroundColor=#FFFFFF;fontSize=12;fontColor=#71483D;exitX=0.28;exitY=0.78;exitPerimeter=0;entryX=0;entryY=0.5;" target="exchange-shipping-withdraw" value="撤回">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="27" y="-15" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="814.4" y="2837.5"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="exchange-shipping-withdraw-result" edge="1" parent="1" source="exchange-shipping-withdraw" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#9A6655;" target="exchange-shipping-withdraw-done" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-seller-dispatch" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#E9F4ED;strokeColor=#A9C9B6;strokeWidth=1.5;fontColor=#265B43;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#265B43;&quot;&gt;出品者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;出品者の荷物を発送&lt;/b&gt;&lt;br&gt;&lt;br&gt;出品者が「発送しました」を押す&lt;br&gt;申請者に通知" vertex="1">
+                    <mxGeometry height="166" width="208" x="1188" y="2190" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-applicant-receive" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#EDF3FC;strokeColor=#AEC3E3;strokeWidth=1.5;fontColor=#285385;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#285385;&quot;&gt;申請者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;出品者の荷物を受取&lt;/b&gt;&lt;br&gt;&lt;br&gt;申請者が「受け取りました」を押す" vertex="1">
+                    <mxGeometry height="166" width="208" x="1430" y="2190" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-applicant-dispatch" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#EDF3FC;strokeColor=#AEC3E3;strokeWidth=1.5;fontColor=#285385;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#285385;&quot;&gt;申請者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;交換品を発送&lt;/b&gt;&lt;br&gt;&lt;br&gt;申請者が「発送しました」を押す&lt;br&gt;出品者に通知" vertex="1">
+                    <mxGeometry height="166" width="208" x="1188" y="2400" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-seller-receive" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#E9F4ED;strokeColor=#A9C9B6;strokeWidth=1.5;fontColor=#265B43;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#265B43;&quot;&gt;出品者&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;交換品を受取&lt;/b&gt;&lt;br&gt;&lt;br&gt;出品者が「受け取りました」を押す" vertex="1">
+                    <mxGeometry height="166" width="208" x="1430" y="2400" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-completed" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=17;html=1;whiteSpace=wrap;fillColor=#F1F5F4;strokeColor=#B9CAC5;strokeWidth=1.5;fontColor=#445F56;fontSize=13;align=left;verticalAlign=top;spacingTop=13;spacingLeft=12;spacingRight=10;" value="&lt;span style=&quot;font-size:12px;font-weight:bold;color:#445F56;&quot;&gt;システム&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size:19px;&quot;&gt;取引完了&lt;/b&gt;&lt;br&gt;&lt;br&gt;取引・双方の出品を完了に更新&lt;br&gt;最後の受取確認の相手に通知" vertex="1">
+                    <mxGeometry height="166" width="208" x="1914" y="2295" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-received-both" parent="1" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#E9F4ED;strokeColor=#A9C9B6;strokeWidth=1.6;fontSize=15;fontColor=#265B43;" value="&lt;b&gt;双方の&lt;br&gt;受取確認&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="118" width="130" x="1711" y="2319" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-approved-seller" edge="1" parent="1" source="exchange-shipping-approve" style="edgeStyle=segmentEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=1.8;labelBackgroundColor=#FFFFFF;fontColor=#445F56;fontSize=12;exitX=1;exitY=0.3;entryX=0;entryY=0.5;" target="exchange-shipping-seller-dispatch" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1170" y="2300"/>
+                            <mxPoint x="1170" y="2273"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="exchange-shipping-approved-applicant" edge="1" parent="1" source="exchange-shipping-approve" style="edgeStyle=segmentEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=1.8;labelBackgroundColor=#FFFFFF;fontColor=#445F56;fontSize=12;exitX=1;exitY=0.72;entryX=0;entryY=0.5;" target="exchange-shipping-applicant-dispatch" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1170" y="2369.5"/>
+                            <mxPoint x="1170" y="2483"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="exchange-shipping-seller-to-applicant" edge="1" parent="1" source="exchange-shipping-seller-dispatch" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=1.8;labelBackgroundColor=#FFFFFF;fontColor=#445F56;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="exchange-shipping-applicant-receive" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-applicant-to-seller" edge="1" parent="1" source="exchange-shipping-applicant-dispatch" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=1.8;labelBackgroundColor=#FFFFFF;fontColor=#445F56;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="exchange-shipping-seller-receive" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="exchange-shipping-join-seller" edge="1" parent="1" source="exchange-shipping-applicant-receive" style="edgeStyle=segmentEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=1.8;labelBackgroundColor=#FFFFFF;fontColor=#445F56;fontSize=12;exitX=1;exitY=0.5;entryX=0.5;entryY=0;entryPerimeter=0;" target="exchange-shipping-received-both" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1776" y="2273"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="exchange-shipping-join-applicant" edge="1" parent="1" source="exchange-shipping-seller-receive" style="edgeStyle=segmentEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=1.8;labelBackgroundColor=#FFFFFF;fontColor=#445F56;fontSize=12;exitX=1;exitY=0.5;entryX=0.5;entryY=1;entryPerimeter=0;" target="exchange-shipping-received-both" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1776" y="2483"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="exchange-shipping-finish" edge="1" parent="1" source="exchange-shipping-received-both" style="noEdgeStyle=1;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#537A68;strokeWidth=1.8;labelBackgroundColor=#FFFFFF;fontColor=#445F56;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="exchange-shipping-completed" value="両方完了">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint y="-14" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
