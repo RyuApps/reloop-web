@@ -4,9 +4,13 @@ defineEmits(['retry']);
 </script>
 
 <template>
-  <div v-if="status === 'loading' || status === 'error'" class="category-status">
-    <span role="status">{{ status === 'loading' ? 'カテゴリーを読み込み中…' : 'カテゴリーを読み込めませんでした。' }}</span>
-    <button v-if="status === 'error'" type="button" @click="$emit('retry')">再読み込み</button>
+  <div v-if="status === 'loading'" class="category-status">
+    <span class="visually-hidden" role="status">カテゴリーを読み込み中…</span>
+    <span class="category-skeleton" aria-hidden="true"/>
+  </div>
+  <div v-else-if="status === 'error'" class="category-status">
+    <span role="status">カテゴリーを読み込めませんでした。</span>
+    <button type="button" @click="$emit('retry')">再読み込み</button>
   </div>
 </template>
 
@@ -18,6 +22,14 @@ defineEmits(['retry']);
   gap: 8px;
   color: var(--reloop-muted);
   font-size: .86rem;
+}
+
+.category-skeleton {
+  display: block;
+  width: min(150px, 100%);
+  height: 14px;
+  border-radius: 6px;
+  background: #e8efe7;
 }
 
 button {

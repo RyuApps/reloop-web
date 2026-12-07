@@ -135,6 +135,7 @@ onBeforeUnmount(() => { requestVersion++; });
       <ItemListingGrid
         v-else-if="!favoritesOnly || favorites.status !== 'error'"
         :items="visibleItems"
+        two-loading-rows
         :loading="favoritesOnly ? favorites.status === 'loading' : homeStatus === 'loading'"
       />
     </section>

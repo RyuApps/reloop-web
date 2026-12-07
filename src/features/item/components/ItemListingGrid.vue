@@ -7,6 +7,7 @@ import ItemListingCard from './ItemListingCard.vue';
 defineProps({
   items: { type: Array, required: true },
   loading: { type: Boolean, default: false },
+  twoLoadingRows: { type: Boolean, default: false },
 });
 
 const store = useStore();
@@ -31,8 +32,8 @@ function toggleFavorite(item) {
   </div>
   <template v-else-if="loading">
     <span class="visually-hidden" role="status">アイテムを読み込み中…</span>
-    <div class="listing-grid" aria-hidden="true">
-      <div v-for="card in 4" :key="card" class="listing-placeholder">
+    <div class="listing-grid" :class="{ 'two-loading-rows': twoLoadingRows }" aria-hidden="true">
+      <div v-for="card in (twoLoadingRows ? 8 : 4)" :key="card" class="listing-placeholder">
         <span class="placeholder-image"/>
         <span class="placeholder-title"/>
         <span class="placeholder-area"/>
@@ -89,12 +90,20 @@ function toggleFavorite(item) {
   .listing-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  .two-loading-rows > :nth-child(n + 7) {
+    display: none;
+  }
 }
 
 @media (max-width: 760px) {
   .listing-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+  }
+
+  .two-loading-rows > :nth-child(n + 5) {
+    display: none;
   }
 }
 </style>
