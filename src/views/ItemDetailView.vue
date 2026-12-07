@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useStore } from 'vuex';
 import { useRoute, useRouter } from 'vue-router';
 
+import { itemTransactionsApi } from '../api/itemTransactions';
 import { itemsApi } from '../api/items';
 import ItemDetailGallery from '../features/item/components/ItemDetailGallery.vue';
 import ItemDetailSummary from '../features/item/components/ItemDetailSummary.vue';
@@ -22,6 +23,7 @@ const route = useRoute();
 const router = useRouter();
 const store = useStore();
 const { categories } = useListingCategories();
+const transactionUid = computed(() => typeof route.query.transaction === 'string' ? route.query.transaction : '');
 const serverItem = ref(null);
 const detailStatus = ref('loading');
 const numberFormat = new Intl.NumberFormat('ja-JP');
@@ -44,9 +46,10 @@ const item = computed(() => {
   const [cover] = listing.images || [];
   return {
     id: listing.uid,
-    publishedItem: { ...listing, coverUrl: cover && cover.url },
+    publishedItem: listing.published !== false ? { ...listing, coverUrl: cover && cover.url } : null,
     name: listing.title,
     ownListing: listing.ownListing,
+    canContactSeller: listing.canContactSeller,
     sellerUid: listing.sellerUid,
     publishedAt: listing.publishedAt,
     viewCount: listing.viewCount,
@@ -101,8 +104,9 @@ async function loadDetail() {
   const version = ++detailVersion;
   const expectedUid = store.state.auth.firebaseUid;
   const uid = route.params.id;
+  const tradeUid = transactionUid.value;
   const isCurrentRequest = () => version === detailVersion && uid === route.params.id
-    && expectedUid === store.state.auth.firebaseUid;
+    && tradeUid === transactionUid.value && expectedUid === store.state.auth.firebaseUid;
   serverItem.value = null;
   suggestedListings.value = [];
   suggestionsLoading.value = false;
@@ -110,11 +114,13 @@ async function loadDetail() {
 
   detailStatus.value = 'loading';
   try {
-    const result = await itemsApi.getPublished(uid, expectedUid);
+    const result = tradeUid
+      ? await itemTransactionsApi.getItemDetail(tradeUid, uid, expectedUid)
+      : await itemsApi.getPublished(uid, expectedUid);
     if (!isCurrentRequest()) return;
     serverItem.value = result;
     detailStatus.value = 'loaded';
-    loadSuggestions(result, expectedUid, isCurrentRequest);
+    if (result.published !== false) loadSuggestions(result, expectedUid, isCurrentRequest);
   } catch (error) {
     if (isCurrentRequest()) {
       if (error.status === 404) detailStatus.value = 'missing';
@@ -123,7 +129,7 @@ async function loadDetail() {
   }
 }
 
-watch([() => route.params.id, () => store.state.auth.firebaseUid], loadDetail, { immediate: true });
+watch([() => route.params.id, transactionUid, () => store.state.auth.firebaseUid], loadDetail, { immediate: true });
 onBeforeUnmount(() => { detailVersion++; });
 
 const backPageLabels = {
@@ -152,6 +158,7 @@ const previousPage = computed(() => {
 
 function goBack() {
   if (previousPage.value) router.back();
+  else if (transactionUid.value) router.push({ name: 'transaction-detail', params: { id: transactionUid.value } });
   else router.push({ name: 'item-search' });
 }
 </script>
@@ -159,7 +166,7 @@ function goBack() {
 <template>
   <div class="item-detail">
     <button class="back-link" type="button" @click="goBack">
-      <span aria-hidden="true">←</span> {{ previousPage || 'アイテムを探す' }}
+      <span aria-hidden="true">←</span> {{ previousPage || (transactionUid ? '取引詳細' : 'アイテムを探す') }}
     </button>
 
     <template v-if="item">

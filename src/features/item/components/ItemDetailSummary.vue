@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 
 import ContactMemberDialog from '../../message/components/ContactMemberDialog.vue';
@@ -13,6 +14,7 @@ import { usePageLoadError } from '../../../router/usePageLoadError';
 const { retryFilters } = usePageLoadError();
 const props = defineProps({ item: { type: Object, required: true } });
 const store = useStore();
+const router = useRouter();
 const now = ref(Date.now());
 let timeRefresh;
 onMounted(() => {
@@ -60,7 +62,8 @@ async function toggleFavorite() {
 }
 const applicationOpen = ref(Boolean(retryFilters && retryFilters.dialog === 'application'
   && props.item.publishedItem && props.item.ownListing === false));
-const canContact = computed(() => props.item.publishedItem && props.item.ownListing === false && Boolean(props.item.sellerUid));
+const canContact = computed(() => props.item.canContactSeller !== false
+  && props.item.ownListing === false && Boolean(props.item.sellerUid));
 const contactOpen = ref(Boolean(retryFilters && retryFilters.dialog === 'contact'));
 const contactDraft = ref('');
 const contactButton = ref(null);
@@ -89,7 +92,8 @@ const shareError = ref('');
 async function shareItem() {
   shareError.value = '';
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    const { href } = router.resolve({ name: 'item-detail', params: { id: props.item.id } });
+    await navigator.clipboard.writeText(new URL(href, window.location.origin).href);
   } catch {
     shareError.value = 'リンクをコピーできませんでした。';
   }
@@ -166,7 +170,7 @@ async function shareItem() {
       :partner-uid="item.sellerUid" :partner-name="item.seller" :partner-avatar-url="item.sellerAvatarUrl || ''"
       @close="closeContact"/>
 
-    <div class="secondary-actions">
+    <div v-if="item.publishedItem" class="secondary-actions">
       <button
         type="button"
         :aria-pressed="favorite"

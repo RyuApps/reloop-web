@@ -41,7 +41,7 @@ export function itemTransactionView(entry) {
       category: entry.offeredItemCategory,
       condition: entry.offeredItemCondition,
       imageUrl: entry.offeredItemCoverUrl,
-      published: Boolean(entry.offeredItemUid) && entry.offeredItemStatus === 'published',
+      status: entry.offeredItemStatus,
     } : null,
     applicationMessage: entry.applicationMessage,
     handoverMethod: entry.handoverMethod,
@@ -56,7 +56,7 @@ export function itemTransactionView(entry) {
       area: entry.itemArea,
       type: entry.tradeType,
       imageUrl: entry.coverUrl,
-      published: entry.itemStatus === 'published',
+      status: entry.itemStatus,
     },
   };
 }

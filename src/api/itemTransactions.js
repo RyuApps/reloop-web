@@ -52,6 +52,12 @@ export const itemTransactionsApi = {
     });
   },
 
+  getItemDetail(uid, itemUid, expectedUid) {
+    return request(`/api/transactions/${encodeURIComponent(uid)}/items/${encodeURIComponent(itemUid)}`, {
+      authenticated: true, expectedUid,
+    });
+  },
+
   getDetail(uid, expectedUid) {
     return request(`/api/transactions/${encodeURIComponent(uid)}`, { authenticated: true, expectedUid });
   },
