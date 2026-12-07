@@ -22,21 +22,7 @@ function step(delta) {
 </script>
 
 <template>
-  <figure class="detail-gallery" :class="{ 'single-image': views.length === 1 }">
-    <div v-if="views.length > 1" class="gallery-thumbnails" role="group" aria-label="写真の表示切り替え">
-      <button
-        v-for="(view, index) in views"
-        :key="view.label"
-        type="button"
-        :aria-label="view.label"
-        :aria-pressed="selectedIndex === index"
-        @click="selectedIndex = index"
-      >
-        <span class="thumbnail-crop">
-          <ItemPhoto :item="view.photo"/>
-        </span>
-      </button>
-    </div>
+  <figure class="detail-gallery">
     <div class="gallery-main">
       <div class="gallery-stage">
         <ItemPhoto :item="selectedView.photo" :alt="item.name + 'の写真（' + selectedView.label + '）'"/>
@@ -61,6 +47,20 @@ function step(delta) {
           />
         </div>
       </div>
+      <div v-if="views.length > 1" class="gallery-thumbnails" role="group" aria-label="写真の表示切り替え">
+        <button
+          v-for="(view, index) in views"
+          :key="view.label"
+          type="button"
+          :aria-label="view.label"
+          :aria-pressed="selectedIndex === index"
+          @click="selectedIndex = index"
+        >
+          <span class="thumbnail-crop">
+            <ItemPhoto :item="view.photo"/>
+          </span>
+        </button>
+      </div>
     </div>
   </figure>
 </template>
@@ -68,9 +68,6 @@ function step(delta) {
 <style scoped>
 .detail-gallery {
   display: grid;
-  grid-template-columns: clamp(36px, 4.4vw, 54px) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(7px, 1vw, 12px);
   min-width: 0;
   margin: 0;
   padding: clamp(8px, 1vw, 12px);
@@ -78,12 +75,8 @@ function step(delta) {
   background: #fff;
 }
 
-.detail-gallery.single-image {
-  grid-template-columns: minmax(0, 1fr);
-}
-
 .gallery-main {
-  width: min(100%, 480px);
+  width: min(100%, var(--detail-gallery-size, 400px));
   min-width: 0;
   justify-self: center;
 }
@@ -161,15 +154,15 @@ function step(delta) {
 }
 
 .gallery-thumbnails {
-  position: relative;
-  inset-inline-start: 18px;
-  display: grid;
+  display: flex;
+  justify-content: center;
   gap: clamp(3px, .6vw, 7px);
+  margin-top: 10px;
 }
 
 .gallery-thumbnails button {
   display: block;
-  width: 100%;
+  width: 54px;
   min-width: 0;
   padding: 2px;
   border: 1px solid transparent;

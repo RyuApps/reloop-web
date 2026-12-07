@@ -1,28 +1,35 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useStore } from 'vuex';
 
 import ItemApplicationDialog from './ItemApplicationDialog.vue';
 import ItemFactIcon from './ItemFactIcon.vue';
 import ItemReportDialog from './ItemReportDialog.vue';
 import ItemFavoriteIcon from './ItemFavoriteIcon.vue';
-import SellerAvatar from './SellerAvatar.vue';
 
 const props = defineProps({ item: { type: Object, required: true } });
 const store = useStore();
-const publishedAtFormat = new Intl.DateTimeFormat('ja-JP', {
-  timeZone: 'Asia/Tokyo',
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
+const now = ref(Date.now());
+let timeRefresh;
+onMounted(() => {
+  timeRefresh = window.setInterval(() => { now.value = Date.now(); }, 30000);
 });
+onUnmounted(() => window.clearInterval(timeRefresh));
+
 const publishedAt = computed(() => {
-  if (!props.item.publishedAt) return '';
+  if (!props.item.publishedAt) return null;
   const date = new Date(props.item.publishedAt);
-  return Number.isNaN(date.getTime()) ? '' : publishedAtFormat.format(date);
+  if (!Number.isFinite(date.getTime())) return null;
+
+  const minutes = Math.floor((now.value - date.getTime()) / 60000);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  let relative = 'たった今';
+  if (days > 0) relative = `${days}日前`;
+  else if (hours > 0) relative = `${hours}時間前`;
+  else if (minutes > 0) relative = `${minutes}分前`;
+
+  return relative;
 });
 const isExchange = computed(() => props.item.type === 'exchange');
 const canReport = computed(() => {
@@ -34,8 +41,18 @@ const canReport = computed(() => {
 const favorites = computed(() => store.state.favorites);
 const favorite = computed(() => favorites.value.items.some(({ uid }) => uid === props.item.id));
 
-function toggleFavorite() {
-  if (props.item.publishedItem) store.dispatch('favorites/toggle', props.item.publishedItem);
+const numberFormat = new Intl.NumberFormat('ja-JP');
+const favoriteCountAdjustment = ref(0);
+const viewCountLabel = computed(() => Number.isSafeInteger(props.item.viewCount)
+  ? numberFormat.format(props.item.viewCount) : '');
+const favoriteCountLabel = computed(() => Number.isSafeInteger(props.item.favoriteCount)
+  ? numberFormat.format(Math.max(0, props.item.favoriteCount + favoriteCountAdjustment.value)) : '');
+
+async function toggleFavorite() {
+  if (!props.item.publishedItem) return;
+  const wasFavorite = favorite.value;
+  await store.dispatch('favorites/toggle', props.item.publishedItem);
+  if (favorite.value !== wasFavorite) favoriteCountAdjustment.value += favorite.value ? 1 : -1;
 }
 const applicationOpen = ref(false);
 const reportOpen = ref(false);
@@ -67,13 +84,22 @@ async function shareItem() {
   <div class="detail-copy">
     <div class="item-status">
       <span class="trade-tag" :class="{ exchange: isExchange }">{{ isExchange ? '物々交換' : '無償譲渡' }}</span>
-      <span class="available">受付中</span>
     </div>
     <h1 id="item-title">{{ item.name }}</h1>
-    <p v-if="publishedAt" class="published-at">
-      <ItemFactIcon name="clock"/>
-      <span><time :datetime="item.publishedAt">{{ publishedAt }}</time>に出品</span>
-    </p>
+    <div v-if="publishedAt || viewCountLabel || favoriteCountLabel" class="listing-meta">
+      <span v-if="publishedAt" class="listing-meta-item">
+        <ItemFactIcon name="clock"/>
+        <span><time :datetime="item.publishedAt">{{ publishedAt }}</time>に出品</span>
+      </span>
+      <span v-if="viewCountLabel" class="listing-meta-item">
+        <ItemFactIcon name="views"/>
+        <span><span class="visually-hidden">閲覧数 </span>{{ viewCountLabel }}</span>
+      </span>
+      <span v-if="favoriteCountLabel" class="listing-meta-item">
+        <ItemFavoriteIcon :size="16"/>
+        <span><span class="visually-hidden">お気に入り数 </span>{{ favoriteCountLabel }}</span>
+      </span>
+    </div>
 
     <dl class="item-facts">
       <div>
@@ -134,17 +160,6 @@ async function shareItem() {
     </div>
     <p v-if="shareNotice" class="action-notice" role="status">{{ shareNotice }}</p>
 
-    <section class="seller" aria-labelledby="seller-title">
-      <h2 id="seller-title"><ItemFactIcon name="seller"/><span>出品者</span></h2>
-      <div class="seller-details">
-        <SellerAvatar class="seller-initial" :name="item.seller" :src="item.sellerAvatarUrl || ''" decorative/>
-        <div>
-          <p class="seller-name">{{ item.seller }}</p>
-          <p class="seller-area">{{ item.area }}</p>
-        </div>
-      </div>
-    </section>
-
     <div v-if="canReport" class="report-action">
       <p v-if="reported" role="status">通報を受け付けました。</p>
       <button v-else type="button" @click="reportOpen = true">このアイテムを通報する</button>
@@ -183,22 +198,6 @@ async function shareItem() {
   color: #63461d;
 }
 
-.available {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #4f7254;
-  font-size: .83rem;
-}
-
-.available::before {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #729771;
-  content: '';
-}
-
 h1 {
   margin: 0 0 12px;
   font-size: clamp(1.3rem, 1.85vw, 1.75rem);
@@ -206,21 +205,24 @@ h1 {
   overflow-wrap: anywhere;
 }
 
-.published-at,
-.seller h2 {
+.listing-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-}
-
-.published-at {
+  gap: 5px 12px;
   margin: -6px 0 12px;
   color: var(--reloop-muted);
   font-size: .83rem;
 }
 
-.item-facts,
-.seller {
+.listing-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.item-facts {
   border-top: 1px solid #e7ede6;
 }
 
@@ -307,39 +309,6 @@ dd {
   font-size: .85rem;
 }
 
-.seller {
-  margin-top: 12px;
-  padding: 10px 0 0;
-}
-
-.seller h2 {
-  margin: 0 0 12px;
-  color: var(--reloop-muted);
-  font-size: .83rem;
-  font-weight: 500;
-}
-
-.seller-details {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.seller-details .seller-initial {
-  width: 44px;
-  height: 44px;
-}
-
-.seller-area,
-.seller-name {
-  margin: 0;
-}
-
-.seller-area {
-  color: var(--reloop-muted);
-  font-size: .8rem;
-}
-
 .report-action {
   display: flex;
   justify-content: flex-end;
@@ -363,7 +332,4 @@ dd {
   color: var(--reloop-green);
 }
 
-.seller-name {
-  font-weight: 700;
-}
 </style>

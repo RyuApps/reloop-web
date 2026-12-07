@@ -6,8 +6,12 @@ import { useRoute, useRouter } from 'vue-router';
 import { itemsApi } from '../api/items';
 import ItemDetailGallery from '../features/item/components/ItemDetailGallery.vue';
 import ItemDetailSummary from '../features/item/components/ItemDetailSummary.vue';
+import ItemListingGrid from '../features/item/components/ItemListingGrid.vue';
+import ItemFactIcon from '../features/item/components/ItemFactIcon.vue';
+import SellerAvatar from '../features/item/components/SellerAvatar.vue';
 import { shippingFeeLabel } from '../features/item/listingHandover';
 import { listingConditions } from '../features/item/listingOptions';
+import { publishedListingCard } from '../features/item/publishedListingCard';
 import { useListingCategories } from '../features/item/useListingCategories';
 
 const route = useRoute();
@@ -16,6 +20,11 @@ const store = useStore();
 const { categories } = useListingCategories();
 const serverItem = ref(null);
 const detailStatus = ref('loading');
+const suggestedListings = ref([]);
+const suggestionsLoading = ref(false);
+const suggestionLimit = 4;
+const categoryLabels = computed(() => new Map(categories.value.map(({ id, label }) => [id, label])));
+const suggestions = computed(() => suggestedListings.value.map((listing) => publishedListingCard(listing, categoryLabels.value)));
 let detailVersion = 0;
 
 function readLabel(options, code) {
@@ -35,6 +44,8 @@ const item = computed(() => {
     ownListing: listing.ownListing,
     sellerUid: listing.sellerUid,
     publishedAt: listing.publishedAt,
+    viewCount: listing.viewCount,
+    favoriteCount: listing.favoriteCount,
     category: readLabel(categories.value, listing.category),
     condition: readLabel(listingConditions, listing.condition),
     type: listing.tradeType,
@@ -51,6 +62,33 @@ const item = computed(() => {
   };
 });
 
+async function loadSuggestions(listing, expectedUid, isCurrentRequest) {
+  suggestionsLoading.value = true;
+  const filters = { order: 'newest', page: '1' };
+
+  try {
+    const related = await itemsApi.searchPublished({ ...filters, category: listing.category }, expectedUid);
+    if (!isCurrentRequest()) return;
+    suggestedListings.value = related.items.filter(({ uid }) => uid !== listing.uid).slice(0, suggestionLimit);
+  } catch {
+    if (!isCurrentRequest()) return;
+  }
+
+  try {
+    if (suggestedListings.value.length < suggestionLimit) {
+      const recent = await itemsApi.searchPublished(filters, expectedUid);
+      if (!isCurrentRequest()) return;
+      const excluded = new Set([listing.uid, ...suggestedListings.value.map(({ uid }) => uid)]);
+      const additional = recent.items.filter(({ uid }) => !excluded.has(uid));
+      suggestedListings.value = [...suggestedListings.value, ...additional].slice(0, suggestionLimit);
+    }
+  } catch {
+    // 取得済みの同じカテゴリーの出品を表示する。
+  } finally {
+    if (isCurrentRequest()) suggestionsLoading.value = false;
+  }
+}
+
 async function loadDetail() {
   const version = ++detailVersion;
   const expectedUid = store.state.auth.firebaseUid;
@@ -58,6 +96,8 @@ async function loadDetail() {
   const isCurrentRequest = () => version === detailVersion && uid === route.params.id
     && expectedUid === store.state.auth.firebaseUid;
   serverItem.value = null;
+  suggestedListings.value = [];
+  suggestionsLoading.value = false;
   if (!expectedUid || !uid) return;
 
   detailStatus.value = 'loading';
@@ -66,6 +106,7 @@ async function loadDetail() {
     if (!isCurrentRequest()) return;
     serverItem.value = result;
     detailStatus.value = 'loaded';
+    loadSuggestions(result, expectedUid, isCurrentRequest);
   } catch (error) {
     if (isCurrentRequest()) {
       detailStatus.value = error.status === 404 ? 'missing' : 'error';
@@ -76,37 +117,52 @@ async function loadDetail() {
 watch([() => route.params.id, () => store.state.auth.firebaseUid], loadDetail, { immediate: true });
 onBeforeUnmount(() => { detailVersion++; });
 
-function goBack() {
+const backPageLabels = {
+  'member-home': 'ホーム',
+  'item-search': 'アイテムを探す',
+  'my-listings': '出品したアイテム',
+  'transaction-list': '取引管理',
+  'transaction-detail': '取引詳細',
+  'item-detail': 'アイテム詳細',
+};
+
+const previousPage = computed(() => {
   const previous = router.options.history.state.back;
-  if (typeof previous === 'string') {
-    const previousRoute = router.resolve(previous);
-    if (['member-home', 'item-search', 'item-detail'].includes(previousRoute.name)) {
-      router.back();
-      return;
-    }
-  }
-  router.push({ name: 'item-search' });
+  if (typeof previous !== 'string' || previous === route.fullPath) return null;
+
+  const { name, query } = router.resolve(previous);
+  if (!Object.prototype.hasOwnProperty.call(backPageLabels, name)) return null;
+
+  return name === 'member-home' && query.view === 'favorites' ? 'お気に入り' : backPageLabels[name];
+});
+
+function goBack() {
+  if (previousPage.value) router.back();
+  else router.push({ name: 'item-search' });
 }
 </script>
 
 <template>
   <div class="item-detail">
-    <nav class="detail-breadcrumb" aria-label="パンくずリスト">
-      <button class="detail-back" type="button" aria-label="戻る" @click="goBack">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M20 12H5m0 0 6-6m-6 6 6 6"/>
-        </svg>
-      </button>
-      <ol>
-        <li><RouterLink :to="{ name: 'member-home' }">ホーム</RouterLink></li>
-        <li><RouterLink :to="{ name: 'item-search' }">アイテム一覧</RouterLink></li>
-        <li v-if="item" aria-current="page">{{ item.name }}</li>
-      </ol>
-    </nav>
+    <button class="back-link" type="button" @click="goBack">
+      <span aria-hidden="true">←</span> {{ previousPage || 'アイテムを探す' }}
+    </button>
 
     <template v-if="item">
       <article class="detail-grid" aria-labelledby="item-title">
-        <ItemDetailSummary :key="'summary-' + item.id" class="detail-summary" :item="item"/>
+        <div class="detail-summary">
+          <ItemDetailSummary :key="'summary-' + item.id" :item="item"/>
+          <section class="detail-seller" aria-labelledby="seller-title">
+            <h2 id="seller-title"><ItemFactIcon name="seller"/><span>出品者</span></h2>
+            <div class="seller-details">
+              <SellerAvatar class="seller-initial" :name="item.seller" :src="item.sellerAvatarUrl || ''" decorative/>
+              <div>
+                <p class="seller-name">{{ item.seller }}</p>
+                <p class="seller-area">{{ item.area }}</p>
+              </div>
+            </div>
+          </section>
+        </div>
 
         <ItemDetailGallery :key="'gallery-' + item.id" class="detail-media" :item="item"/>
 
@@ -124,29 +180,38 @@ function goBack() {
         </section>
       </article>
 
+      <section v-if="suggestionsLoading || suggestions.length" class="detail-suggestions" aria-labelledby="suggested-items-title">
+        <h2 id="suggested-items-title">おすすめのアイテム</h2>
+        <ItemListingGrid :items="suggestions" :loading="suggestionsLoading"/>
+      </section>
     </template>
 
     <template v-else-if="detailStatus === 'loading'">
       <span class="visually-hidden" role="status">アイテムを読み込み中…</span>
       <div class="detail-grid detail-skeleton" aria-hidden="true">
         <div class="detail-media skeleton-gallery">
+          <span class="skeleton-photo"/>
           <div class="skeleton-thumbnails">
             <span v-for="photo in 3" :key="photo"/>
           </div>
-          <span class="skeleton-photo"/>
         </div>
-        <div class="detail-summary skeleton-summary">
-          <span class="skeleton-tag"/>
-          <span class="skeleton-title"/>
-          <span class="skeleton-published-at"/>
-          <div class="skeleton-facts">
-            <div v-for="field in 4" :key="field" class="skeleton-fact">
-              <span/><span/>
+        <div class="detail-summary">
+          <div class="skeleton-summary">
+            <span class="skeleton-tag"/>
+            <span class="skeleton-title"/>
+            <span class="skeleton-published-at"/>
+            <div class="skeleton-facts">
+              <div v-for="field in 4" :key="field" class="skeleton-fact">
+                <span/><span/>
+              </div>
             </div>
+            <span class="skeleton-action"/>
+            <div class="skeleton-secondary"><span/><span/></div>
           </div>
-          <span class="skeleton-action"/>
-          <div class="skeleton-secondary"><span/><span/></div>
-          <div class="skeleton-seller"><span/><span/></div>
+          <div class="detail-seller">
+            <span class="skeleton-seller-heading"/>
+            <div class="seller-details"><span class="skeleton-seller-avatar"/><span class="skeleton-seller-name"/></div>
+          </div>
         </div>
         <div class="item-description skeleton-description"><span/><span/><span/></div>
       </div>
@@ -175,60 +240,39 @@ function goBack() {
 }
 
 .item-detail {
+  --detail-gallery-size: 400px;
+  --detail-gallery-card-size: calc(var(--detail-gallery-size) + 24px);
   width: 100%;
-  max-width: 1170px;
+  max-width: 940px;
   margin-inline: auto;
 }
 
-.detail-breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 20px;
+.back-link {
+  display: inline-flex;
+  gap: 7px;
+  margin-bottom: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--reloop-green);
+  font-size: .87rem;
 }
 
-.detail-back {
+.detail-suggestions {
   display: grid;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 auto;
-  place-items: center;
-  padding: 0;
-  border: 1px solid #dfe6dc;
-  border-radius: 9px;
-  background: #fff;
-  color: var(--reloop-green);
+  gap: 12px;
+  margin-top: clamp(20px, 2.5vw, 30px);
 }
 
-.detail-back:hover {
-  background: #edf5eb;
-}
-
-.detail-breadcrumb ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 10px;
+.detail-suggestions h2 {
   margin: 0;
-  padding: 0;
-  color: var(--reloop-muted);
-  font-size: .85rem;
-  list-style: none;
-}
-
-.detail-breadcrumb li + li::before {
-  margin-inline-end: 10px;
-  color: #8a9a8f;
-  content: '/';
-}
-
-.detail-breadcrumb a {
-  color: var(--reloop-green);
-  text-decoration: none;
+  font-size: 1.18rem;
+  font-weight: 750;
 }
 
 .detail-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, var(--detail-gallery-card-size)) minmax(0, 1fr);
   grid-template-areas:
     "visual summary"
     "description description";
@@ -238,10 +282,66 @@ function goBack() {
 
 .detail-summary {
   grid-area: summary;
+  display: grid;
+  align-content: flex-start;
+  gap: clamp(14px, 1.8vw, 20px);
+  min-width: 0;
+}
+
+.detail-seller {
+  padding: clamp(14px, 1.6vw, 20px);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.detail-seller h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  font-size: .95rem;
+  font-weight: 700;
+}
+
+.detail-seller h2 svg {
+  width: 14px;
+  height: 14px;
+  color: var(--reloop-muted);
+}
+
+.seller-details {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.seller-details .seller-initial {
+  width: 44px;
+  height: 44px;
+}
+
+.seller-area,
+.seller-name {
+  margin: 0;
+}
+
+.seller-area {
+  color: var(--reloop-muted);
+  font-size: .8rem;
+}
+
+.seller-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .detail-media {
   grid-area: visual;
+  width: 100%;
+  max-width: var(--detail-gallery-card-size);
+  box-sizing: border-box;
+  align-self: flex-start;
+  justify-self: center;
 }
 
 .item-description,
@@ -290,24 +390,24 @@ function goBack() {
 
 .skeleton-gallery {
   display: grid;
-  grid-template-columns: clamp(36px, 4.4vw, 54px) minmax(0, 1fr);
-  align-items: center;
+  justify-items: center;
   gap: clamp(7px, 1vw, 12px);
   padding: clamp(8px, 1vw, 12px);
 }
 
 .skeleton-thumbnails {
-  display: grid;
+  display: flex;
   gap: 8px;
 }
 
 .skeleton-thumbnails span {
+  width: 54px;
   aspect-ratio: 1;
 }
 
 .skeleton-gallery .skeleton-photo {
-  width: min(100%, 480px);
-  aspect-ratio: 4 / 3;
+  width: min(100%, var(--detail-gallery-size));
+  aspect-ratio: 1;
   justify-self: center;
   border-radius: 10px;
 }
@@ -369,21 +469,19 @@ function goBack() {
   height: 39px;
 }
 
-.skeleton-seller {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-top: 10px;
-  border-top: 1px solid #e7ede6;
+.skeleton-seller-heading {
+  width: 56px;
+  height: 15px;
+  margin-bottom: 12px;
 }
 
-.skeleton-seller span:first-child {
+.detail-skeleton .skeleton-seller-avatar {
   width: 44px;
   height: 44px;
   border-radius: 50%;
 }
 
-.skeleton-seller span:last-child {
+.skeleton-seller-name {
   width: 32%;
   height: 13px;
 }
