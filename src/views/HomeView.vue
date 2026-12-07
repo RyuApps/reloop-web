@@ -8,12 +8,16 @@ import AuthCard from "../features/auth/components/AuthCard.vue";
 import NeighborhoodMap from "../features/item/map/NeighborhoodMap.vue";
 
 const mapProvider = ref("");
+const mapReady = ref(false);
 const showMapCredit = process.env.NODE_ENV === "production";
 const mapWindow = ref(null);
 </script>
 
 <template>
-  <div class="landing position-relative d-grid align-items-center">
+  <div
+    class="landing position-relative d-grid align-items-center"
+    :class="{ 'landing-map-ready': mapReady }"
+  >
     <RouterLink
       class="wordmark position-fixed"
       to="/"
@@ -63,8 +67,10 @@ const mapWindow = ref(null);
     </section>
 
     <NeighborhoodMap
+      class="landing-map"
       :viewport="mapWindow"
       @provider-change="mapProvider = $event"
+      @ready="mapReady = true"
     />
 
     <div
@@ -98,6 +104,12 @@ const mapWindow = ref(null);
 </template>
 
 <style scoped>
+@property --reloop-map-reveal-radius {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: -8%;
+}
+
 .landing {
   --logo-inset: max(
     clamp(10px, 1.3vw, 24px),
@@ -106,6 +118,8 @@ const mapWindow = ref(null);
   );
   --logo-height: clamp(43px, 3.75vw, 60px);
   --page-gutter: clamp(18px, 3vw, 64px);
+  --map-haze: linear-gradient(135deg, #f8fbf463, #eef6ec30);
+  --map-haze-blur: blur(5px);
   isolation: isolate;
   grid-template-columns: minmax(290px, 0.99fr) minmax(0, 1.3fr) minmax(
       285px,
@@ -120,8 +134,19 @@ const mapWindow = ref(null);
 
 .hero,
 .account-area {
-  z-index: 2;
   min-width: 0;
+}
+
+.hero {
+  z-index: 2;
+}
+
+.account-area {
+  z-index: 3;
+}
+
+.landing-map {
+  z-index: 0;
 }
 
 .landing::before {
@@ -130,9 +155,9 @@ const mapWindow = ref(null);
   inset: 0 auto auto 0;
   width: max(43%, 415px);
   height: 95%;
-  background: linear-gradient(135deg, #f8fbf463, #eef6ec30);
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
+  background: var(--map-haze);
+  -webkit-backdrop-filter: var(--map-haze-blur);
+  backdrop-filter: var(--map-haze-blur);
   -webkit-mask-image: radial-gradient(
     ellipse 70% 80% at 30% 20%,
     #000 67%,
@@ -145,6 +170,72 @@ const mapWindow = ref(null);
   );
   pointer-events: none;
   content: "";
+}
+
+.landing::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: var(--map-haze);
+  -webkit-backdrop-filter: var(--map-haze-blur);
+  backdrop-filter: var(--map-haze-blur);
+  pointer-events: none;
+  content: "";
+}
+
+.landing-map-ready::after {
+  animation: reveal-map 5s ease-in-out both;
+}
+
+@keyframes reveal-map {
+  from {
+    clip-path: polygon(0 0, 0 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  50% {
+    clip-path: polygon(0 100%, 100% 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  to {
+    clip-path: polygon(100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%);
+    visibility: hidden;
+  }
+}
+
+@supports (mask-position: right bottom) or (-webkit-mask-position: right bottom) {
+  .landing::after {
+    --reloop-map-reveal-radius: -8%;
+    -webkit-mask-image: radial-gradient(
+      ellipse 90% 150% at left top,
+      transparent calc(var(--reloop-map-reveal-radius) - 7%),
+      #000 calc(var(--reloop-map-reveal-radius) + 7%)
+    );
+    mask-image: radial-gradient(
+      ellipse 90% 150% at left top,
+      transparent calc(var(--reloop-map-reveal-radius) - 7%),
+      #000 calc(var(--reloop-map-reveal-radius) + 7%)
+    );
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  @keyframes reveal-map {
+    from {
+      --reloop-map-reveal-radius: -8%;
+    }
+
+    to {
+      --reloop-map-reveal-radius: 140%;
+      visibility: hidden;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-map-ready::after {
+    animation: none;
+    visibility: hidden;
+  }
 }
 
 .hero-content {

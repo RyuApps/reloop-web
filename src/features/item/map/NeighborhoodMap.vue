@@ -14,7 +14,7 @@ const props = defineProps({
   viewport: { type: Object, default: null },
 });
 
-const emit = defineEmits(["provider-change"]);
+const emit = defineEmits(["provider-change", "ready"]);
 
 const mapElement = ref(null);
 const tilesUnavailable = ref(false);
@@ -71,6 +71,7 @@ function mountTileMap() {
     maxNativeZoom: 14,
     noWrap: true,
   })
+    .once("load", () => emit("ready"))
     .on("tileload", () => {
       tilesUnavailable.value = false;
     })
@@ -110,6 +111,7 @@ onMounted(async () => {
     if (controller.signal.aborted) return;
 
     emit("provider-change", "openfreemap");
+    emit("ready");
   } catch {
     if (controller.signal.aborted) return;
 
