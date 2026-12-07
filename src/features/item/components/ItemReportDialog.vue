@@ -72,7 +72,15 @@ onMounted(() => {
     <p class="report-item">{{ item.name }}</p>
 
     <form class="validated-form" novalidate @submit.prevent="submit">
-      <p v-if="status === 'loading'" role="status">通報理由を読み込み中…</p>
+      <template v-if="status === 'loading'">
+        <span class="visually-hidden" role="status">通報理由を読み込み中…</span>
+        <div class="report-skeleton" aria-hidden="true">
+          <span class="skeleton-label"/>
+          <span class="skeleton-select"/>
+          <span class="skeleton-label"/>
+          <span class="skeleton-textarea"/>
+        </div>
+      </template>
       <div v-else-if="status === 'error'">
         <p role="alert">通報理由を読み込めませんでした。</p>
         <button type="button" @click="loadReasons">再読み込み</button>
@@ -135,6 +143,29 @@ h2 {
 form {
   display: grid;
   gap: 10px;
+}
+
+.report-skeleton {
+  display: grid;
+  gap: 10px;
+}
+
+.report-skeleton span {
+  border-radius: 9px;
+  background: #e8efe7;
+}
+
+.skeleton-label {
+  width: 74px;
+  height: 24px;
+}
+
+.skeleton-select {
+  height: 44px;
+}
+
+.skeleton-textarea {
+  height: calc(6em + 20px);
 }
 
 form p {
