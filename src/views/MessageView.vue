@@ -58,6 +58,8 @@ const canSend = computed(() => displayedConversations.value.some(({ uid, canSend
 const requestedConversation = computed(() => typeof route.query.conversation === 'string' ? route.query.conversation : '');
 const requestedConversationUnavailable = computed(() => listStatus.value === 'ready' && requestedConversation.value
   && !displayedConversations.value.some(({ uid }) => uid === requestedConversation.value));
+const isInboxEmpty = computed(() => listStatus.value === 'ready' && !displayedConversations.value.length
+  && !requestedConversationUnavailable.value);
 
 function toMessage(entry) {
   return { id: entry.uid, text: entry.text, sentAt: entry.sentAt, sender: entry.outgoing ? 'self' : 'partner' };
@@ -229,7 +231,17 @@ onBeforeUnmount(() => {
 <template>
   <div class="message-page">
     <h1>メッセージ</h1>
-    <div class="message-layout" :class="{ 'show-thread': mobileThread }">
+    <section v-if="isInboxEmpty" class="inbox-empty" aria-labelledby="inbox-empty-title">
+      <div class="inbox-empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 5h16v11H9l-5 4V5Zm4 4h8m-8 3h5"/>
+        </svg>
+      </div>
+      <h2 id="inbox-empty-title">会話はまだありません</h2>
+      <p>詳細ページから出品者に問い合わせてみましょう。</p>
+      <RouterLink :to="{ name: 'item-search' }">アイテムを探す</RouterLink>
+    </section>
+    <div v-else class="message-layout" :class="{ 'show-thread': mobileThread }">
       <section class="conversation-panel" aria-labelledby="conversation-title">
         <h2 id="conversation-title" ref="conversationTitle" tabindex="-1">会話一覧</h2>
         <p v-if="requestedConversationUnavailable" class="conversation-state" role="status">
@@ -245,9 +257,6 @@ onBeforeUnmount(() => {
           <p role="alert">会話を読み込めませんでした。</p>
           <button type="button" @click="loadConversations">再読み込み</button>
         </div>
-        <p v-else-if="!displayedConversations.length && !requestedConversationUnavailable" class="conversation-state">
-          メッセージを送受信すると、ここに会話が表示されます。
-        </p>
         <ul v-else-if="displayedConversations.length">
           <li v-for="conversation in displayedConversations" :key="conversation.uid">
             <button
@@ -319,6 +328,58 @@ h1 {
   border: 1px solid #e1e8de;
   border-radius: 18px;
   background: #fff;
+}
+
+.inbox-empty {
+  display: grid;
+  align-self: safe center;
+  justify-items: center;
+  gap: 14px;
+  padding: clamp(36px, 7vw, 84px) clamp(16px, 4vw, 32px);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at top, #edf5eb, #fff 72%);
+  text-align: center;
+}
+
+.inbox-empty-icon {
+  display: grid;
+  width: 68px;
+  aspect-ratio: 1;
+  place-items: center;
+  margin-bottom: 4px;
+  border-radius: 22px;
+  background: #dfede0;
+  color: var(--reloop-green);
+}
+
+.inbox-empty h2 {
+  margin: 0;
+  font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+  font-weight: 700;
+}
+
+.inbox-empty p {
+  max-width: 29em;
+  margin: 0;
+  color: var(--reloop-muted);
+  font-size: .9rem;
+  line-height: 1.65;
+}
+
+.inbox-empty a {
+  display: inline-grid;
+  min-height: 44px;
+  place-items: center;
+  margin-top: 8px;
+  padding: 8px 20px;
+  border-radius: 10px;
+  background: var(--reloop-green);
+  color: #fff;
+  text-decoration: none;
+}
+
+.inbox-empty a:hover {
+  background: var(--reloop-green-hover);
 }
 
 .conversation-panel {
