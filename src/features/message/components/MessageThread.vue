@@ -106,7 +106,7 @@ function send() {
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  background: #fff;
+  background: #f1f5ef;
 }
 
 .thread-skeleton {
@@ -136,23 +136,21 @@ function send() {
 }
 
 .message-form .send-error {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
   margin: 0;
   color: #983e39;
   font-size: .85rem;
 }
 
-.thread-header,
-.message-form {
+.thread-header {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px clamp(12px, 2.5vw, 22px);
-}
-
-.thread-header {
-  min-height: 70px;
-  border-bottom: 1px solid #e7ede6;
+  min-height: 72px;
+  padding: 13px clamp(14px, 2.5vw, 28px);
+  border-bottom: 1px solid #e2eadf;
+  background: var(--message-panel-background);
+  color: var(--reloop-ink);
 }
 
 .thread-back {
@@ -167,15 +165,20 @@ function send() {
 
 .thread-heading h2 {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 750;
+  font-size: 1.06rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .message-log {
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 17px clamp(12px, 3vw, 28px);
-  background: #f8faf7;
+  padding: 24px clamp(14px, 3vw, 32px) 16px;
+  background-image: radial-gradient(circle at 16% 18%, #fff9, transparent 38%),
+    radial-gradient(circle, #28604515 1px, transparent 1.5px);
+  background-size: auto, 22px 22px;
 }
 
 .message-log.is-empty {
@@ -194,8 +197,9 @@ function send() {
 
 .message-log ol {
   display: grid;
-  gap: 14px;
-  margin: 0;
+  gap: 16px;
+  width: min(100%, 760px);
+  margin: auto auto 0;
   padding: 0;
   list-style: none;
 }
@@ -203,9 +207,10 @@ function send() {
 .message-date {
   width: fit-content;
   margin: 4px auto 14px;
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: 99px;
-  background: #edf2ec;
+  background: #fff;
+  box-shadow: 0 1px 3px #19352513;
   color: var(--reloop-muted);
   font-size: .72rem;
   text-align: center;
@@ -214,7 +219,7 @@ function send() {
 .message-row {
   display: flex;
   align-items: flex-end;
-  gap: 7px;
+  gap: 8px;
 }
 
 .message-row.sent {
@@ -224,10 +229,10 @@ function send() {
 .message-row p {
   max-width: min(78%, 32em);
   margin: 0;
-  padding: 9px 13px;
-  border: 1px solid #e4ebe2;
-  border-radius: 12px 12px 12px 4px;
+  padding: 8px 13px;
+  border-radius: 15px 15px 15px 5px;
   background: #fff;
+  box-shadow: 0 1px 2px #1935250d;
   font-size: .89rem;
   line-height: 1.6;
   white-space: pre-wrap;
@@ -235,32 +240,50 @@ function send() {
 }
 
 .message-row.sent p {
-  border-color: #d5e8d2;
-  border-radius: 12px 12px 4px 12px;
-  background: #e4f0e1;
+  border-radius: 15px 15px 5px 15px;
+  background: #276a49;
+  color: #fff;
 }
 
 .message-row time {
+  padding-bottom: 2px;
   color: var(--reloop-muted);
   font-size: .7rem;
   white-space: nowrap;
 }
 
 .message-form {
-  flex-wrap: wrap;
-  border-top: 1px solid #e7ede6;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+  margin: 8px clamp(10px, 2.5vw, 22px) 14px;
+  padding: 6px;
+  border: 1px solid #dde7da;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 4px 16px #243f2810;
+}
+
+.message-form:focus-within {
+  border-color: var(--reloop-green);
 }
 
 .message-form textarea {
   min-width: 0;
-  flex: 1;
-  min-height: 48px;
+  width: 100%;
+  min-height: 42px;
   max-height: 160px;
-  padding: 9px 11px;
-  border: 1px solid var(--reloop-control-border);
-  border-radius: 11px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
   font-size: .88rem;
   resize: vertical;
+}
+
+.message-form textarea:focus-visible {
+  outline-offset: -2px;
 }
 
 .message-form button {
