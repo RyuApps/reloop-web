@@ -1,3 +1,6 @@
+/**
+ * 受け渡し情報の整形と検証
+ */
 import { japanesePrefectureOptions } from './japanesePrefectures';
 
 const shippingFees = [

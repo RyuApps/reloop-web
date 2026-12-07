@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * アイテム情報のアイコン
+ */
 defineProps({
   name: { type: String, required: true },
   size: { type: Number, default: 16 },

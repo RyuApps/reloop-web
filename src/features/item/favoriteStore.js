@@ -1,3 +1,6 @@
+/**
+ * お気に入りの状態管理
+ */
 import { favoritesApi } from '../../api/favorites';
 
 export default {

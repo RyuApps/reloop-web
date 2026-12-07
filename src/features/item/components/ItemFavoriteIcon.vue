@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * お気に入りアイコン
+ */
 defineProps({
   selected: { type: Boolean, default: false },
   size: { type: Number, default: 20 },

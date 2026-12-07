@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 取引状態のバッジ
+ */
 import { computed } from 'vue';
 
 import { transactionStatuses } from '../transactionWorkflow';

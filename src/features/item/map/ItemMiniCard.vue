@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 地図上のアイテムカード
+ */
 import { computed } from 'vue';
 
 import ItemPhoto from '../components/ItemPhoto.vue';

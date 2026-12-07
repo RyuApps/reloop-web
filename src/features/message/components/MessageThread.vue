@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * メッセージ履歴と入力欄
+ */
 import { computed, nextTick, ref, watch } from 'vue';
 import LoadingButtonContent from '../../../components/LoadingButtonContent.vue';
 

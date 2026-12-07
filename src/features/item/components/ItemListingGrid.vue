@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * アイテム一覧のグリッド
+ */
 import { computed } from 'vue';
 import { useStore } from 'vuex';
 

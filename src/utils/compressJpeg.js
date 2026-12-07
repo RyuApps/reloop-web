@@ -1,3 +1,6 @@
+/**
+ * JPEG 画像の圧縮
+ */
 const maxImageBytes = 1024 * 1024;
 const jpegQualities = [0.9, 0.75, 0.6, 0.45, 0.3];
 const minImageEdge = 64;

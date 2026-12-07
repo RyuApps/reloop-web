@@ -1,3 +1,6 @@
+/**
+ * 出品カテゴリーの取得と状態管理
+ */
 import { onMounted, readonly, ref } from 'vue';
 
 import { metadataApi } from '../../api/metadata';

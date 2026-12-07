@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 受け渡し方法の入力欄
+ */
 import { computed } from 'vue';
 import FilterDropdown from '../../../components/FilterDropdown.vue';
 import FieldRequirement from '../../../components/FieldRequirement.vue';

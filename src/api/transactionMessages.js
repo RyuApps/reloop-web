@@ -1,3 +1,6 @@
+/**
+ * メッセージ API
+ */
 import { request } from './client';
 
 const endpoint = '/api/transaction-messages';

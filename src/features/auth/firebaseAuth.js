@@ -1,3 +1,6 @@
+/**
+ * Firebase 認証の初期化
+ */
 const firebaseConfig = {
   apiKey: process.env.VUE_APP_FIREBASE_API_KEY,
   authDomain: 'reloop-21508.firebaseapp.com',

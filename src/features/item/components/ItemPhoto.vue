@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * アイテム画像の表示
+ */
 import defaultPhoto from '../../../assets/images/sample-items.jpg';
 import additionalPhoto from '../../../assets/images/sample-items-additional.jpg';
 import thirdPhoto from '../../../assets/images/sample-items-third.jpg';

@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 自分の出品一覧画面
+ */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useStore } from 'vuex';
 

@@ -1,3 +1,6 @@
+/**
+ * 出品画像のアップロード準備
+ */
 import { compressJpeg } from '../../utils/compressJpeg';
 
 const maxEdge = 1600;

@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 取引の流れの案内
+ */
 const handoverSteps = [
   { icon: 'calendar', label: '日時・場所を相談' },
   { icon: 'parcel', label: 'アイテムを手渡す' },

@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * アイテム詳細の画像ギャラリー
+ */
 import { computed, ref, watch } from 'vue';
 
 import ItemPhoto from './ItemPhoto.vue';

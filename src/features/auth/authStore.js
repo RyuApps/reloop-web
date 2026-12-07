@@ -1,3 +1,6 @@
+/**
+ * 認証状態の管理
+ */
 import { authApi } from '../../api/auth';
 import { getFirebaseAuth } from './firebaseAuth';
 

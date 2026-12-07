@@ -1,3 +1,6 @@
+/**
+ * 出品と検索の選択肢
+ */
 export const listingTypes = [
   { id: 'gift', label: '無償譲渡' },
   { id: 'exchange', label: '物々交換' },

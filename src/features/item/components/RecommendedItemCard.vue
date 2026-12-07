@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * おすすめアイテムカード
+ */
 import ItemFactIcon from './ItemFactIcon.vue';
 import ItemFavoriteIcon from './ItemFavoriteIcon.vue';
 import ItemPhoto from './ItemPhoto.vue';

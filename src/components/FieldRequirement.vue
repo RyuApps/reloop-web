@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 必須・任意の表示ラベル
+ */
 defineProps({
   optional: { type: Boolean, default: false },
 });

@@ -1,3 +1,6 @@
+/**
+ * 都道府県の選択肢
+ */
 export const japanesePrefectureOptions = [
   '北海道',
   '青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県',

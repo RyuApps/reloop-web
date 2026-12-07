@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 会員ページのナビゲーション
+ */
 import { computed } from 'vue';
 import { useStore } from 'vuex';
 

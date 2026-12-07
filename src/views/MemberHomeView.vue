@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 会員ホームとお気に入り画面
+ */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';

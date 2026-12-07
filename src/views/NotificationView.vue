@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * お知らせ一覧画面
+ */
 import { computed, ref, watch } from 'vue';
 import { useStore } from 'vuex';
 

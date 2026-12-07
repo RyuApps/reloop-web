@@ -1,3 +1,6 @@
+/**
+ * 認証 API
+ */
 import { request } from './client';
 
 export const authApi = {

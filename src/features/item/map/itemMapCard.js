@@ -1,3 +1,6 @@
+/**
+ * 地図上のカードの描画
+ */
 import { h, render } from 'vue';
 
 import ItemMiniCard from './ItemMiniCard.vue';

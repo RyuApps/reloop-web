@@ -1,3 +1,6 @@
+/**
+ * お知らせ API
+ */
 import { request } from './client';
 
 export const notificationsApi = {

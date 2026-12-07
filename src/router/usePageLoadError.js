@@ -1,3 +1,6 @@
+/**
+ * 読み込みエラー画面への遷移
+ */
 import { onBeforeUnmount } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 

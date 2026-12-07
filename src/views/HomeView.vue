@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 公開ホーム画面
+ */
 import { ref } from 'vue';
 
 import AuthCard from '../features/auth/components/AuthCard.vue';

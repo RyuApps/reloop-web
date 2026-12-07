@@ -1,3 +1,6 @@
+/**
+ * 取引状態と操作条件
+ */
 export const transactionStatuses = {
   pending: { label: '承認待ち', tone: 'pending' },
   approved: { label: '受け渡し調整中', tone: 'active' },

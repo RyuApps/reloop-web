@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 会員プロフィールのアバター
+ */
 defineProps({
   name: { type: String, required: true },
   src: { type: String, default: '' },

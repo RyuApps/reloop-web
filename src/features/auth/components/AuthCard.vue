@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * ログイン・会員登録・パスワード再設定フォーム
+ */
 import { computed, nextTick, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useStore } from 'vuex';

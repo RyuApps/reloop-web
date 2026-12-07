@@ -1,3 +1,4 @@
+<!-- アプリケーションのルート -->
 <template>
   <RouterView />
 </template>

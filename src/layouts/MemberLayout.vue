@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 会員ページの共通レイアウト
+ */
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 

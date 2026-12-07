@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * プロフィール画像の切り抜きダイアログ
+ */
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import Cropper from 'cropperjs';
 import 'cropperjs/dist/cropper.css';

@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * お知らせ一覧の行
+ */
 import { RouterLink } from 'vue-router';
 
 defineProps({

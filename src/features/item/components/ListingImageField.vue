@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 出品画像の入力欄
+ */
 import { ref } from 'vue';
 import FieldRequirement from '../../../components/FieldRequirement.vue';
 

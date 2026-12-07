@@ -1,3 +1,6 @@
+/**
+ * 取引情報の表示用データ
+ */
 import { shippingFeeLabel } from '../item/listingHandover';
 
 const dateTimeFormat = new Intl.DateTimeFormat('ja-JP', {

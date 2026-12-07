@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 本人のプロフィール編集画面
+ */
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { useStore } from 'vuex';
 

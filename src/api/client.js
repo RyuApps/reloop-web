@@ -1,3 +1,6 @@
+/**
+ * 共通 HTTP クライアント
+ */
 import { getFirebaseAuth } from '../features/auth/firebaseAuth';
 
 const baseURL = (process.env.VUE_APP_API_BASE_URL || '').replace(/\/+$/, '');

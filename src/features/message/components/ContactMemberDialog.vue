@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 問い合わせのチャットダイアログ
+ */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useStore } from 'vuex';
 

@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 取引一覧カード
+ */
 import TransactionStatusBadge from './TransactionStatusBadge.vue';
 import ItemPhoto from '../../item/components/ItemPhoto.vue';
 

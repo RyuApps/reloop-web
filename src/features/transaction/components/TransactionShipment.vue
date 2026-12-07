@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 配送状況と発送・受取確認
+ */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useStore } from 'vuex';
 import LoadingButtonContent from '../../../components/LoadingButtonContent.vue';

@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 対面での受け渡し日程の調整
+ */
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useStore } from 'vuex';
 

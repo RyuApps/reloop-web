@@ -1,3 +1,6 @@
+/**
+ * 問い合わせダイアログの状態管理
+ */
 import { nextTick, ref } from 'vue';
 
 export function useContactDialog(retryFilters) {

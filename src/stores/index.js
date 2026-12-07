@@ -1,3 +1,6 @@
+/**
+ * Vuex ストアの組み立て
+ */
 import { createStore } from 'vuex';
 
 import favorites from '../features/item/favoriteStore';

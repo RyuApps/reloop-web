@@ -1,3 +1,6 @@
+/**
+ * 出品者の公開プロフィール API
+ */
 import { request } from './client';
 
 export const sellersApi = {

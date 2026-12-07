@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * アイテムの概要と操作
+ */
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';

@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 処理中のボタン表示
+ */
 import LoadingSpinner from './LoadingSpinner.vue';
 
 defineProps({ loading: Boolean });

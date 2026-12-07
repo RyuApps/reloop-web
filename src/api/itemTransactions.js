@@ -1,3 +1,6 @@
+/**
+ * 取引管理 API
+ */
 import { request } from './client';
 
 export const itemTransactionsApi = {

@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 共通の読み込みエラー画面
+ */
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 

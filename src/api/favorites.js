@@ -1,3 +1,6 @@
+/**
+ * お気に入り API
+ */
 import { request } from './client';
 
 export const favoritesApi = {

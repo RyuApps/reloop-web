@@ -1,3 +1,6 @@
+/**
+ * 地図表示用のサンプルアイテム
+ */
 export const sampleItems = [
   { id: 'rice-cooker', name: '炊飯器', area: '中野区', type: 'gift', position: '0% 0%', coordinates: [35.707, 139.664] },
   { id: 'desk-chair', name: 'デスクチェア', area: '杉並区', type: 'exchange', position: '50% 0%', coordinates: [35.700, 139.625] },

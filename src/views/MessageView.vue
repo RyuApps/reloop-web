@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 会話一覧とメッセージ画面
+ */
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';

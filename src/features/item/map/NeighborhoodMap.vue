@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 近隣アイテムの地図
+ */
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { divIcon, map as createMap, marker, tileLayer } from 'leaflet';
 import 'leaflet/dist/leaflet.css';

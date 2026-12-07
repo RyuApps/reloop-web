@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 出品完了パネル
+ */
 import { ref } from 'vue';
 
 defineProps({

@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * カテゴリーの読み込み表示
+ */
 defineProps({ status: { type: String, required: true } });
 </script>
 

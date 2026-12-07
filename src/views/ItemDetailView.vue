@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * アイテム詳細画面
+ */
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useStore } from 'vuex';
 import { useRoute, useRouter } from 'vue-router';

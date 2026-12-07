@@ -1,3 +1,6 @@
+/**
+ * ヘルプセンターの質問と回答
+ */
 export const helpTopics = [
   {
     id: 'getting-started',

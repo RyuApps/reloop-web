@@ -1,3 +1,6 @@
+/**
+ * 公開アイテムのカード用データ
+ */
 export function publishedListingCard(item, categoryLabels) {
   return {
     id: item.uid,

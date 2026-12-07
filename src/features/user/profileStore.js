@@ -1,3 +1,6 @@
+/**
+ * プロフィールの状態管理
+ */
 import { profileApi } from '../../api/profile';
 
 export const profileLimits = { name: 30, area: 60, bio: 300 };

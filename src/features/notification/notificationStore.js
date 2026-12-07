@@ -1,3 +1,6 @@
+/**
+ * お知らせの状態管理
+ */
 import { notificationsApi } from '../../api/notifications';
 
 function notificationEntry(entry) {

@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 出品者の公開プロフィール画面
+ */
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useStore } from 'vuex';

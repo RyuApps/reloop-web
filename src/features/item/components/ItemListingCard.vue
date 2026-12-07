@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * アイテム一覧カード
+ */
 import ItemFactIcon from './ItemFactIcon.vue';
 import ItemFavoriteIcon from './ItemFavoriteIcon.vue';
 import SellerAvatar from '../../user/components/SellerAvatar.vue';

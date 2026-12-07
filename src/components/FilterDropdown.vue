@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 絞り込み条件の選択メニュー
+ */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import Dropdown from 'bootstrap/js/dist/dropdown';
 

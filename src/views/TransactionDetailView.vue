@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 取引詳細画面
+ */
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';

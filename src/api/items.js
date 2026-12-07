@@ -1,3 +1,6 @@
+/**
+ * 出品とアイテム検索の API
+ */
 import { request } from './client';
 
 function listingForm(part, listing, images) {

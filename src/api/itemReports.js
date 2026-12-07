@@ -1,3 +1,6 @@
+/**
+ * アイテム通報 API
+ */
 import { request } from './client';
 
 export function reportItem(listingUid, data, expectedUid) {

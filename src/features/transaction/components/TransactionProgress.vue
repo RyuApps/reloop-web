@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 取引の進行状況
+ */
 import { computed } from 'vue';
 
 const props = defineProps({

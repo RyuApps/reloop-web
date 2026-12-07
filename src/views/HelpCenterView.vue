@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * ヘルプセンター画面
+ */
 import { computed, ref } from 'vue';
 
 import TradeFlow from '../features/help/components/TradeFlow.vue';

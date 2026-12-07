@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 取引申請ダイアログ
+ */
 import { computed, onMounted, ref } from 'vue';
 import { useStore } from 'vuex';
 import LoadingButtonContent from '../../../components/LoadingButtonContent.vue';

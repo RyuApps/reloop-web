@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 出品者と取引相手のアバター
+ */
 defineProps({
   name: { type: String, required: true },
   src: { type: String, default: '' },

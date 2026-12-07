@@ -1,3 +1,4 @@
+<!-- 読み込みインジケーター -->
 <template>
   <span class="loading-spinner d-inline-block flex-shrink-0 rounded-circle" aria-hidden="true"/>
 </template>

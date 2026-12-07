@@ -1,3 +1,6 @@
+/**
+ * 本人のプロフィール API
+ */
 import { request } from './client';
 
 export const profileApi = {

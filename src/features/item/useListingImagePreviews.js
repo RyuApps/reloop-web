@@ -1,3 +1,6 @@
+/**
+ * 出品画像のプレビュー管理
+ */
 import { onBeforeUnmount, ref, watch } from 'vue';
 
 export function useListingImagePreviews(getFiles) {

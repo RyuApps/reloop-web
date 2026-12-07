@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 出品・編集画面
+ */
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';

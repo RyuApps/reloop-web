@@ -1,3 +1,6 @@
+/**
+ * 選択肢データの取得 API
+ */
 import { request } from './client';
 
 export const metadataApi = {

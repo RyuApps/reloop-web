@@ -1,3 +1,6 @@
+/**
+ * フォームの入力エラー管理
+ */
 import { nextTick, ref } from 'vue';
 
 export function useFieldErrors() {

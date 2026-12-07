@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * アイテム検索画面
+ */
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useStore } from 'vuex';
 

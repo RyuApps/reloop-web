@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * アカウント設定画面
+ */
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';

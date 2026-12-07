@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * 自分の出品カード
+ */
 import { computed } from 'vue';
 import LoadingButtonContent from '../../../components/LoadingButtonContent.vue';
 

@@ -1,3 +1,6 @@
+/**
+ * OpenFreeMap の地図表示
+ */
 import { createItemMapCard } from './itemMapCard';
 import { itemsForOverview } from './sampleItems';
 
