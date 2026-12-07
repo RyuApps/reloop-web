@@ -4,6 +4,7 @@ import { useStore } from 'vuex';
 import LoadingButtonContent from '../../../components/ui/LoadingButtonContent.vue';
 
 import FieldRequirement from '../../../components/ui/FieldRequirement.vue';
+import FilterDropdown from '../../../components/ui/FilterDropdown.vue';
 import { useFieldErrors } from '../../../components/ui/useFieldErrors';
 import { itemApplicationsApi } from '../../../api/itemApplications';
 
@@ -17,6 +18,7 @@ const expectedUid = store.state.auth.firebaseUid;
 const exchange = props.item.type === 'exchange';
 const dialog = ref(null);
 const offers = ref([]);
+const offerOptions = computed(() => offers.value.map(({ uid, title }) => ({ id: uid, label: title })));
 const offerStatus = ref(exchange ? 'loading' : 'ready');
 const offeredItemUid = ref('');
 const message = ref('');
@@ -78,14 +80,11 @@ onMounted(() => {
 </script>
 
 <template>
-  <dialog ref="dialog" class="application-dialog" aria-labelledby="application-title"
+  <dialog ref="dialog" class="application-dialog" :aria-label="exchange ? '交換を申し込む' : '譲渡を申し込む'"
           @cancel.prevent="!submitting && $emit('cancel')">
-    <h2 id="application-title">{{ exchange ? '交換を申し込む' : '譲渡を申し込む' }}</h2>
-    <p class="item-name">{{ item.name }}</p>
-
     <form class="validated-form" novalidate @submit.prevent="submit">
       <template v-if="exchange">
-        <label for="application-offer" class="field-label-with-requirement">交換に出すアイテム<FieldRequirement/></label>
+        <span v-if="offerStatus !== 'ready' || !offers.length" class="field-label-with-requirement">交換に出すアイテム<FieldRequirement/></span>
         <template v-if="offerStatus === 'loading'">
           <span class="visually-hidden" role="status">公開中の出品を読み込み中…</span>
           <span class="offer-skeleton" aria-hidden="true"/>
@@ -94,14 +93,12 @@ onMounted(() => {
           交換に出せるアイテムがありません。
           <RouterLink :to="{ name: 'item-publish' }">アイテムを出品する</RouterLink>
         </p>
-        <select v-else-if="offerStatus === 'ready'" id="application-offer" v-model="offeredItemUid"
-          :aria-invalid="fieldErrors.offer ? true : undefined"
-          :aria-describedby="fieldErrors.offer ? 'application-offer-error' : undefined"
-          @change="clearFieldError('offer')" required :disabled="submitting">
-          <option value="" disabled>アイテムを選択</option>
-          <option v-for="offer in offers" :key="offer.uid" :value="offer.uid">{{ offer.title }}</option>
-        </select>
-        <p v-if="fieldErrors.offer" id="application-offer-error" class="form-field-error" role="alert">{{ fieldErrors.offer }}</p>
+        <FilterDropdown v-else-if="offerStatus === 'ready'" id="application-offer" v-model="offeredItemUid"
+          label="交換に出すアイテム" placeholder="アイテムを選択" :options="offerOptions"
+          :validation-error="fieldErrors.offer" :inert="submitting ? '' : null" searchable
+          @update:model-value="clearFieldError('offer')">
+          <template #label-suffix><FieldRequirement/></template>
+        </FilterDropdown>
       </template>
 
       <template v-if="item.isShipping">
@@ -112,7 +109,7 @@ onMounted(() => {
                   :aria-describedby="fieldErrors.address ? 'shipping-address-help application-address-error' : 'shipping-address-help'"
                   placeholder="郵便番号、都道府県、市区町村、番地、建物名・部屋番号"/>
         <p v-if="fieldErrors.address" id="application-address-error" class="form-field-error" role="alert">{{ fieldErrors.address }}</p>
-        <p id="shipping-address-help">申請が承認された後に、出品者に共有されます。</p>
+        <p id="shipping-address-help">申請を送信すると、配送先の住所が出品者に共有されます。</p>
       </template>
 
       <label for="application-message" class="field-label-with-requirement">出品者へのメッセージ<FieldRequirement optional/></label>
@@ -142,17 +139,6 @@ onMounted(() => {
   background: #1b332580;
 }
 
-h2 {
-  margin: 0;
-  font-size: 1.25rem;
-}
-
-.item-name {
-  margin: 8px 0 20px;
-  color: var(--reloop-muted);
-  overflow-wrap: anywhere;
-}
-
 form {
   display: grid;
   gap: 10px;
@@ -163,11 +149,14 @@ form p:not(.form-field-error) {
   font-size: .9rem;
 }
 
+#shipping-address-help {
+  color: var(--reloop-placeholder);
+}
+
 label {
   font-weight: 650;
 }
 
-select,
 textarea {
   width: 100%;
   min-height: 42px;

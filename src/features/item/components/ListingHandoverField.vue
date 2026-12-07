@@ -77,7 +77,7 @@ function update(field, value) {
     <div v-if="modelValue.method === 'shipping'" class="handover-details">
       <fieldset>
         <legend><span class="field-label-with-requirement">送料の負担<FieldRequirement/></span></legend>
-        <p class="help fee-description">申請者の配送先は、申請を承認すると取引詳細に表示されます。</p>
+        <p class="help fee-description">申請者の配送先は、申請が届くと取引詳細に表示されます。</p>
         <div class="fee-options">
           <label v-for="fee in fees" :key="fee.id" :class="{ selected: modelValue.shippingFee === fee.id }">
             <input

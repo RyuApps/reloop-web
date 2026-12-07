@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { useStore } from 'vuex';
 
-import ContactSellerDialog from '../../message/components/ContactSellerDialog.vue';
+import ContactMemberDialog from '../../message/components/ContactMemberDialog.vue';
 import ItemApplicationDialog from './ItemApplicationDialog.vue';
 import ItemFactIcon from './ItemFactIcon.vue';
 import ItemReportDialog from './ItemReportDialog.vue';
@@ -162,8 +162,8 @@ async function shareItem() {
       <ItemFactIcon name="message" :size="18"/>
       <span>出品者に問い合わせる</span>
     </button>
-    <ContactSellerDialog v-if="canContact && contactOpen" v-model:draft="contactDraft"
-      :seller-uid="item.sellerUid" :seller-name="item.seller" :seller-avatar-url="item.sellerAvatarUrl || ''"
+    <ContactMemberDialog v-if="canContact && contactOpen" v-model:draft="contactDraft"
+      :partner-uid="item.sellerUid" :partner-name="item.seller" :partner-avatar-url="item.sellerAvatarUrl || ''"
       @close="closeContact"/>
 
     <div class="secondary-actions">

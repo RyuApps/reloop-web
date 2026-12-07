@@ -7,9 +7,9 @@ import { usePageLoadError } from '../../../router/usePageLoadError';
 import MessageThread from './MessageThread.vue';
 
 const props = defineProps({
-  sellerUid: { type: String, required: true },
-  sellerName: { type: String, required: true },
-  sellerAvatarUrl: { type: String, default: '' },
+  partnerUid: { type: String, required: true },
+  partnerName: { type: String, required: true },
+  partnerAvatarUrl: { type: String, default: '' },
   draft: { type: String, default: '' },
 });
 const emit = defineEmits(['close', 'update:draft']);
@@ -30,9 +30,9 @@ let lastReadUid = '';
 let timer;
 
 const conversation = computed(() => ({
-  id: props.sellerUid,
-  person: partner.value ? partner.value.partnerName : props.sellerName,
-  avatarUrl: partner.value ? partner.value.partnerAvatarUrl : props.sellerAvatarUrl,
+  id: props.partnerUid,
+  person: partner.value ? partner.value.partnerName : props.partnerName,
+  avatarUrl: partner.value ? partner.value.partnerAvatarUrl : props.partnerAvatarUrl,
   messages: messages.value,
 }));
 
@@ -51,11 +51,11 @@ async function refreshMessages() {
   refreshing = true;
   try {
     const [profile, entries] = await Promise.all([
-      partner.value || transactionMessagesApi.getPartner(props.sellerUid, viewer),
-      transactionMessagesApi.listMessages(props.sellerUid, viewer),
+      partner.value || transactionMessagesApi.getPartner(props.partnerUid, viewer),
+      transactionMessagesApi.listMessages(props.partnerUid, viewer),
     ]);
     if (!isCurrent() || requestVersion !== version) return;
-    if (!profile || profile.uid !== props.sellerUid || !Array.isArray(entries)) {
+    if (!profile || profile.uid !== props.partnerUid || !Array.isArray(entries)) {
       throw new Error('会話の応答形式が不正です。');
     }
     partner.value = profile;
@@ -65,7 +65,7 @@ async function refreshMessages() {
     const latest = [...entries].reverse().find((entry) => !entry.outgoing);
     if (latest && latest.uid !== lastReadUid && !document.hidden) {
       try {
-        await transactionMessagesApi.markRead(props.sellerUid, latest.uid, viewer);
+        await transactionMessagesApi.markRead(props.partnerUid, latest.uid, viewer);
         if (isCurrent()) lastReadUid = latest.uid;
       } catch {
         // 次の取得時に既読更新を再試行する。
@@ -87,7 +87,7 @@ async function send(text) {
   error.value = '';
   version++;
   try {
-    const entry = await transactionMessagesApi.send(props.sellerUid, text, viewer);
+    const entry = await transactionMessagesApi.send(props.partnerUid, text, viewer);
     if (!isCurrent()) return;
     if (!entry || !entry.uid) throw new Error('送信結果の応答形式が不正です。');
     messages.value = [...messages.value, toMessage(entry)];

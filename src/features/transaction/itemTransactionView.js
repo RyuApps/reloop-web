@@ -35,10 +35,18 @@ export function itemTransactionView(entry) {
     partnerUid: entry.partnerUid,
     person: entry.partnerName,
     avatarUrl: entry.partnerAvatarUrl || '',
-    exchangeItem: entry.offeredItemTitle,
+    exchangeItem: entry.offeredItemTitle ? {
+      id: entry.offeredItemUid,
+      name: entry.offeredItemTitle,
+      category: entry.offeredItemCategory,
+      condition: entry.offeredItemCondition,
+      imageUrl: entry.offeredItemCoverUrl,
+      published: Boolean(entry.offeredItemUid) && entry.offeredItemStatus === 'published',
+    } : null,
     applicationMessage: entry.applicationMessage,
     handoverMethod: entry.handoverMethod,
-    applicantShippingAddress: entry.applicantShippingAddress,
+    shippingDestination: entry.tradeType === 'exchange' && entry.direction === 'outgoing'
+      ? entry.sellerShippingAddress : entry.applicantShippingAddress,
     handover: handoverView(entry.meetingAt, entry.meetingPlace),
     shippingFeeLabel: shippingFeeLabel(entry.tradeType, entry.shippingFee),
     item: {

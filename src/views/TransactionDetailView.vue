@@ -7,10 +7,13 @@ import LoadingButtonContent from '../components/ui/LoadingButtonContent.vue';
 import FieldRequirement from '../components/ui/FieldRequirement.vue';
 import { useFieldErrors } from '../components/ui/useFieldErrors';
 import { itemTransactionsApi } from '../api/itemTransactions';
+import { listingConditions } from '../features/item/listingOptions';
 import { useListingCategories } from '../features/item/useListingCategories';
 import { handoverView, itemTransactionView } from '../features/transaction/itemTransactionView';
+import ItemFactIcon from '../features/item/components/ItemFactIcon.vue';
 import ItemPhoto from '../features/item/components/ItemPhoto.vue';
 import SellerAvatar from '../features/item/components/SellerAvatar.vue';
+import ContactMemberDialog from '../features/message/components/ContactMemberDialog.vue';
 import TransactionHandover from '../features/transaction/components/TransactionHandover.vue';
 import TransactionShipment from '../features/transaction/components/TransactionShipment.vue';
 import TransactionProgress from '../features/transaction/components/TransactionProgress.vue';
@@ -19,7 +22,7 @@ import { allowedTransactionStatuses, transactionSection } from '../features/tran
 
 import { usePageLoadError } from '../router/usePageLoadError';
 
-const { showPageLoadError } = usePageLoadError();
+const { showPageLoadError, retryFilters } = usePageLoadError();
 const transactionActions = {
   approved: {
     label: '申請を承認する',
@@ -65,6 +68,33 @@ const item = computed(() => {
   const listing = serverTransaction.value.item;
   const category = categories.value.find(({ id }) => id === listing.category);
   return { ...listing, category: category ? category.label : '' };
+});
+const exchangeItem = computed(() => {
+  const listing = transaction.value && transaction.value.exchangeItem;
+  if (!listing) return null;
+  const category = categories.value.find(({ id }) => id === listing.category);
+  const condition = listingConditions.find(({ id }) => id === listing.condition);
+  return {
+    ...listing,
+    facts: [category && category.label, condition && condition.label].filter(Boolean).join(' ・ '),
+  };
+});
+const transactionItems = computed(() => {
+  if (!item.value) return [];
+  const listing = {
+    ...item.value,
+    key: 'listing',
+    tradeLabel: item.value.type === 'exchange' ? '物々交換' : '無償譲渡',
+    facts: [item.value.category, item.value.area].filter(Boolean).join(' ・ '),
+  };
+  if (!exchangeItem.value) return [{ ...listing, heading: '取引アイテム' }];
+
+  const offered = { ...exchangeItem.value, key: 'offer' };
+  const incoming = transaction.value.direction === 'incoming';
+  return [
+    { ...(incoming ? listing : offered), heading: '自分のアイテム' },
+    { ...(incoming ? offered : listing), heading: '相手のアイテム' },
+  ];
 });
 const actions = computed(() => {
   const entry = serverTransaction.value;
@@ -122,10 +152,14 @@ const updating = ref(false);
 const savingMeeting = ref(false);
 const draftDates = ref(['']);
 const draftPlace = ref('');
+const draftSellerAddress = ref('');
 const meetingCandidates = ref([]);
 const candidateStatus = ref('idle');
 const proposedCandidate = ref(null);
 const meetingConfirmation = ref(null);
+const isShippingExchange = computed(() => transaction.value && transaction.value.handoverMethod === 'shipping'
+  && transaction.value.item.type === 'exchange');
+const requiresSellerAddress = computed(() => pendingStatus.value === 'approved' && isShippingExchange.value);
 const requiresCandidates = computed(() => pendingStatus.value === 'approved'
   && transaction.value && transaction.value.handoverMethod === 'in-person');
 const { fieldErrors, showFieldErrors, clearFieldError, resetFieldErrors } = useFieldErrors();
@@ -134,12 +168,22 @@ const pendingStatus = ref('');
 const pendingAction = computed(() => transactionActions[pendingStatus.value]);
 const confirmation = ref(null);
 const actionsHeading = ref(null);
+const contactOpen = ref(Boolean(retryFilters && retryFilters.dialog === 'contact'));
+const contactDraft = ref('');
+const contactButton = ref(null);
+
+async function closeContact() {
+  contactOpen.value = false;
+  await nextTick();
+  if (contactButton.value) contactButton.value.focus();
+}
 
 function askToChangeStatus(nextStatus) {
   actionError.value = '';
   resetFieldErrors();
   draftDates.value = [''];
   draftPlace.value = '';
+  draftSellerAddress.value = '';
   pendingStatus.value = nextStatus;
   confirmation.value.showModal();
 }
@@ -170,7 +214,11 @@ function removeCandidate(index) {
 async function confirmStatus() {
   if (updating.value || !actions.value.includes(pendingStatus.value)) return;
   actionError.value = '';
-  if (requiresCandidates.value && showFieldErrors(validateCandidates(), confirmation.value)) return;
+  const errors = requiresCandidates.value ? validateCandidates() : {};
+  if (requiresSellerAddress.value && !draftSellerAddress.value.trim()) {
+    errors.sellerAddress = '受け取り先の住所を入力してください。';
+  }
+  if (showFieldErrors(errors, confirmation.value)) return;
 
   const nextStatus = pendingStatus.value;
   const id = transaction.value.id;
@@ -184,6 +232,7 @@ async function confirmStatus() {
       data.meetingCandidates = draftDates.value.map((date) => `${date}+09:00`);
       data.meetingPlace = draftPlace.value.trim();
     }
+    if (requiresSellerAddress.value) data.sellerShippingAddress = draftSellerAddress.value.trim();
     const result = nextStatus === 'completed'
       ? await itemTransactionsApi.completeHandover(id, uid)
       : await itemTransactionsApi.updateStatus(id, data, uid);
@@ -313,24 +362,23 @@ async function selectMeeting() {
       <div class="detail-panels">
         <div class="detail-column">
           <section class="detail-card" aria-labelledby="transaction-item">
-            <h2 id="transaction-item">取引アイテム</h2>
-            <component
-              :is="item.published ? 'RouterLink' : 'div'"
-              class="item-link"
-              :to="item.published ? { name: 'item-detail', params: { id: item.id } } : undefined"
-            >
-              <div class="item-cover"><ItemPhoto :item="item"/></div>
-              <div>
-                <span class="trade-type">{{ item.type === 'exchange' ? '物々交換' : '無償譲渡' }}</span>
-                <strong>{{ item.name }}</strong>
-                <p v-if="item.category || item.area">{{ [item.category, item.area].filter(Boolean).join(' ・ ') }}</p>
-              </div>
-              <span v-if="item.published" class="item-arrow" aria-hidden="true">›</span>
-            </component>
-
-            <dl v-if="transaction.exchangeItem" class="transaction-facts exchange-item">
-              <div><dt>交換アイテム</dt><dd>{{ transaction.exchangeItem }}</dd></div>
-            </dl>
+            <div v-for="(entry, index) in transactionItems" :key="entry.key" :class="{ 'exchange-item': index > 0 }">
+              <h2 v-if="index === 0" id="transaction-item">{{ entry.heading }}</h2>
+              <h3 v-else>{{ entry.heading }}</h3>
+              <component
+                :is="entry.published ? 'RouterLink' : 'div'"
+                class="item-link"
+                :to="entry.published ? { name: 'item-detail', params: { id: entry.id } } : undefined"
+              >
+                <div class="item-cover"><ItemPhoto :item="entry"/></div>
+                <div>
+                  <span v-if="entry.tradeLabel" class="trade-type">{{ entry.tradeLabel }}</span>
+                  <strong>{{ entry.name }}</strong>
+                  <p v-if="entry.facts">{{ entry.facts }}</p>
+                </div>
+                <span v-if="entry.published" class="item-arrow" aria-hidden="true">›</span>
+              </component>
+            </div>
           </section>
 
           <template v-if="transaction.handoverMethod === 'in-person'">
@@ -390,20 +438,29 @@ async function selectMeeting() {
               <div><dt>方法</dt><dd>{{ transaction.handoverMethod === 'shipping' ? '配送' : '直接手渡し' }}</dd></div>
               <div v-if="transaction.shippingFeeLabel"><dt>送料の負担</dt><dd>{{ transaction.shippingFeeLabel }}</dd></div>
               <div v-if="transaction.handoverMethod === 'shipping'">
-                <dt>{{ transaction.item.type === 'exchange' ? '申請者の配送先' : '配送先の住所' }}</dt>
-                <dd v-if="transaction.applicantShippingAddress" class="shipping-address">
-                  {{ transaction.applicantShippingAddress }}
+                <dt>{{ isShippingExchange ? '発送先の住所' : '配送先の住所' }}</dt>
+                <dd v-if="transaction.shippingDestination" class="shipping-address">
+                  {{ transaction.shippingDestination }}
                 </dd>
-                <dd v-else-if="transaction.direction === 'incoming' && transaction.status === 'pending'">
+                <dd v-else-if="isShippingExchange && transaction.direction === 'outgoing' && transaction.status === 'pending'">
                   承認後に表示されます
                 </dd>
-                <dd v-else-if="transaction.direction === 'outgoing' || ['approved', 'completed'].includes(transaction.status)">
+                <dd v-else-if="transaction.direction === 'outgoing' || ['pending', 'approved', 'completed'].includes(transaction.status)">
                   未登録
                 </dd>
                 <dd v-else>非公開</dd>
               </div>
             </dl>
           </section>
+          <section v-if="transaction.applicationMessage" class="detail-card" aria-labelledby="application-message">
+            <h2 id="application-message">
+              {{ transaction.direction === 'incoming' ? 'メッセージ（申請者より）' : 'メッセージ（自分）' }}
+            </h2>
+            <p class="application-message">{{ transaction.applicationMessage }}</p>
+          </section>
+        </div>
+
+        <div class="detail-column">
           <TransactionShipment
             v-if="transaction.handoverMethod === 'shipping' && ['approved', 'completed'].includes(transaction.status)"
             :key="transaction.id"
@@ -412,27 +469,7 @@ async function selectMeeting() {
             @shipments="shipments = $event"
             @updated="serverTransaction = itemTransactionView($event)"
           />
-          <section v-if="transaction.applicationMessage" class="detail-card" aria-labelledby="application-message">
-            <h2 id="application-message">申し込みメッセージ</h2>
-            <p class="application-message">{{ transaction.applicationMessage }}</p>
-          </section>
-        </div>
-
-        <div class="detail-column">
-          <TransactionProgress :transaction="transaction" :shipments="shipments"/>
-
-          <section class="detail-card" aria-labelledby="partner-title">
-            <h2 id="partner-title">取引相手</h2>
-            <div class="transaction-partner">
-              <SellerAvatar :name="transaction.person" :src="transaction.avatarUrl || ''" decorative/>
-              <div>
-                <strong>{{ transaction.person }}さん</strong>
-                <p>{{ transaction.direction === 'incoming' ? '申請者' : '出品者' }}</p>
-              </div>
-            </div>
-          </section>
-
-          <section v-if="actions.length || actionError || nextStep" class="detail-card" aria-labelledby="transaction-actions">
+          <section v-else-if="actions.length || actionError || nextStep" class="detail-card" aria-labelledby="transaction-actions">
             <h2 id="transaction-actions" ref="actionsHeading" tabindex="-1">取引の操作</h2>
             <p v-if="nextStep" class="next-step">{{ nextStep }}</p>
             <div v-if="actions.length" class="action-row">
@@ -447,6 +484,27 @@ async function selectMeeting() {
             </div>
             <p v-if="actionError && !pendingStatus" class="notice action-error" role="alert">{{ actionError }}</p>
           </section>
+
+          <section class="detail-card" aria-labelledby="partner-title">
+            <h2 id="partner-title">取引相手</h2>
+            <div class="transaction-partner">
+              <SellerAvatar :name="transaction.person" :src="transaction.avatarUrl || ''" decorative/>
+              <div>
+                <strong>{{ transaction.person }}さん</strong>
+                <p>{{ transaction.direction === 'incoming' ? '申請者' : '出品者' }}</p>
+              </div>
+              <button v-if="transaction.partnerUid" ref="contactButton" type="button" class="transaction-contact"
+                aria-haspopup="dialog" @click="contactOpen = true">
+                <ItemFactIcon name="message" :size="18"/>
+                <span>問い合わせる</span>
+              </button>
+            </div>
+            <ContactMemberDialog v-if="contactOpen && transaction.partnerUid" v-model:draft="contactDraft"
+              :partner-uid="transaction.partnerUid" :partner-name="transaction.person"
+              :partner-avatar-url="transaction.avatarUrl" @close="closeContact"/>
+          </section>
+
+          <TransactionProgress :transaction="transaction" :shipments="shipments"/>
         </div>
       </div>
 
@@ -482,6 +540,18 @@ async function selectMeeting() {
           </template>
           <button v-if="draftDates.length < 3" class="secondary-button add-candidate" type="button"
                   :disabled="updating" @click="draftDates.push('')">候補日時を追加</button>
+        </div>
+        <div v-if="requiresSellerAddress" class="candidate-form validated-form">
+          <label for="seller-shipping-address">
+            <span class="field-label-with-requirement">受け取り先の住所<FieldRequirement/></span>
+            <textarea id="seller-shipping-address" v-model="draftSellerAddress" rows="3" maxlength="512"
+              required :disabled="updating" placeholder="郵便番号、都道府県、市区町村、番地、建物名・部屋番号"
+              :aria-invalid="fieldErrors.sellerAddress ? true : undefined"
+              :aria-describedby="fieldErrors.sellerAddress ? 'seller-address-help seller-address-error' : 'seller-address-help'"
+              @input="clearFieldError('sellerAddress')"/>
+          </label>
+          <span v-if="fieldErrors.sellerAddress" id="seller-address-error" class="form-field-error" role="alert">{{ fieldErrors.sellerAddress }}</span>
+          <p id="seller-address-help" class="seller-address-help">承認すると、この住所が申請者に共有されます。</p>
         </div>
         <p v-if="actionError" class="action-error" role="alert">{{ actionError }}</p>
         <div class="action-row">
@@ -641,9 +711,27 @@ h2 {
 
 .transaction-partner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   margin-top: 13px;
+}
+
+.transaction-contact {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  padding: 6px 10px;
+  border: 1px solid #b7d2c0;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--reloop-green);
+}
+
+.transaction-contact:hover {
+  background: #edf5eb;
 }
 
 .transaction-partner p {
@@ -713,8 +801,15 @@ h2 {
 }
 
 .exchange-item {
-  padding-top: 11px;
+  margin-top: 14px;
+  padding-top: 12px;
   border-top: 1px solid #e7ede6;
+}
+
+.exchange-item h3 {
+  margin: 0;
+  font-size: .94rem;
+  font-weight: 700;
 }
 
 dt { color: var(--reloop-muted); }
@@ -785,13 +880,24 @@ dd { margin: 0; overflow-wrap: anywhere; }
   min-width: 0;
 }
 
-.candidate-form input {
+.candidate-form input,
+.candidate-form textarea {
   width: 100%;
   min-height: 41px;
   padding: 8px;
   border: 1px solid var(--reloop-control-border);
   border-radius: 8px;
   font: inherit;
+}
+
+.candidate-form textarea {
+  resize: vertical;
+}
+
+.seller-address-help {
+  margin: 0;
+  color: var(--reloop-placeholder);
+  font-size: .84rem;
 }
 
 .candidate-loading {
