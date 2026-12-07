@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import Cropper from 'cropperjs';
 import 'cropperjs/dist/cropper.css';
+import LoadingButtonContent from '../../../components/ui/LoadingButtonContent.vue';
 
 import { compressJpeg } from '../../../utils/compressJpeg';
 
@@ -82,7 +83,7 @@ async function applyCrop() {
     <p v-if="error" class="crop-error" role="alert">{{ error }}</p>
     <div class="crop-actions">
       <button type="button" autofocus :disabled="compressing" @click="$emit('cancel')">キャンセル</button>
-      <button type="button" class="apply-button" :disabled="!ready || compressing" @click="applyCrop">{{ compressing ? '圧縮中…' : '切り抜きを適用' }}</button>
+      <button type="button" class="apply-button" :disabled="!ready || compressing" @click="applyCrop" :aria-busy="compressing"><LoadingButtonContent :loading="compressing">切り抜きを適用</LoadingButtonContent></button>
     </div>
   </dialog>
 </template>

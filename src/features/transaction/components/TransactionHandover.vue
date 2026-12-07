@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
+import LoadingButtonContent from '../../../components/ui/LoadingButtonContent.vue';
 
 import FieldRequirement from '../../../components/ui/FieldRequirement.vue';
 import { useFieldErrors } from '../../../components/ui/useFieldErrors';
@@ -67,8 +68,8 @@ function saveHandover(event) {
           @input="clearFieldError('place')">
         <span v-if="fieldErrors.place" id="handover-place-error" class="form-field-error" role="alert">{{ fieldErrors.place }}</span>
       </label>
-      <button class="primary-button" type="submit" :disabled="saving">
-        {{ saving ? '保存中…' : transaction.handover ? '予定を更新する' : '予定を保存する' }}
+      <button class="primary-button" type="submit" :disabled="saving" :aria-busy="saving">
+        <LoadingButtonContent :loading="saving">{{ transaction.handover ? '予定を更新する' : '予定を保存する' }}</LoadingButtonContent>
       </button>
     </form>
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>

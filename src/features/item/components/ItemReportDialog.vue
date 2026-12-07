@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useStore } from 'vuex';
+import LoadingButtonContent from '../../../components/ui/LoadingButtonContent.vue';
 
 import FieldRequirement from '../../../components/ui/FieldRequirement.vue';
 import { useFieldErrors } from '../../../components/ui/useFieldErrors';
@@ -107,8 +108,8 @@ onMounted(() => {
       <p v-if="error" class="report-error" role="alert">{{ error }}</p>
       <div class="report-actions">
         <button type="button" :disabled="pending" @click="$emit('close')">キャンセル</button>
-        <button type="submit" class="primary" :disabled="!canSubmit">
-          {{ pending ? '送信中…' : '通報する' }}
+        <button type="submit" class="primary" :disabled="!canSubmit" :aria-busy="pending">
+          <LoadingButtonContent :loading="pending">通報する</LoadingButtonContent>
         </button>
       </div>
     </form>

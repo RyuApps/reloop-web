@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useStore } from 'vuex';
+import LoadingButtonContent from '../../../components/ui/LoadingButtonContent.vue';
 
 import { itemTransactionsApi } from '../../../api/itemTransactions';
 
@@ -101,12 +102,12 @@ onBeforeUnmount(() => { mounted = false; version++; });
         </div>
         <template v-if="transaction.status === 'approved'">
           <button v-if="outgoing && (!shipmentFor(true) || !shipmentFor(true).shippedAt)"
-                  type="button" :disabled="Boolean(pending)" @click="updateShipment('dispatch')">
-            {{ pending === 'dispatch' ? '更新中…' : '発送しました' }}
+                  type="button" :disabled="Boolean(pending)" @click="updateShipment('dispatch')" :aria-busy="pending === 'dispatch'">
+            <LoadingButtonContent :loading="pending === 'dispatch'">発送しました</LoadingButtonContent>
           </button>
           <button v-if="!outgoing && shipmentFor(false) && shipmentFor(false).shippedAt && !shipmentFor(false).receivedAt"
-                  type="button" :disabled="Boolean(pending)" @click="updateShipment('receipt')">
-            {{ pending === 'receipt' ? '更新中…' : '受け取りました' }}
+                  type="button" :disabled="Boolean(pending)" @click="updateShipment('receipt')" :aria-busy="pending === 'receipt'">
+            <LoadingButtonContent :loading="pending === 'receipt'">受け取りました</LoadingButtonContent>
           </button>
         </template>
       </li>

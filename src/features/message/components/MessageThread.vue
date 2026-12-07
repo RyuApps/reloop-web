@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
+import LoadingButtonContent from '../../../components/ui/LoadingButtonContent.vue';
 
 import SellerAvatar from '../../item/components/SellerAvatar.vue';
 
@@ -86,11 +87,13 @@ function send() {
     <form v-if="canSend" class="message-form" @submit.prevent="send">
       <p v-if="error" class="send-error" role="alert">{{ error }}</p>
       <textarea v-model="draftInput" rows="2" maxlength="1000" aria-label="メッセージ" placeholder="メッセージを入力"></textarea>
-      <button type="submit" :disabled="!draft.trim() || sending || status !== 'ready'">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="m3 11 17-7-6 17-3-7-8-3Zm8 3 9-10"/>
-        </svg>
-        {{ sending ? '送信中…' : '送信' }}
+      <button type="submit" :disabled="!draft.trim() || sending || status !== 'ready'" :aria-busy="sending">
+        <LoadingButtonContent :loading="sending">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m3 11 17-7-6 17-3-7-8-3Zm8 3 9-10"/>
+          </svg>
+          送信
+        </LoadingButtonContent>
       </button>
     </form>
   </section>

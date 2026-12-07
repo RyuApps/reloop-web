@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useStore } from 'vuex';
+import LoadingButtonContent from '../../../components/ui/LoadingButtonContent.vue';
 
 import FieldRequirement from '../../../components/ui/FieldRequirement.vue';
 import { useFieldErrors } from '../../../components/ui/useFieldErrors';
@@ -121,7 +122,7 @@ onMounted(() => {
 
       <div class="dialog-actions">
         <button type="button" :disabled="submitting" @click="$emit('cancel')">キャンセル</button>
-        <button class="submit" type="submit" :disabled="!canSubmit">{{ submitting ? '送信中…' : '申し込む' }}</button>
+        <button class="submit" type="submit" :disabled="!canSubmit" :aria-busy="submitting"><LoadingButtonContent :loading="submitting">申し込む</LoadingButtonContent></button>
       </div>
     </form>
   </dialog>

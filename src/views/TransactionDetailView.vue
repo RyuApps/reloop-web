@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
+import LoadingButtonContent from '../components/ui/LoadingButtonContent.vue';
 
 import FieldRequirement from '../components/ui/FieldRequirement.vue';
 import { useFieldErrors } from '../components/ui/useFieldErrors';
@@ -485,8 +486,8 @@ async function selectMeeting() {
         <p v-if="actionError" class="action-error" role="alert">{{ actionError }}</p>
         <div class="action-row">
           <button class="secondary-button" type="button" autofocus :disabled="updating" @click="confirmation.close()">戻る</button>
-          <button class="primary-button" type="button" :disabled="updating" @click="confirmStatus">
-            {{ updating ? '更新中…' : pendingAction && pendingAction.confirm }}
+          <button class="primary-button" type="button" :disabled="updating" @click="confirmStatus" :aria-busy="updating">
+            <LoadingButtonContent :loading="updating">{{ pendingAction && pendingAction.confirm }}</LoadingButtonContent>
           </button>
         </div>
       </dialog>
@@ -502,8 +503,8 @@ async function selectMeeting() {
         <div class="action-row">
           <button class="secondary-button" type="button" autofocus :disabled="savingMeeting"
                   @click="meetingConfirmation.close()">戻る</button>
-          <button class="primary-button" type="button" :disabled="savingMeeting || !proposedCandidate" @click="selectMeeting">
-            {{ savingMeeting ? '確定中…' : '受け渡し日時を確定する' }}
+          <button class="primary-button" type="button" :disabled="savingMeeting || !proposedCandidate" @click="selectMeeting" :aria-busy="savingMeeting">
+            <LoadingButtonContent :loading="savingMeeting">受け渡し日時を確定する</LoadingButtonContent>
           </button>
         </div>
       </dialog>

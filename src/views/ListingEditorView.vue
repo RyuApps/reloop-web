@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
+import LoadingButtonContent from '../components/ui/LoadingButtonContent.vue';
 
 import { itemsApi } from '../api/items';
 import FieldRequirement from '../components/ui/FieldRequirement.vue';
@@ -277,8 +278,8 @@ async function saveListing() {
       <h1 ref="pageHeading" tabindex="-1">{{ title }}</h1>
       <div v-if="!isEditing" class="editor-actions">
         <RouterLink class="cancel-link" :to="{ name: 'my-listings' }">キャンセル</RouterLink>
-        <button class="save-button" type="submit" form="listing-editor-form" :disabled="saving || editConflict">
-          {{ saving ? '保存中…' : '出品する' }}
+        <button class="save-button" type="submit" form="listing-editor-form" :disabled="saving || editConflict" :aria-busy="saving">
+          <LoadingButtonContent :loading="saving">出品する</LoadingButtonContent>
         </button>
       </div>
     </header>
@@ -408,7 +409,7 @@ async function saveListing() {
           出品を取り消す
         </button>
         <RouterLink class="cancel-link" :to="{ name: 'my-listings' }">キャンセル</RouterLink>
-        <button class="save-button" type="submit" :disabled="saving || editConflict">{{ saving ? '保存中…' : isEditing ? '変更を保存する' : '出品する' }}</button>
+        <button class="save-button" type="submit" :disabled="saving || editConflict" :aria-busy="saving"><LoadingButtonContent :loading="saving">{{ isEditing ? '変更を保存する' : '出品する' }}</LoadingButtonContent></button>
       </div>
     </form>
 
@@ -419,8 +420,8 @@ async function saveListing() {
       <p v-if="withdrawError" class="withdraw-error" role="alert">{{ withdrawError }}</p>
       <div class="editor-actions">
         <button class="cancel-link" type="button" autofocus :disabled="withdrawing" @click="withdrawDialog.close()">戻る</button>
-        <button class="save-button withdraw-confirm" type="button" :disabled="withdrawing" @click="confirmWithdrawal">
-          {{ withdrawing ? '処理中…' : '取り消す' }}
+        <button class="save-button withdraw-confirm" type="button" :disabled="withdrawing" @click="confirmWithdrawal" :aria-busy="withdrawing">
+          <LoadingButtonContent :loading="withdrawing">取り消す</LoadingButtonContent>
         </button>
       </div>
     </dialog>

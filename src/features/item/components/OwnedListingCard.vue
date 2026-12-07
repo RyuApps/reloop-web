@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import LoadingButtonContent from '../../../components/ui/LoadingButtonContent.vue';
 
 import { listingTypes } from '../listingOptions';
 import { useListingImagePreviews } from '../useListingImagePreviews';
@@ -50,8 +51,8 @@ const tradeLabel = computed(() => {
         出品を取り消す
       </button>
       <button v-if="canRelist" type="button" class="listing-action relist-action"
-        :disabled="relistDisabled" @click="$emit('relist', listing)">
-        {{ relisting ? '再出品中…' : '再出品する' }}
+        :disabled="relistDisabled" @click="$emit('relist', listing)" :aria-busy="relisting">
+        <LoadingButtonContent :loading="relisting">再出品する</LoadingButtonContent>
       </button>
     </div>
   </article>
