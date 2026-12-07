@@ -495,6 +495,30 @@ async function signInWithGoogle() {
         ログインに戻る
       </button>
     </div>
+    <nav
+      class="auth-legal d-flex flex-wrap justify-content-center gap-2 mt-3"
+      aria-label="利用条件と個人情報の取り扱い"
+    >
+      <RouterLink
+        class="text-decoration-none"
+        :to="{ name: 'privacy' }"
+        target="_blank"
+        rel="noopener"
+      >
+        プライバシーポリシー<span class="visually-hidden"
+          >（新しいタブで開きます）</span
+        >
+      </RouterLink>
+      <span aria-hidden="true">｜</span>
+      <RouterLink
+        class="text-decoration-none"
+        :to="{ name: 'terms' }"
+        target="_blank"
+        rel="noopener"
+      >
+        利用規約<span class="visually-hidden">（新しいタブで開きます）</span>
+      </RouterLink>
+    </nav>
   </section>
 </template>
 
@@ -688,6 +712,15 @@ input[aria-invalid="true"] {
   margin: 0 0 10px;
   color: var(--reloop-muted);
   font-size: 0.78rem;
+}
+
+.auth-legal {
+  color: var(--reloop-placeholder);
+  font-size: 0.78rem;
+}
+
+.auth-legal a {
+  color: inherit;
 }
 
 .register-action {

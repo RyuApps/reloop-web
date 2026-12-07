@@ -10,6 +10,7 @@ import HelpCenterView from "../views/HelpCenterView.vue";
 import HomeView from "../views/HomeView.vue";
 import ItemDetailView from "../views/ItemDetailView.vue";
 import ItemSearchView from "../views/ItemSearchView.vue";
+import LegalDocumentView from "../views/LegalDocumentView.vue";
 import ListingEditorView from "../views/ListingEditorView.vue";
 import MyListingsView from "../views/MyListingsView.vue";
 import MemberHomeView from "../views/MemberHomeView.vue";
@@ -35,6 +36,24 @@ const router = createRouter({
           path: "",
           name: "home",
           component: HomeView,
+        },
+        // プライバシーポリシー
+        {
+          path: "privacy",
+          name: "privacy",
+          component: LegalDocumentView,
+          props: {
+            documentType: "privacy",
+          },
+        },
+        // 利用規約
+        {
+          path: "terms",
+          name: "terms",
+          component: LegalDocumentView,
+          props: {
+            documentType: "terms",
+          },
         },
         // ログインが必要な会員ページ
         {
