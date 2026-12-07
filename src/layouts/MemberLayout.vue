@@ -16,6 +16,18 @@ const store = useStore();
 watch(
   () => store.state.auth.firebaseUid,
   (uid) => {
+    if (uid) {
+      store.dispatch("user/loadProfile").catch(() => {
+        // 取得に失敗した場合は、既存の表示名とアバターを維持する。
+      });
+    }
+  },
+  { immediate: true },
+);
+
+watch(
+  () => store.state.auth.firebaseUid,
+  (uid) => {
     store.commit("favorites/update", {
       items: [],
       status: "idle",
