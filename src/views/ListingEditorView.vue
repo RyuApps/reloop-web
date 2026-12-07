@@ -273,7 +273,7 @@ async function saveListing() {
 </script>
 
 <template>
-  <div class="listing-editor">
+  <div class="listing-editor" :class="{ 'listing-editor--complete': publishedItem }">
     <header v-if="!publishedItem" class="editor-header">
       <h1 ref="pageHeading" tabindex="-1">{{ title }}</h1>
       <div v-if="!isEditing" class="editor-actions">
@@ -432,6 +432,16 @@ async function saveListing() {
 .listing-editor {
   max-width: 860px;
   margin-inline: auto;
+}
+
+.listing-editor--complete {
+  display: grid;
+  min-height: 100%;
+  align-content: center;
+}
+
+.listing-editor--complete .publish-complete {
+  margin-block: 0;
 }
 
 .editor-header {
