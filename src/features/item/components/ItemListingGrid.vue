@@ -21,14 +21,18 @@ function toggleFavorite(item) {
 
 <template>
   <div v-if="items.length" class="listing-grid">
-    <ItemListingCard
-      v-for="item in items"
-      :key="item.id"
-      :item="item"
-      :favorite="savedIds.has(item.id)"
-      :favorite-disabled="item.publishedItem && (favorites.status !== 'ready' || favorites.pending)"
-      @favorite="toggleFavorite(item)"
-    />
+    <template v-for="item in items" :key="item.id">
+      <slot name="card" :item="item" :favorite="savedIds.has(item.id)"
+        :favorite-disabled="item.publishedItem && (favorites.status !== 'ready' || favorites.pending)"
+        :toggle-favorite="() => toggleFavorite(item)">
+        <ItemListingCard
+          :item="item"
+          :favorite="savedIds.has(item.id)"
+          :favorite-disabled="item.publishedItem && (favorites.status !== 'ready' || favorites.pending)"
+          @favorite="toggleFavorite(item)"
+        />
+      </slot>
+    </template>
   </div>
   <template v-else-if="loading">
     <span class="visually-hidden" role="status">アイテムを読み込み中…</span>

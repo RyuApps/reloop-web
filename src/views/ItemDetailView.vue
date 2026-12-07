@@ -7,6 +7,7 @@ import { itemsApi } from '../api/items';
 import ItemDetailGallery from '../features/item/components/ItemDetailGallery.vue';
 import ItemDetailSummary from '../features/item/components/ItemDetailSummary.vue';
 import ItemListingGrid from '../features/item/components/ItemListingGrid.vue';
+import RecommendedItemCard from '../features/item/components/RecommendedItemCard.vue';
 import ItemFactIcon from '../features/item/components/ItemFactIcon.vue';
 import SellerAvatar from '../features/item/components/SellerAvatar.vue';
 import { shippingFeeLabel } from '../features/item/listingHandover';
@@ -192,7 +193,12 @@ function goBack() {
 
       <section v-if="suggestionsLoading || suggestions.length" class="detail-suggestions" aria-labelledby="suggested-items-title">
         <h2 id="suggested-items-title">おすすめのアイテム</h2>
-        <ItemListingGrid :items="suggestions" :loading="suggestionsLoading"/>
+        <ItemListingGrid :items="suggestions" :loading="suggestionsLoading">
+          <template #card="{ item: suggestion, favorite, favoriteDisabled, toggleFavorite }">
+            <RecommendedItemCard :item="suggestion" :favorite="favorite"
+              :favorite-disabled="favoriteDisabled" @favorite="toggleFavorite"/>
+          </template>
+        </ItemListingGrid>
       </section>
     </template>
 
