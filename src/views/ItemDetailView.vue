@@ -60,6 +60,7 @@ const item = computed(() => {
     shippingFeeLabel: shippingFeeLabel(listing.tradeType, listing.shippingFee),
     seller: listing.sellerName,
     sellerArea: listing.sellerArea,
+    sellerActiveListingCount: listing.sellerActiveListingCount,
     sellerCompletedTradeCount: listing.sellerCompletedTradeCount,
     sellerAvatarUrl: listing.sellerAvatarUrl,
     images: listing.images,
@@ -172,9 +173,16 @@ function goBack() {
               </div>
               <span v-if="sellerProfileLink" class="seller-arrow" aria-hidden="true">›</span>
             </component>
-            <dl v-if="Number.isSafeInteger(item.sellerCompletedTradeCount)" class="seller-trades">
-              <dt>取引完了</dt>
-              <dd>{{ numberFormat.format(item.sellerCompletedTradeCount) }}件</dd>
+            <dl v-if="Number.isSafeInteger(item.sellerActiveListingCount) || Number.isSafeInteger(item.sellerCompletedTradeCount)"
+              class="seller-trades">
+              <div v-if="Number.isSafeInteger(item.sellerActiveListingCount)" class="seller-trade-stat">
+                <dt>出品中</dt>
+                <dd>{{ numberFormat.format(item.sellerActiveListingCount) }}件</dd>
+              </div>
+              <div v-if="Number.isSafeInteger(item.sellerCompletedTradeCount)" class="seller-trade-stat">
+                <dt>取引完了</dt>
+                <dd>{{ numberFormat.format(item.sellerCompletedTradeCount) }}件</dd>
+              </div>
             </dl>
           </section>
         </div>
@@ -231,7 +239,11 @@ function goBack() {
           <div class="detail-seller">
             <span class="skeleton-seller-heading"/>
             <div class="seller-details"><span class="skeleton-seller-avatar"/><span class="skeleton-seller-name"/></div>
-            <div class="seller-trades"><span class="skeleton-seller-heading"/><span class="skeleton-seller-heading"/></div>
+            <div class="seller-trades">
+              <div v-for="stat in 2" :key="stat" class="seller-trade-stat">
+                <span class="skeleton-seller-heading"/><span class="skeleton-seller-count"/>
+              </div>
+            </div>
           </div>
         </div>
         <div class="item-description skeleton-description"><span/><span/><span/></div>
@@ -360,14 +372,33 @@ function goBack() {
 }
 
 .seller-trades {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 24px;
   margin: 14px 0 0;
   padding-top: 12px;
   border-top: 1px solid #e7ede6;
   color: var(--reloop-placeholder);
   font-size: .85rem;
+}
+
+.seller-trade-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.seller-trade-stat + .seller-trade-stat {
+  position: relative;
+}
+
+.seller-trade-stat + .seller-trade-stat::before {
+  position: absolute;
+  inset: 2px auto 2px -12px;
+  border-left: 1px solid #e7ede6;
+  content: '';
 }
 
 .seller-trades dt {
@@ -526,6 +557,11 @@ function goBack() {
 
 .skeleton-secondary span {
   height: 39px;
+}
+
+.skeleton-seller-count {
+  width: 24px;
+  height: 13px;
 }
 
 .skeleton-seller-heading {
