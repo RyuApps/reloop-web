@@ -166,10 +166,6 @@ const tradeLabel = computed(() => {
   background: transparent;
 }
 
-.clickable:hover {
-  background: #e6f0e6;
-}
-
 .clickable .edit-link::after {
   position: absolute;
   inset: 0;

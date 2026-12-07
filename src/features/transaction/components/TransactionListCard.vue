@@ -84,10 +84,6 @@ p {
   content: '';
 }
 
-.transaction-card:hover {
-  background: #e6f0e6;
-}
-
 .transaction-link:focus-visible {
   outline: 0;
 }
