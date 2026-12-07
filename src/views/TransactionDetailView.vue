@@ -333,7 +333,18 @@ async function selectMeeting() {
             <section v-if="transaction.status === 'approved' && !transaction.handover
                 && (candidateStatus !== 'ready' || meetingCandidates.length)" class="detail-card" aria-labelledby="meeting-candidates">
               <h2 id="meeting-candidates">受け渡しの候補日時</h2>
-              <p v-if="candidateStatus === 'loading'" class="notice" role="status">候補日時を読み込み中…</p>
+              <template v-if="candidateStatus === 'loading' || candidateStatus === 'idle'">
+                <span class="visually-hidden" role="status">候補日時を読み込み中…</span>
+                <div class="candidate-loading" aria-hidden="true">
+                  <span class="candidate-placeholder candidate-place-placeholder"/>
+                  <ul class="candidate-times candidate-options">
+                    <li v-for="candidate in 2" :key="candidate">
+                      <span class="candidate-placeholder candidate-time-placeholder"/>
+                      <span v-if="transaction.direction === 'outgoing'" class="candidate-placeholder candidate-action-placeholder"/>
+                    </li>
+                  </ul>
+                </div>
+              </template>
               <div v-else-if="candidateStatus === 'error'">
                 <p class="notice" role="alert">候補日時を読み込めませんでした。</p>
                 <button class="secondary-button" type="button" @click="loadMeetingCandidates">再読み込み</button>
@@ -797,6 +808,31 @@ dd { margin: 0; overflow-wrap: anywhere; }
   border: 1px solid var(--reloop-control-border);
   border-radius: 8px;
   font: inherit;
+}
+
+.candidate-loading {
+  margin-top: 10px;
+}
+
+.candidate-placeholder {
+  display: block;
+  height: 14px;
+  border-radius: 6px;
+  background: #e8efe7;
+}
+
+.candidate-place-placeholder {
+  width: min(190px, 70%);
+}
+
+.candidate-time-placeholder {
+  width: min(135px, 48%);
+}
+
+.candidate-action-placeholder {
+  width: 100px;
+  height: 40px;
+  border-radius: 8px;
 }
 
 .candidate-options {

@@ -75,7 +75,18 @@ onBeforeUnmount(() => { mounted = false; version++; });
 <template>
   <section aria-labelledby="shipment-title">
     <h2 id="shipment-title">配送状況</h2>
-    <p v-if="status === 'loading'" role="status">配送状況を読み込み中…</p>
+    <template v-if="status === 'loading'">
+      <span class="visually-hidden" role="status">配送状況を読み込み中…</span>
+      <ul aria-hidden="true">
+        <li v-for="outgoing in directions" :key="String(outgoing)">
+          <div class="shipment-loading-copy">
+            <span class="shipment-placeholder"/>
+            <span class="shipment-placeholder shipment-status-placeholder"/>
+          </div>
+          <span v-if="transaction.status === 'approved' && outgoing" class="shipment-placeholder shipment-action-placeholder"/>
+        </li>
+      </ul>
+    </template>
     <div v-else-if="status === 'error'">
       <p role="alert">配送状況を読み込めませんでした。</p>
       <button type="button" class="retry" @click="loadShipments">再読み込み</button>
@@ -132,6 +143,30 @@ li {
   padding: 10px 12px;
   border-radius: 9px;
   background: #f5f8f3;
+}
+
+.shipment-loading-copy {
+  display: grid;
+  gap: 7px;
+  width: min(140px, 48%);
+}
+
+.shipment-placeholder {
+  display: block;
+  height: 14px;
+  border-radius: 6px;
+  background: #e4ece3;
+}
+
+.shipment-status-placeholder {
+  width: 65%;
+  height: 12px;
+}
+
+.shipment-action-placeholder {
+  width: 100px;
+  height: 40px;
+  border-radius: 8px;
 }
 
 button {
