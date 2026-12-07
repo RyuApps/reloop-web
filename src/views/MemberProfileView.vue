@@ -17,7 +17,6 @@ const profile = computed(() => store.state.user.profile);
 const form = reactive({ ...profile.value });
 const cropFile = ref(null);
 const imagePicker = ref(null);
-const imageError = ref('');
 const toast = ref(null);
 const { fieldErrors, showFieldErrors, clearFieldError, resetFieldErrors } = useFieldErrors();
 const loading = ref(true);
@@ -45,9 +44,8 @@ function selectAvatar(event) {
   if (!file) return;
 
   clearNotices();
-  imageError.value = '';
   if (!avatarTypes.includes(file.type) || file.size === 0) {
-    imageError.value = 'JPEG、PNG、WebP 形式の画像を選択してください。';
+    toast.value = { message: 'JPEG、PNG、WebP 形式の画像を選択してください。', error: true };
     return;
   }
   cropFile.value = file;
@@ -67,7 +65,6 @@ async function applyAvatar(image) {
   if (busy.value || !cropFile.value) return;
   cropFile.value = null;
   uploadingAvatar.value = true;
-  imageError.value = '';
   clearNotices();
   try {
     if (await store.dispatch('user/saveAvatar', image)) {
@@ -75,7 +72,7 @@ async function applyAvatar(image) {
       toast.value = { message: 'プロフィール画像を更新しました。' };
     }
   } catch {
-    imageError.value = 'プロフィール画像を更新できませんでした。再度お試しください。';
+    toast.value = { message: 'プロフィール画像を更新できませんでした。再度お試しください。', error: true };
   } finally {
     uploadingAvatar.value = false;
     await focusAvatarPicker();
@@ -85,7 +82,6 @@ async function applyAvatar(image) {
 function resetForm() {
   resetFieldErrors();
   Object.assign(form, profile.value);
-  imageError.value = '';
   clearNotices();
 }
 
@@ -120,7 +116,6 @@ async function saveProfile(event) {
   try {
     if (await store.dispatch('user/saveProfile', { name, area, bio: form.bio.trim() })) {
       Object.assign(form, profile.value);
-      imageError.value = '';
       toast.value = { message: 'プロフィールを更新しました。' };
     }
   } catch {
@@ -178,7 +173,6 @@ async function saveProfile(event) {
           </p>
         </div>
         <span v-if="uploadingAvatar" class="visually-hidden" role="status">画像を保存中…</span>
-        <p v-if="imageError" class="form-error" role="alert">{{ imageError }}</p>
       </section>
 
       <section class="profile-card profile-fields" aria-labelledby="profile-info-title">
@@ -496,9 +490,4 @@ button:disabled {
   opacity: .55;
 }
 
-.form-error {
-  margin: 9px 0 0;
-  color: #983e39;
-  font-size: .85rem;
-}
 </style>

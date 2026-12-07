@@ -27,5 +27,5 @@ async function loadCategories() {
 
 export function useListingCategories() {
   onMounted(loadCategories);
-  return { categories: readonly(categories), categoryStatus: readonly(categoryStatus), loadCategories };
+  return { categories: readonly(categories), categoryStatus: readonly(categoryStatus) };
 }

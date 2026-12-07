@@ -368,7 +368,7 @@ async function selectMeeting() {
                       </button>
                     </li>
                   </ul>
-                  <p v-if="meetingError" class="notice action-error" role="alert">{{ meetingError }}</p>
+                  <p v-if="meetingError && !proposedCandidate" class="notice action-error" role="alert">{{ meetingError }}</p>
                 </template>
                 <template v-else>
                   <ul class="candidate-times">
@@ -387,7 +387,7 @@ async function selectMeeting() {
               :editable="candidateStatus === 'ready' && !meetingCandidates.length"
               :saving="savingMeeting || updating"
               :notice="meetingNotice"
-              :error="meetingError"
+              :error="proposedCandidate ? '' : meetingError"
               @save="saveMeeting"
             />
           </template>
@@ -453,7 +453,7 @@ async function selectMeeting() {
               >{{ transactionActions[action].label }}</button>
             </div>
             <p v-if="notice" class="notice" role="status">{{ notice }}</p>
-            <p v-if="actionError" class="notice action-error" role="alert">{{ actionError }}</p>
+            <p v-if="actionError && !pendingStatus" class="notice action-error" role="alert">{{ actionError }}</p>
           </section>
         </div>
       </div>
