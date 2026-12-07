@@ -121,3 +121,23 @@ reloop-web/
 - `test` — テストの追加・修正
 - `chore` — 設定・依存関係などの変更
 - `ci` — CI関連の変更
+
+---
+
+## アプリ画面
+
+![ReLoop のアプリ画面](https://pub-34bffbfe0991467ca4ae6cf5fea8989d.r2.dev/review/2026120803313.png)
+
+## システム構成図
+
+![ReLoop システム構成図](https://pub-34bffbfe0991467ca4ae6cf5fea8989d.r2.dev/review/20261207234908.png)
+
+## 取引フロー図
+
+![無償譲渡・直接手渡しの取引フロー](https://pub-34bffbfe0991467ca4ae6cf5fea8989d.r2.dev/review/20261207234957.png)
+
+![物々交換・直接手渡しの取引フロー](https://pub-34bffbfe0991467ca4ae6cf5fea8989d.r2.dev/review/20261207235018.png)
+
+![無償譲渡・配送の取引フロー](https://pub-34bffbfe0991467ca4ae6cf5fea8989d.r2.dev/review/20261207235038.png)
+
+![物々交換・配送の取引フロー](https://pub-34bffbfe0991467ca4ae6cf5fea8989d.r2.dev/review/20261207235117.png)
