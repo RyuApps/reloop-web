@@ -3,9 +3,9 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { divIcon, map as createMap, marker, tileLayer } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-import { createItemMapCard } from '../itemMapCard';
-import { itemsForOverview, sampleItems } from '../sampleItems';
-import { mountOpenFreeMap } from '../openFreeMap';
+import { createItemMapCard } from './itemMapCard';
+import { itemsForOverview, sampleItems } from './sampleItems';
+import { mountOpenFreeMap } from './openFreeMap';
 
 const props = defineProps({
   viewport: { type: Object, default: null },

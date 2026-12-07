@@ -2,9 +2,9 @@
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { useStore } from 'vuex';
 
-import FieldRequirement from '../components/ui/FieldRequirement.vue';
-import LoadingSpinner from '../components/ui/LoadingSpinner.vue';
-import { useFieldErrors } from '../components/ui/useFieldErrors';
+import FieldRequirement from '../components/FieldRequirement.vue';
+import LoadingSpinner from '../components/LoadingSpinner.vue';
+import { useFieldErrors } from '../composables/useFieldErrors';
 import AvatarCropDialog from '../features/user/components/AvatarCropDialog.vue';
 import MemberAvatar from '../features/user/components/MemberAvatar.vue';
 import { profileLimits } from '../features/user/profileStore';

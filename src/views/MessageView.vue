@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 
 import { transactionMessagesApi } from '../api/transactionMessages';
-import SellerAvatar from '../features/item/components/SellerAvatar.vue';
+import SellerAvatar from '../features/user/components/SellerAvatar.vue';
 import MessageThread from '../features/message/components/MessageThread.vue';
 
 import { usePageLoadError } from '../router/usePageLoadError';

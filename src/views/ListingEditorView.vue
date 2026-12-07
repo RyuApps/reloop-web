@@ -2,14 +2,14 @@
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
-import LoadingButtonContent from '../components/ui/LoadingButtonContent.vue';
+import LoadingButtonContent from '../components/LoadingButtonContent.vue';
 
 import { itemsApi } from '../api/items';
-import FieldRequirement from '../components/ui/FieldRequirement.vue';
-import FilterDropdown from '../components/ui/FilterDropdown.vue';
+import FieldRequirement from '../components/FieldRequirement.vue';
+import FilterDropdown from '../components/FilterDropdown.vue';
 import ListingHandoverField from '../features/item/components/ListingHandoverField.vue';
 import ListingImageField from '../features/item/components/ListingImageField.vue';
-import ListingSuccessView from '../features/item/components/ListingSuccessView.vue';
+import ListingSuccessPanel from '../features/item/components/ListingSuccessPanel.vue';
 import { createListingHandover, normalizeListingHandover, shippingFeeOptions, validateListingHandover } from '../features/item/listingHandover';
 import ListingCategoryStatus from '../features/item/components/ListingCategoryStatus.vue';
 import { listingConditions, listingTypes } from '../features/item/listingOptions';
@@ -70,7 +70,7 @@ const saving = ref(false);
 const saveError = ref('');
 const fieldErrors = ref({});
 const feedback = ref(null);
-const publishSuccessView = ref(null);
+const publishSuccessPanel = ref(null);
 const pageHeading = ref(null);
 const title = computed(() => isEditing.value ? '出品内容を編集' : 'アイテムを出品');
 
@@ -267,7 +267,7 @@ async function saveListing() {
   }
 
   await nextTick();
-  if (publishSuccessView.value) publishSuccessView.value.focusHeading();
+  if (publishSuccessPanel.value) publishSuccessPanel.value.focusHeading();
   else if (feedback.value) feedback.value.focus();
 }
 </script>
@@ -331,9 +331,9 @@ async function saveListing() {
       <RouterLink class="cancel-link btn d-inline-flex align-items-center justify-content-center border-0" :to="{ name: 'my-listings' }">出品したアイテムへ</RouterLink>
     </section>
 
-    <ListingSuccessView
+    <ListingSuccessPanel
       v-else-if="publishedItem"
-      ref="publishSuccessView"
+      ref="publishSuccessPanel"
       title-id="published-title"
       heading="出品が完了しました"
       message="出品ありがとうございます。"

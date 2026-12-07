@@ -6,7 +6,7 @@ import { useStore } from 'vuex';
 import { sellersApi } from '../api/sellers';
 import ItemFactIcon from '../features/item/components/ItemFactIcon.vue';
 import ItemPhoto from '../features/item/components/ItemPhoto.vue';
-import SellerAvatar from '../features/item/components/SellerAvatar.vue';
+import SellerAvatar from '../features/user/components/SellerAvatar.vue';
 
 import { usePageLoadError } from '../router/usePageLoadError';
 

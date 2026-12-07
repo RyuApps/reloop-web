@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useStore } from 'vuex';
 
 import { itemsApi } from '../api/items';
-import FilterDropdown from '../components/ui/FilterDropdown.vue';
+import FilterDropdown from '../components/FilterDropdown.vue';
 import ItemListingGrid from '../features/item/components/ItemListingGrid.vue';
 import ListingCategoryStatus from '../features/item/components/ListingCategoryStatus.vue';
 import { japanesePrefectureOptions } from '../features/item/japanesePrefectures';

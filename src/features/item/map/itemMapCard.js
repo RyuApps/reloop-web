@@ -1,6 +1,6 @@
 import { h, render } from 'vue';
 
-import ItemMiniCard from './components/ItemMiniCard.vue';
+import ItemMiniCard from './ItemMiniCard.vue';
 
 export function createItemMapCard(item) {
   const element = document.createElement('div');

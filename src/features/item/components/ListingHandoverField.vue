@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
-import FilterDropdown from '../../../components/ui/FilterDropdown.vue';
-import FieldRequirement from '../../../components/ui/FieldRequirement.vue';
+import FilterDropdown from '../../../components/FilterDropdown.vue';
+import FieldRequirement from '../../../components/FieldRequirement.vue';
 
 import { japanesePrefectureOptions } from '../japanesePrefectures';
 import { shippingFeeOptions } from '../listingHandover';

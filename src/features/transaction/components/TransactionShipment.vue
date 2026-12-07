@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useStore } from 'vuex';
-import LoadingButtonContent from '../../../components/ui/LoadingButtonContent.vue';
+import LoadingButtonContent from '../../../components/LoadingButtonContent.vue';
 
 import { itemTransactionsApi } from '../../../api/itemTransactions';
 

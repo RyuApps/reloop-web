@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import FieldRequirement from '../../../components/ui/FieldRequirement.vue';
+import FieldRequirement from '../../../components/FieldRequirement.vue';
 
 import { useListingImagePreviews } from '../useListingImagePreviews';
 

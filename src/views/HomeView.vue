@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 
 import AuthCard from '../features/auth/components/AuthCard.vue';
-import NeighborhoodMap from '../features/item/components/NeighborhoodMap.vue';
+import NeighborhoodMap from '../features/item/map/NeighborhoodMap.vue';
 
 const mapProvider = ref('');
 const showMapCredit = process.env.NODE_ENV === 'production';

@@ -10,7 +10,7 @@ import ItemDetailSummary from '../features/item/components/ItemDetailSummary.vue
 import ItemListingGrid from '../features/item/components/ItemListingGrid.vue';
 import RecommendedItemCard from '../features/item/components/RecommendedItemCard.vue';
 import ItemFactIcon from '../features/item/components/ItemFactIcon.vue';
-import SellerAvatar from '../features/item/components/SellerAvatar.vue';
+import SellerAvatar from '../features/user/components/SellerAvatar.vue';
 import { shippingFeeLabel } from '../features/item/listingHandover';
 import { listingConditions } from '../features/item/listingOptions';
 import { publishedListingCard } from '../features/item/publishedListingCard';

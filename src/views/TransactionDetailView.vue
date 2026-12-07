@@ -2,17 +2,17 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
-import LoadingButtonContent from '../components/ui/LoadingButtonContent.vue';
+import LoadingButtonContent from '../components/LoadingButtonContent.vue';
 
-import FieldRequirement from '../components/ui/FieldRequirement.vue';
-import { useFieldErrors } from '../components/ui/useFieldErrors';
+import FieldRequirement from '../components/FieldRequirement.vue';
+import { useFieldErrors } from '../composables/useFieldErrors';
 import { itemTransactionsApi } from '../api/itemTransactions';
 import { listingConditions } from '../features/item/listingOptions';
 import { useListingCategories } from '../features/item/useListingCategories';
 import { itemTransactionView } from '../features/transaction/itemTransactionView';
 import ItemFactIcon from '../features/item/components/ItemFactIcon.vue';
 import ItemPhoto from '../features/item/components/ItemPhoto.vue';
-import SellerAvatar from '../features/item/components/SellerAvatar.vue';
+import SellerAvatar from '../features/user/components/SellerAvatar.vue';
 import ContactMemberDialog from '../features/message/components/ContactMemberDialog.vue';
 import { useContactDialog } from '../features/message/useContactDialog';
 import TransactionHandover from '../features/transaction/components/TransactionHandover.vue';

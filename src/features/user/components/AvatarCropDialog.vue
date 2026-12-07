@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import Cropper from 'cropperjs';
 import 'cropperjs/dist/cropper.css';
-import LoadingButtonContent from '../../../components/ui/LoadingButtonContent.vue';
+import LoadingButtonContent from '../../../components/LoadingButtonContent.vue';
 
 import { compressJpeg } from '../../../utils/compressJpeg';
 

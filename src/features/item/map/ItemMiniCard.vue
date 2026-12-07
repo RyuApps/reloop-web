@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 
-import ItemPhoto from './ItemPhoto.vue';
+import ItemPhoto from '../components/ItemPhoto.vue';
 
 const props = defineProps({
   item: {

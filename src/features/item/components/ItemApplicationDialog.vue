@@ -1,11 +1,11 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useStore } from 'vuex';
-import LoadingButtonContent from '../../../components/ui/LoadingButtonContent.vue';
+import LoadingButtonContent from '../../../components/LoadingButtonContent.vue';
 
-import FieldRequirement from '../../../components/ui/FieldRequirement.vue';
-import FilterDropdown from '../../../components/ui/FilterDropdown.vue';
-import { useFieldErrors } from '../../../components/ui/useFieldErrors';
+import FieldRequirement from '../../../components/FieldRequirement.vue';
+import FilterDropdown from '../../../components/FilterDropdown.vue';
+import { useFieldErrors } from '../../../composables/useFieldErrors';
 import { itemApplicationsApi } from '../../../api/itemApplications';
 
 import { usePageLoadError } from '../../../router/usePageLoadError';

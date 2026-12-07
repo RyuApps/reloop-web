@@ -1,8 +1,8 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
-import LoadingButtonContent from '../../../components/ui/LoadingButtonContent.vue';
+import LoadingButtonContent from '../../../components/LoadingButtonContent.vue';
 
-import SellerAvatar from '../../item/components/SellerAvatar.vue';
+import SellerAvatar from '../../user/components/SellerAvatar.vue';
 
 const props = defineProps({
   floating: Boolean,

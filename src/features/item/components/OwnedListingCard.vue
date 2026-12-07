@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import LoadingButtonContent from '../../../components/ui/LoadingButtonContent.vue';
+import LoadingButtonContent from '../../../components/LoadingButtonContent.vue';
 
 import { listingTypes } from '../listingOptions';
 import { useListingImagePreviews } from '../useListingImagePreviews';

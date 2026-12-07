@@ -3,7 +3,7 @@ import { computed, nextTick, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 
-import LoadingSpinner from '../../../components/ui/LoadingSpinner.vue';
+import LoadingSpinner from '../../../components/LoadingSpinner.vue';
 import { maximumUsernameLength } from '../authStore';
 import { getFirebaseAuth } from '../firebaseAuth';
 

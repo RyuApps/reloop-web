@@ -2,7 +2,7 @@
 import ItemFactIcon from './ItemFactIcon.vue';
 import ItemFavoriteIcon from './ItemFavoriteIcon.vue';
 import ItemPhoto from './ItemPhoto.vue';
-import SellerAvatar from './SellerAvatar.vue';
+import SellerAvatar from '../../user/components/SellerAvatar.vue';
 
 defineProps({
   item: { type: Object, required: true },

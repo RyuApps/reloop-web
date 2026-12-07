@@ -4,7 +4,7 @@ import { useStore } from 'vuex';
 
 import { itemsApi } from '../api/items';
 import { metadataApi } from '../api/metadata';
-import ListingSuccessView from '../features/item/components/ListingSuccessView.vue';
+import ListingSuccessPanel from '../features/item/components/ListingSuccessPanel.vue';
 import OwnedListingCard from '../features/item/components/OwnedListingCard.vue';
 import { useListingCategories } from '../features/item/useListingCategories';
 
@@ -227,7 +227,7 @@ function statusLabel(status) {
       </nav>
     </section>
     <dialog ref="relistDialog" class="relist-dialog p-0 border-0 bg-white" aria-labelledby="relist-success-title" @close="closeRelistSuccess">
-      <ListingSuccessView
+      <ListingSuccessPanel
         v-if="relistedItem"
         title-id="relist-success-title"
         heading="再出品が完了しました"

@@ -5,10 +5,10 @@ import { useStore } from 'vuex';
 import { itemTransactionsApi } from '../../../api/itemTransactions';
 import { usePageLoadError } from '../../../router/usePageLoadError';
 import { handoverView } from '../itemTransactionView';
-import LoadingButtonContent from '../../../components/ui/LoadingButtonContent.vue';
+import LoadingButtonContent from '../../../components/LoadingButtonContent.vue';
 
-import FieldRequirement from '../../../components/ui/FieldRequirement.vue';
-import { useFieldErrors } from '../../../components/ui/useFieldErrors';
+import FieldRequirement from '../../../components/FieldRequirement.vue';
+import { useFieldErrors } from '../../../composables/useFieldErrors';
 
 const props = defineProps({
   transaction: { type: Object, required: true },
