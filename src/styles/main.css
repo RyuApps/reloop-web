@@ -1,6 +1,7 @@
 :root {
   --reloop-ink: #1b3325;
   --reloop-muted: #4e6156;
+  --reloop-required: #e00016;
   --reloop-placeholder: #757575;
   --reloop-green: #246b45;
   --reloop-green-hover: #1c5436;
@@ -33,4 +34,19 @@ textarea::placeholder {
 
 :is(h1, h2, h3, h4, h5, h6)[tabindex="-1"]:focus {
   outline: none;
+}
+
+.listing-field-error {
+  display: block;
+  margin: 4px 0 0;
+  color: var(--reloop-required);
+  font-size: .78rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+#listing-editor-form :is(input, textarea, .filter-trigger)[aria-invalid='true'] {
+  border-color: var(--reloop-required);
+  background-color: #fff8f6;
+  outline-color: var(--reloop-required);
 }

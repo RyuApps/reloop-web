@@ -8,6 +8,7 @@ const props = defineProps({
   modelValue: { type: String, required: true },
   options: { type: Array, required: true },
   placeholder: { type: String, default: '' },
+  validationError: { type: String, default: '' },
   showLabel: { type: Boolean, default: true },
   searchable: { type: Boolean, default: false },
 });
@@ -67,10 +68,13 @@ function select(id) {
       data-bs-toggle="dropdown"
       aria-expanded="false"
       aria-haspopup="menu"
+      :aria-invalid="validationError ? true : undefined"
+      :aria-describedby="validationError ? id + '-error' : undefined"
       :aria-label="label + '：' + (selected ? selected.label : '')"
     >
       <span :class="{ 'filter-placeholder': !selected && placeholder }">{{ selected ? selected.label : placeholder || label }}</span>
     </button>
+    <p v-if="validationError" :id="id + '-error'" class="listing-field-error" role="alert">{{ validationError }}</p>
     <div ref="menu" class="dropdown-menu filter-menu">
       <input
         v-if="searchable"

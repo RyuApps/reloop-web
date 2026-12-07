@@ -14,7 +14,7 @@ defineProps({
   padding: 1px 5px;
   border: 1px solid currentColor;
   border-radius: 4px;
-  color: #e00016;
+  color: var(--reloop-required);
   font-size: .68rem;
   font-weight: 400;
   line-height: 1.35;

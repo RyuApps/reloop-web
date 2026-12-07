@@ -31,15 +31,18 @@ export function createListingHandover(existing) {
 }
 
 export function validateListingHandover(handover, type) {
-  const errors = [];
+  const errors = {};
   if (!['in-person', 'shipping'].includes(handover.method)) {
-    errors.push('受け渡し方法を1つ選択してください。');
+    errors['listing-handover-method'] = '受け渡し方法を選択してください。';
   }
-  if (handover.method === 'in-person' && (!handover.prefecture.trim() || !handover.municipality.trim())) {
-    errors.push('直接手渡しの場合は、都道府県と市区町村を入力してください。');
+  if (handover.method === 'in-person' && !handover.prefecture.trim()) {
+    errors['listing-prefecture'] = '都道府県を入力してください。';
+  }
+  if (handover.method === 'in-person' && !handover.municipality.trim()) {
+    errors['listing-municipality'] = '市区町村を入力してください。';
   }
   if (handover.method === 'shipping' && !shippingFeeOptions(type).some(({ id }) => id === handover.shippingFee)) {
-    errors.push('配送の場合は、送料の負担を選択してください。');
+    errors['listing-shipping-fee'] = '送料の負担を選択してください。';
   }
   return errors;
 }

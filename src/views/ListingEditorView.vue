@@ -60,7 +60,8 @@ let editorVersion = 0;
 const publishedItem = ref(null);
 const publishedPreviews = useListingImagePreviews(() => publishedItem.value ? publishedItem.value.images : []);
 const saving = ref(false);
-const errors = ref([]);
+const saveError = ref('');
+const fieldErrors = ref({});
 const feedback = ref(null);
 const publishSuccessView = ref(null);
 const pageHeading = ref(null);
@@ -68,7 +69,8 @@ const title = computed(() => isEditing.value ? '出品内容を編集' : 'アイ
 
 async function continueListing() {
   Object.assign(form, createForm());
-  errors.value = [];
+  saveError.value = '';
+  fieldErrors.value = {};
   publishedItem.value = null;
   savedEdit.value = false;
   await nextTick();
@@ -79,7 +81,8 @@ async function loadEditor() {
   const version = ++editorVersion;
   const expectedUid = store.state.auth.firebaseUid;
   Object.assign(form, createForm());
-  errors.value = [];
+  saveError.value = '';
+  fieldErrors.value = {};
   editReady.value = false;
   editUpdatedAt.value = null;
   editListingTitle.value = '';
@@ -166,66 +169,92 @@ async function confirmWithdrawal() {
   }
 }
 
+function validateListing() {
+  const errors = {};
+  if (!form.images.length) errors['listing-images-input'] = '商品画像を1枚以上追加してください。';
+  if (!form.name.trim()) errors['listing-name'] = 'アイテム名を入力してください。';
+  if (!categories.value.some(({ id }) => id === form.category)) {
+    errors['listing-category'] = 'カテゴリーを選択してください。';
+  }
+  if (!listingConditions.some(({ id }) => id === form.condition)) {
+    errors['listing-condition'] = 'アイテムの状態を選択してください。';
+  }
+  if (!form.description.trim()) errors['listing-description'] = 'アイテムの説明を入力してください。';
+  return { ...errors, ...validateListingHandover(form.handover, form.type) };
+}
+
+function clearFieldError(field) {
+  delete fieldErrors.value[field];
+}
+
+function updateHandover(handover) {
+  form.handover = handover;
+  const activeErrors = validateListingHandover(handover, form.type);
+  for (const field of ['listing-handover-method', 'listing-prefecture', 'listing-municipality', 'listing-shipping-fee']) {
+    if (!activeErrors[field]) clearFieldError(field);
+  }
+}
+
 async function saveListing() {
   if (saving.value || withdrawing.value || editConflict.value || (isEditing.value && !editReady.value)) return;
-  errors.value = [];
-  if (!form.images.length) errors.value.push('商品画像を1枚以上追加してください。');
-  if (!form.name.trim()) errors.value.push('アイテム名を入力してください。');
-  if (!categories.value.some(({ id }) => id === form.category)) errors.value.push('カテゴリーを選択してください。');
-  if (!form.condition) errors.value.push('アイテムの状態を選択してください。');
-  if (!form.description.trim()) errors.value.push('アイテムの説明を入力してください。');
-  errors.value.push(...validateListingHandover(form.handover, form.type));
+  saveError.value = '';
+  fieldErrors.value = validateListing();
+  const [firstErrorField] = Object.keys(fieldErrors.value);
+  if (firstErrorField) {
+    await nextTick();
+    const input = document.getElementById(firstErrorField);
+    if (input) input.focus();
+    return;
+  }
 
-  if (!errors.value.length) {
-    const version = editorVersion;
-    const expectedUid = store.state.auth.firebaseUid;
-    const editing = isEditing.value;
-    const listingUid = route.params.id;
-    const updatedAt = editUpdatedAt.value;
-    const files = [...form.images];
-    const handover = normalizeListingHandover(form.handover);
-    const listing = {
-      title: form.name.trim(),
-      category: form.category,
-      condition: form.condition,
-      description: form.description.trim(),
-      tradeType: form.type,
-      exchangePreference: form.type === 'exchange' ? form.exchangePreference.trim() : '',
-      handoverMethod: handover.method,
-      prefecture: handover.prefecture,
-      municipality: handover.municipality,
-      handoverDetails: handover.note,
-      shippingFee: handover.shippingFee,
-    };
+  const version = editorVersion;
+  const expectedUid = store.state.auth.firebaseUid;
+  const editing = isEditing.value;
+  const listingUid = route.params.id;
+  const updatedAt = editUpdatedAt.value;
+  const files = [...form.images];
+  const handover = normalizeListingHandover(form.handover);
+  const listing = {
+    title: form.name.trim(),
+    category: form.category,
+    condition: form.condition,
+    description: form.description.trim(),
+    tradeType: form.type,
+    exchangePreference: form.type === 'exchange' ? form.exchangePreference.trim() : '',
+    handoverMethod: handover.method,
+    prefecture: handover.prefecture,
+    municipality: handover.municipality,
+    handoverDetails: handover.note,
+    shippingFee: handover.shippingFee,
+  };
 
-    saving.value = true;
-    try {
-      const images = [];
-      const imageOrder = [];
-      for (const file of files) {
-        if (file instanceof Blob) {
-          images.push(await prepareListingImage(file));
-          imageOrder.push('new');
-        } else {
-          imageOrder.push(file.uid);
-        }
-      }
-      if (version !== editorVersion || expectedUid !== store.state.auth.firebaseUid) return;
-      if (editing) {
-        await itemsApi.update(listingUid, { listing, updatedAt, imageOrder }, images, expectedUid);
-        if (version === editorVersion) savedEdit.value = true;
+  saving.value = true;
+  try {
+    const images = [];
+    const imageOrder = [];
+    for (const file of files) {
+      if (file instanceof Blob) {
+        images.push(await prepareListingImage(file));
+        imageOrder.push('new');
       } else {
-        await itemsApi.publish(listing, images, expectedUid);
-        if (version === editorVersion) publishedItem.value = { title: listing.title, images: images.slice(0, 2) };
+        imageOrder.push(file.uid);
       }
-    } catch (error) {
-      if (version === editorVersion) {
-        editConflict.value = error.type === 'ITEM_LISTING_EDIT_CONFLICT';
-        errors.value.push((error.type && error.message) || '出品内容を保存できませんでした。再度お試しください。');
-      }
-    } finally {
-      if (version === editorVersion) saving.value = false;
     }
+    if (version !== editorVersion || expectedUid !== store.state.auth.firebaseUid) return;
+    if (editing) {
+      await itemsApi.update(listingUid, { listing, updatedAt, imageOrder }, images, expectedUid);
+      if (version === editorVersion) savedEdit.value = true;
+    } else {
+      await itemsApi.publish(listing, images, expectedUid);
+      if (version === editorVersion) publishedItem.value = { title: listing.title, images: images.slice(0, 2) };
+    }
+  } catch (error) {
+    if (version === editorVersion) {
+      editConflict.value = error.type === 'ITEM_LISTING_EDIT_CONFLICT';
+      saveError.value = (error.type && error.message) || '出品内容を保存できませんでした。再度お試しください。';
+    }
+  } finally {
+    if (version === editorVersion) saving.value = false;
   }
 
   await nextTick();
@@ -312,29 +341,37 @@ async function saveListing() {
       <RouterLink class="save-button" :to="{ name: 'my-listings' }">出品したアイテムへ</RouterLink>
     </section>
 
-    <form v-else id="listing-editor-form" class="editor-form" :aria-busy="saving" novalidate @submit.prevent="saveListing">
+    <form v-else id="listing-editor-form" class="editor-form" :aria-busy="saving" novalidate @submit.prevent="saveListing" @input="clearFieldError($event.target.id)">
       <div class="editor-card" :inert="saving ? '' : null">
-        <ListingImageField v-model="form.images"/>
+        <ListingImageField v-model="form.images" :validation-error="fieldErrors['listing-images-input'] || ''" @update:model-value="clearFieldError('listing-images-input')"/>
       </div>
 
       <section class="editor-card fields" :inert="saving ? '' : null" aria-labelledby="listing-information">
         <h2 id="listing-information">アイテム情報</h2>
         <label>
           <span class="field-label-with-requirement">アイテム名<FieldRequirement/></span>
-          <input v-model="form.name" maxlength="60" placeholder="例：木製の本棚" required>
+          <input id="listing-name" v-model="form.name"
+            :aria-invalid="fieldErrors['listing-name'] ? true : undefined"
+            :aria-describedby="fieldErrors['listing-name'] ? 'listing-name-error' : undefined" maxlength="60" placeholder="例：木製の本棚" required>
+          <span v-if="fieldErrors['listing-name']" id="listing-name-error" class="listing-field-error" role="alert">{{ fieldErrors['listing-name'] }}</span>
         </label>
         <div class="field-row">
-          <FilterDropdown id="listing-category" v-model="form.category" label="カテゴリー" placeholder="カテゴリーを選択" :options="categories">
+          <FilterDropdown id="listing-category" v-model="form.category" @update:model-value="clearFieldError('listing-category')"
+            :validation-error="fieldErrors['listing-category'] || ''" label="カテゴリー" placeholder="カテゴリーを選択" :options="categories">
             <template #label-suffix><FieldRequirement/></template>
           </FilterDropdown>
-          <FilterDropdown id="listing-condition" v-model="form.condition" label="アイテムの状態" placeholder="状態を選択" :options="listingConditions">
+          <FilterDropdown id="listing-condition" v-model="form.condition" @update:model-value="clearFieldError('listing-condition')"
+            :validation-error="fieldErrors['listing-condition'] || ''" label="アイテムの状態" placeholder="状態を選択" :options="listingConditions">
             <template #label-suffix><FieldRequirement/></template>
           </FilterDropdown>
         </div>
         <ListingCategoryStatus :status="categoryStatus" @retry="loadCategories"/>
         <label>
           <span class="field-label-with-requirement">アイテムの説明<FieldRequirement/></span>
-          <textarea v-model="form.description" rows="4" maxlength="1000" placeholder="サイズ、使用状況、傷や汚れなどを入力" required></textarea>
+          <textarea id="listing-description" v-model="form.description"
+            :aria-invalid="fieldErrors['listing-description'] ? true : undefined"
+            :aria-describedby="fieldErrors['listing-description'] ? 'listing-description-error' : undefined" rows="4" maxlength="1000" placeholder="サイズ、使用状況、傷や汚れなどを入力" required></textarea>
+          <span v-if="fieldErrors['listing-description']" id="listing-description-error" class="listing-field-error" role="alert">{{ fieldErrors['listing-description'] }}</span>
         </label>
       </section>
 
@@ -353,11 +390,10 @@ async function saveListing() {
         </label>
       </section>
 
-      <ListingHandoverField v-model="form.handover" class="editor-card" :inert="saving ? '' : null" :trade-type="form.type"/>
+      <ListingHandoverField :model-value="form.handover" class="editor-card" :inert="saving ? '' : null" :trade-type="form.type" :field-errors="fieldErrors" @update:model-value="updateHandover"/>
 
-      <div v-if="errors.length" ref="feedback" class="editor-errors" tabindex="-1" role="alert">
-        <p>入力内容を確認してください。</p>
-        <ul><li v-for="error in errors" :key="error">{{ error }}</li></ul>
+      <div v-if="saveError" ref="feedback" class="editor-errors" tabindex="-1" role="alert">
+        <p>{{ saveError }}</p>
         <button v-if="editConflict" class="cancel-link" type="button" @click="loadEditor">再読み込み</button>
       </div>
 
@@ -592,9 +628,6 @@ fieldset {
   margin: 0 0 4px;
 }
 
-.editor-errors ul {
-  margin: 0;
-}
 
 .editor-actions {
   display: flex;

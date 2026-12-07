@@ -6,6 +6,7 @@ import { shippingFeeOptions } from '../listingHandover';
 
 const props = defineProps({
   modelValue: { type: Object, required: true },
+  fieldErrors: { type: Object, default: () => ({}) },
   tradeType: { type: String, required: true },
 });
 const emit = defineEmits(['update:modelValue']);
@@ -27,7 +28,7 @@ function update(field, value) {
       <legend class="visually-hidden">受け渡し方法を選択</legend>
       <label class="method-option" :class="{ selected: modelValue.method === 'in-person' }">
         <span class="method-heading">
-          <input type="radio" name="listing-handover-method" :checked="modelValue.method === 'in-person'" @change="update('method', 'in-person')">
+          <input id="listing-handover-method" type="radio" name="listing-handover-method" :checked="modelValue.method === 'in-person'" @change="update('method', 'in-person')">
           <strong>直接手渡し</strong>
           <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.4"/>
@@ -48,17 +49,25 @@ function update(field, value) {
       </label>
     </fieldset>
 
+    <p v-if="fieldErrors['listing-handover-method']" class="listing-field-error" role="alert">{{ fieldErrors['listing-handover-method'] }}</p>
+
     <div v-if="modelValue.method === 'in-person'" class="handover-details">
       <fieldset class="area-fields">
         <legend>受け渡しエリア</legend>
         <div class="area-inputs">
           <label>
             <span class="field-label-with-requirement">都道府県<FieldRequirement/></span>
-            <input :value="modelValue.prefecture" maxlength="12" placeholder="例：東京都" required @input="update('prefecture', $event.target.value)">
+            <input id="listing-prefecture" :value="modelValue.prefecture"
+              :aria-invalid="fieldErrors['listing-prefecture'] ? true : undefined"
+              :aria-describedby="fieldErrors['listing-prefecture'] ? 'listing-prefecture-error' : undefined" maxlength="12" placeholder="例：東京都" required @input="update('prefecture', $event.target.value)">
+            <span v-if="fieldErrors['listing-prefecture']" id="listing-prefecture-error" class="listing-field-error" role="alert">{{ fieldErrors['listing-prefecture'] }}</span>
           </label>
           <label>
             <span class="field-label-with-requirement">市区町村<FieldRequirement/></span>
-            <input :value="modelValue.municipality" maxlength="48" placeholder="例：世田谷区" required @input="update('municipality', $event.target.value)">
+            <input id="listing-municipality" :value="modelValue.municipality"
+              :aria-invalid="fieldErrors['listing-municipality'] ? true : undefined"
+              :aria-describedby="fieldErrors['listing-municipality'] ? 'listing-municipality-error' : undefined" maxlength="48" placeholder="例：世田谷区" required @input="update('municipality', $event.target.value)">
+            <span v-if="fieldErrors['listing-municipality']" id="listing-municipality-error" class="listing-field-error" role="alert">{{ fieldErrors['listing-municipality'] }}</span>
           </label>
         </div>
       </fieldset>
@@ -71,6 +80,9 @@ function update(field, value) {
         <div class="fee-options">
           <label v-for="fee in fees" :key="fee.id" :class="{ selected: modelValue.shippingFee === fee.id }">
             <input
+              :id="fee === fees[0] ? 'listing-shipping-fee' : undefined"
+              :aria-invalid="fieldErrors['listing-shipping-fee'] ? true : undefined"
+              :aria-describedby="fieldErrors['listing-shipping-fee'] ? 'listing-shipping-fee-error' : undefined"
               type="radio"
               name="listing-shipping-fee"
               :value="fee.id"
@@ -81,7 +93,8 @@ function update(field, value) {
           </label>
         </div>
       </fieldset>
-      <p v-if="modelValue.shippingFee && !fees.some(({ id }) => id === modelValue.shippingFee)" class="help">
+      <p v-if="fieldErrors['listing-shipping-fee']" id="listing-shipping-fee-error" class="listing-field-error" role="alert">{{ fieldErrors['listing-shipping-fee'] }}</p>
+      <p v-else-if="modelValue.shippingFee && !fees.some(({ id }) => id === modelValue.shippingFee)" class="help">
         送料の負担を選び直してください。
       </p>
       <p v-if="modelValue.shippingFee === 'both-prepaid'" class="help">それぞれが自分の発送分の送料を支払います。</p>

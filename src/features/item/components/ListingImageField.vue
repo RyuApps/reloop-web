@@ -4,7 +4,10 @@ import FieldRequirement from '../../../components/ui/FieldRequirement.vue';
 
 import { useListingImagePreviews } from '../useListingImagePreviews';
 
-const props = defineProps({ modelValue: { type: Array, required: true } });
+const props = defineProps({
+  modelValue: { type: Array, required: true },
+  validationError: { type: String, default: '' },
+});
 const emit = defineEmits(['update:modelValue']);
 const maxImages = 6;
 const supportedTypes = ['image/jpeg', 'image/png', 'image/webp'];
@@ -51,11 +54,14 @@ function setCover(index) {
         <button v-else type="button" class="cover-label" @click="setCover(index)">メインにする</button>
       </div>
       <label v-if="modelValue.length < maxImages" class="upload-tile">
-        <input class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" multiple @change="addImages">
+        <input id="listing-images-input" class="visually-hidden" type="file"
+          :aria-invalid="validationError ? true : undefined"
+          :aria-describedby="validationError ? 'listing-images-error' : undefined" accept="image/jpeg,image/png,image/webp" multiple @change="addImages">
         <span class="upload-plus" aria-hidden="true">＋</span>
         画像を追加
       </label>
     </div>
+    <p v-if="validationError" id="listing-images-error" class="listing-field-error" role="alert">{{ validationError }}</p>
     <p v-if="notice" class="image-error" role="status">{{ notice }}</p>
   </section>
 </template>
