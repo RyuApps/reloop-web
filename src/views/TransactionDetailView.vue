@@ -3,6 +3,8 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 
+import FieldRequirement from '../components/ui/FieldRequirement.vue';
+import { useFieldErrors } from '../components/ui/useFieldErrors';
 import { itemTransactionsApi } from '../api/itemTransactions';
 import { useListingCategories } from '../features/item/useListingCategories';
 import { handoverView, itemTransactionView } from '../features/transaction/itemTransactionView';
@@ -119,10 +121,7 @@ const proposedCandidate = ref(null);
 const meetingConfirmation = ref(null);
 const requiresCandidates = computed(() => pendingStatus.value === 'approved'
   && transaction.value && transaction.value.handoverMethod === 'in-person');
-const canApprove = computed(() => !requiresCandidates.value || (
-  draftPlace.value.trim() && draftDates.value.every(Boolean)
-  && new Set(draftDates.value).size === draftDates.value.length
-));
+const { fieldErrors, showFieldErrors, clearFieldError, resetFieldErrors } = useFieldErrors();
 const meetingNotice = ref('');
 const meetingError = ref('');
 const pendingStatus = ref('');
@@ -132,21 +131,46 @@ const actionsHeading = ref(null);
 
 function askToChangeStatus(nextStatus) {
   actionError.value = '';
+  resetFieldErrors();
   draftDates.value = [''];
   draftPlace.value = '';
   pendingStatus.value = nextStatus;
   confirmation.value.showModal();
 }
 
+function validateCandidates() {
+  const errors = {};
+  if (!draftPlace.value.trim()) errors.place = '待ち合わせ場所を入力してください。';
+  const now = Date.now();
+  for (const [index, date] of draftDates.value.entries()) {
+    if (!date) {
+      errors[index] = '候補日時を入力してください。';
+    } else if (!(Date.parse(`${date}+09:00`) > now)) {
+      errors[index] = '現在より後の日時を入力してください。';
+    } else if (draftDates.value.indexOf(date) !== index) {
+      errors[index] = 'ほかの候補と異なる日時を入力してください。';
+    }
+  }
+  return errors;
+}
+
+function removeCandidate(index) {
+  draftDates.value.splice(index, 1);
+  for (let position = index; position <= draftDates.value.length; position++) {
+    clearFieldError(position);
+  }
+}
+
 async function confirmStatus() {
-  if (updating.value || !canApprove.value || !actions.value.includes(pendingStatus.value)) return;
+  if (updating.value || !actions.value.includes(pendingStatus.value)) return;
+  actionError.value = '';
+  if (requiresCandidates.value && showFieldErrors(validateCandidates(), confirmation.value)) return;
 
   const nextStatus = pendingStatus.value;
   const id = transaction.value.id;
   const uid = store.state.auth.firebaseUid;
   const isCurrent = () => id === route.params.id && uid === store.state.auth.firebaseUid;
   notice.value = '';
-  actionError.value = '';
   updating.value = true;
 
   try {
@@ -429,26 +453,36 @@ async function selectMeeting() {
           {{ requiresCandidates ? '受け渡しの候補を提示します。申請者が日時を一つ選ぶと、予定が確定します。'
             : pendingAction && pendingAction.description }}
         </p>
-        <div v-if="requiresCandidates" class="candidate-form">
+        <div v-if="requiresCandidates" class="candidate-form validated-form">
           <label>
-            待ち合わせ場所
-            <input v-model="draftPlace" maxlength="256" required :disabled="updating" placeholder="例：駅の改札前">
+            <span class="field-label-with-requirement">待ち合わせ場所<FieldRequirement/></span>
+            <input v-model="draftPlace" maxlength="256" required :disabled="updating" placeholder="例：駅の改札前"
+              :aria-invalid="fieldErrors.place ? true : undefined"
+              :aria-describedby="fieldErrors.place ? 'candidate-place-error' : undefined"
+              @input="clearFieldError('place')">
+            <span v-if="fieldErrors.place" id="candidate-place-error" class="form-field-error" role="alert">{{ fieldErrors.place }}</span>
           </label>
-          <div v-for="(_, index) in draftDates" :key="index" class="candidate-date">
-            <label>
-              候補{{ index + 1 }}
-              <input v-model="draftDates[index]" type="datetime-local" required :disabled="updating">
-            </label>
-            <button v-if="draftDates.length > 1" class="secondary-button" type="button" :disabled="updating"
-                    @click="draftDates.splice(index, 1)">削除</button>
-          </div>
+          <template v-for="(_, index) in draftDates" :key="index">
+            <div class="candidate-date">
+              <label>
+                <span class="field-label-with-requirement">候補{{ index + 1 }}<FieldRequirement/></span>
+                <input v-model="draftDates[index]" type="datetime-local" required :disabled="updating"
+                  :aria-invalid="fieldErrors[index] ? true : undefined"
+                  :aria-describedby="fieldErrors[index] ? 'candidate-date-error-' + index : undefined"
+                  @input="clearFieldError(index)">
+              </label>
+              <button v-if="draftDates.length > 1" class="secondary-button" type="button" :disabled="updating"
+                      @click="removeCandidate(index)">削除</button>
+            </div>
+            <p v-if="fieldErrors[index]" :id="'candidate-date-error-' + index" class="form-field-error" role="alert">{{ fieldErrors[index] }}</p>
+          </template>
           <button v-if="draftDates.length < 3" class="secondary-button add-candidate" type="button"
                   :disabled="updating" @click="draftDates.push('')">候補日時を追加</button>
         </div>
         <p v-if="actionError" class="action-error" role="alert">{{ actionError }}</p>
         <div class="action-row">
           <button class="secondary-button" type="button" autofocus :disabled="updating" @click="confirmation.close()">戻る</button>
-          <button class="primary-button" type="button" :disabled="updating || !canApprove" @click="confirmStatus">
+          <button class="primary-button" type="button" :disabled="updating" @click="confirmStatus">
             {{ updating ? '更新中…' : pendingAction && pendingAction.confirm }}
           </button>
         </div>

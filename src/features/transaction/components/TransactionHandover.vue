@@ -1,6 +1,9 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 
+import FieldRequirement from '../../../components/ui/FieldRequirement.vue';
+import { useFieldErrors } from '../../../components/ui/useFieldErrors';
+
 const props = defineProps({
   transaction: { type: Object, required: true },
   saving: { type: Boolean, default: false },
@@ -16,14 +19,27 @@ const handoverMessage = computed(() => {
 });
 const dateTime = ref('');
 const place = ref('');
+const { fieldErrors, showFieldErrors, clearFieldError, resetFieldErrors } = useFieldErrors();
 
 watch(() => props.transaction.handover, (handover) => {
+  resetFieldErrors();
   dateTime.value = handover ? handover.dateTime : '';
   place.value = handover ? handover.place : '';
 }, { immediate: true });
 
-function saveHandover() {
-  if (!props.saving && place.value.trim()) emit('save', { dateTime: dateTime.value, place: place.value.trim() });
+function saveHandover(event) {
+  if (props.saving) return;
+  const errors = {};
+  if (!dateTime.value) {
+    errors.dateTime = '日時を入力してください。';
+  } else if (!(Date.parse(`${dateTime.value}+09:00`) > Date.now())) {
+    errors.dateTime = '現在より後の日時を入力してください。';
+  }
+  const meetingPlace = place.value.trim();
+  if (!meetingPlace) errors.place = '場所を入力してください。';
+  if (showFieldErrors(errors, event.currentTarget)) return;
+
+  emit('save', { dateTime: dateTime.value, place: meetingPlace });
 }
 </script>
 
@@ -35,16 +51,24 @@ function saveHandover() {
       <div><dt>場所</dt><dd>{{ transaction.handover.place }}</dd></div>
     </dl>
     <p v-else class="handover-empty">{{ handoverMessage }}</p>
-    <form v-if="transaction.status === 'approved' && editable" class="handover-form" @submit.prevent="saveHandover">
+    <form v-if="transaction.status === 'approved' && editable" class="handover-form validated-form" novalidate @submit.prevent="saveHandover">
       <label>
-        日時（日本時間）
-        <input v-model="dateTime" type="datetime-local" :disabled="saving" required>
+        <span class="field-label-with-requirement">日時（日本時間）<FieldRequirement/></span>
+        <input v-model="dateTime" type="datetime-local" :disabled="saving" required
+          :aria-invalid="fieldErrors.dateTime ? true : undefined"
+          :aria-describedby="fieldErrors.dateTime ? 'handover-date-error' : undefined"
+          @input="clearFieldError('dateTime')">
+        <span v-if="fieldErrors.dateTime" id="handover-date-error" class="form-field-error" role="alert">{{ fieldErrors.dateTime }}</span>
       </label>
       <label>
-        場所
-        <input v-model="place" maxlength="256" :disabled="saving" placeholder="例：駅の改札前" required>
+        <span class="field-label-with-requirement">場所<FieldRequirement/></span>
+        <input v-model="place" maxlength="256" :disabled="saving" placeholder="例：駅の改札前" required
+          :aria-invalid="fieldErrors.place ? true : undefined"
+          :aria-describedby="fieldErrors.place ? 'handover-place-error' : undefined"
+          @input="clearFieldError('place')">
+        <span v-if="fieldErrors.place" id="handover-place-error" class="form-field-error" role="alert">{{ fieldErrors.place }}</span>
       </label>
-      <button class="primary-button" type="submit" :disabled="saving || !place.trim()">
+      <button class="primary-button" type="submit" :disabled="saving">
         {{ saving ? '保存中…' : transaction.handover ? '予定を更新する' : '予定を保存する' }}
       </button>
     </form>
