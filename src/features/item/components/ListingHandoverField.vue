@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import FieldRequirement from '../../../components/ui/FieldRequirement.vue';
 
 import { shippingFeeOptions } from '../listingHandover';
 
@@ -18,7 +19,7 @@ function update(field, value) {
 <template>
   <section class="handover-field" aria-labelledby="listing-handover">
     <div>
-      <h2 id="listing-handover">受け渡し方法</h2>
+      <h2 id="listing-handover"><span class="field-label-with-requirement">受け渡し方法<FieldRequirement/></span></h2>
       <p class="help">直接手渡しと配送のどちらかを選択してください。</p>
     </div>
 
@@ -52,11 +53,11 @@ function update(field, value) {
         <legend>受け渡しエリア</legend>
         <div class="area-inputs">
           <label>
-            <span>都道府県</span>
+            <span class="field-label-with-requirement">都道府県<FieldRequirement/></span>
             <input :value="modelValue.prefecture" maxlength="12" placeholder="例：東京都" required @input="update('prefecture', $event.target.value)">
           </label>
           <label>
-            <span>市区町村</span>
+            <span class="field-label-with-requirement">市区町村<FieldRequirement/></span>
             <input :value="modelValue.municipality" maxlength="48" placeholder="例：世田谷区" required @input="update('municipality', $event.target.value)">
           </label>
         </div>
@@ -65,7 +66,7 @@ function update(field, value) {
 
     <div v-if="modelValue.method === 'shipping'" class="handover-details">
       <fieldset>
-        <legend>送料の負担</legend>
+        <legend><span class="field-label-with-requirement">送料の負担<FieldRequirement/></span></legend>
         <p class="help fee-description">申請者の配送先は、申請を承認すると取引詳細に表示されます。</p>
         <div class="fee-options">
           <label v-for="fee in fees" :key="fee.id" :class="{ selected: modelValue.shippingFee === fee.id }">
@@ -87,7 +88,7 @@ function update(field, value) {
       <p v-else-if="modelValue.shippingFee === 'both-collect'" class="help">それぞれがアイテムを受け取る際に送料を支払います。</p>
     </div>
     <label class="note-field">
-      受け渡しに関する補足（任意）
+      <span class="field-label-with-requirement">受け渡しに関する補足<FieldRequirement optional/></span>
       <textarea
         :value="modelValue.note"
         rows="2"

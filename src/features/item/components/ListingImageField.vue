@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue';
+import FieldRequirement from '../../../components/ui/FieldRequirement.vue';
 
 import { useListingImagePreviews } from '../useListingImagePreviews';
 
@@ -37,7 +38,7 @@ function setCover(index) {
 <template>
   <section aria-labelledby="listing-images">
     <div class="image-heading">
-      <h2 id="listing-images">商品画像</h2>
+      <h2 id="listing-images"><span class="field-label-with-requirement">商品画像<FieldRequirement/></span></h2>
       <span>{{ modelValue.length }} / {{ maxImages }}</span>
     </div>
     <p class="image-help">JPEG、PNG、WebP 形式の画像を1〜6枚追加できます。</p>
@@ -73,7 +74,7 @@ h2 {
   font-weight: 700;
 }
 
-.image-heading span,
+.image-heading > span,
 .image-help {
   color: var(--reloop-muted);
   font-size: .83rem;

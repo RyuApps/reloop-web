@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 
 import { itemsApi } from '../api/items';
+import FieldRequirement from '../components/ui/FieldRequirement.vue';
 import FilterDropdown from '../components/ui/FilterDropdown.vue';
 import ListingHandoverField from '../features/item/components/ListingHandoverField.vue';
 import ListingImageField from '../features/item/components/ListingImageField.vue';
@@ -319,22 +320,26 @@ async function saveListing() {
       <section class="editor-card fields" :inert="saving ? '' : null" aria-labelledby="listing-information">
         <h2 id="listing-information">アイテム情報</h2>
         <label>
-          アイテム名
+          <span class="field-label-with-requirement">アイテム名<FieldRequirement/></span>
           <input v-model="form.name" maxlength="60" placeholder="例：木製の本棚" required>
         </label>
         <div class="field-row">
-          <FilterDropdown id="listing-category" v-model="form.category" label="カテゴリー" placeholder="カテゴリーを選択" :options="categories"/>
-          <FilterDropdown id="listing-condition" v-model="form.condition" label="アイテムの状態" placeholder="状態を選択" :options="listingConditions"/>
+          <FilterDropdown id="listing-category" v-model="form.category" label="カテゴリー" placeholder="カテゴリーを選択" :options="categories">
+            <template #label-suffix><FieldRequirement/></template>
+          </FilterDropdown>
+          <FilterDropdown id="listing-condition" v-model="form.condition" label="アイテムの状態" placeholder="状態を選択" :options="listingConditions">
+            <template #label-suffix><FieldRequirement/></template>
+          </FilterDropdown>
         </div>
         <ListingCategoryStatus :status="categoryStatus" @retry="loadCategories"/>
         <label>
-          アイテムの説明
+          <span class="field-label-with-requirement">アイテムの説明<FieldRequirement/></span>
           <textarea v-model="form.description" rows="4" maxlength="1000" placeholder="サイズ、使用状況、傷や汚れなどを入力" required></textarea>
         </label>
       </section>
 
       <section class="editor-card fields" :inert="saving ? '' : null" aria-labelledby="listing-trade">
-        <h2 id="listing-trade">取引方法</h2>
+        <h2 id="listing-trade"><span class="field-label-with-requirement">取引方法<FieldRequirement/></span></h2>
         <fieldset>
           <legend class="visually-hidden">取引方法</legend>
           <label v-for="option in listingTypes" :key="option.id" class="trade-option" :class="{ selected: form.type === option.id }">
@@ -343,7 +348,7 @@ async function saveListing() {
           </label>
         </fieldset>
         <label v-if="form.type === 'exchange'">
-          交換の希望（任意）
+          <span class="field-label-with-requirement">交換の希望<FieldRequirement optional/></span>
           <textarea v-model="form.exchangePreference" rows="2" maxlength="300" placeholder="交換したいアイテムや条件を入力"></textarea>
         </label>
       </section>

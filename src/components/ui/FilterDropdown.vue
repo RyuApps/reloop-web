@@ -58,7 +58,7 @@ function select(id) {
 
 <template>
   <div class="dropdown filter-dropdown">
-    <span v-if="showLabel" class="filter-label">{{ label }}</span>
+    <span v-if="showLabel" class="filter-label"><span class="field-label-with-requirement">{{ label }}<slot name="label-suffix"/></span></span>
     <button
       :id="id"
       ref="trigger"
