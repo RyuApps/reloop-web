@@ -5,6 +5,7 @@ import LoadingButtonContent from '../../../components/ui/LoadingButtonContent.vu
 import SellerAvatar from '../../item/components/SellerAvatar.vue';
 
 const props = defineProps({
+  floating: Boolean,
   conversation: { type: Object, required: true },
   canSend: { type: Boolean, default: false },
   status: { type: String, default: 'loading' },
@@ -54,11 +55,13 @@ function send() {
 <template>
   <section class="message-thread" aria-labelledby="thread-title">
     <header class="thread-header">
-      <button type="button" class="thread-back" @click="$emit('back')" aria-label="会話一覧に戻る">←</button>
+      <button v-if="!floating" type="button" class="thread-back" @click="$emit('back')" aria-label="会話一覧に戻る">←</button>
       <SellerAvatar :name="conversation.person" :src="conversation.avatarUrl || ''" decorative/>
       <div class="thread-heading">
         <h2 id="thread-title" ref="heading" tabindex="-1">{{ conversation.person }}さん</h2>
       </div>
+      <button v-if="floating" type="button" class="thread-close" aria-label="閉じる"
+        :disabled="sending" @click="$emit('back')">×</button>
     </header>
 
     <div ref="log" class="message-log" :class="{ 'is-empty': status === 'ready' && !formattedMessages.length }"
@@ -163,6 +166,24 @@ function send() {
   color: var(--reloop-green);
 }
 
+.thread-close {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: #eaf0e8;
+  color: var(--reloop-green);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.thread-close:enabled:hover {
+  background: #e0ecdd;
+}
+
 .thread-heading h2 {
   margin: 0;
   font-size: 1.06rem;
@@ -255,7 +276,7 @@ function send() {
 .message-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
+  align-items: stretch;
   gap: 8px;
   margin: 8px clamp(10px, 2.5vw, 22px) 14px;
   padding: 6px;
@@ -290,6 +311,7 @@ function send() {
   display: flex;
   min-height: 40px;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   padding: 7px 13px;
   border: 0;

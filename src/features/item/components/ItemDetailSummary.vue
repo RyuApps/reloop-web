@@ -1,7 +1,8 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { useStore } from 'vuex';
 
+import ContactSellerDialog from '../../message/components/ContactSellerDialog.vue';
 import ItemApplicationDialog from './ItemApplicationDialog.vue';
 import ItemFactIcon from './ItemFactIcon.vue';
 import ItemReportDialog from './ItemReportDialog.vue';
@@ -59,6 +60,17 @@ async function toggleFavorite() {
 }
 const applicationOpen = ref(Boolean(retryFilters && retryFilters.dialog === 'application'
   && props.item.publishedItem && props.item.ownListing === false));
+const canContact = computed(() => props.item.publishedItem && props.item.ownListing === false && Boolean(props.item.sellerUid));
+const contactOpen = ref(Boolean(retryFilters && retryFilters.dialog === 'contact'));
+const contactDraft = ref('');
+const contactButton = ref(null);
+
+async function closeContact() {
+  contactOpen.value = false;
+  await nextTick();
+  if (contactButton.value) contactButton.value.focus();
+}
+
 const reportOpen = ref(Boolean(retryFilters && retryFilters.dialog === 'report'));
 const reported = ref(false);
 
@@ -145,12 +157,14 @@ async function shareItem() {
       @submitted="onApplicationSubmitted"
     />
 
-    <RouterLink v-if="item.publishedItem && item.ownListing === false && item.sellerUid"
-      class="contact-seller"
-      :to="{ name: 'messages', query: { conversation: item.sellerUid, contact: '1' } }">
+    <button v-if="canContact" ref="contactButton" type="button" class="contact-seller"
+      aria-haspopup="dialog" @click="contactOpen = true">
       <ItemFactIcon name="message" :size="18"/>
       <span>出品者に問い合わせる</span>
-    </RouterLink>
+    </button>
+    <ContactSellerDialog v-if="canContact && contactOpen" v-model:draft="contactDraft"
+      :seller-uid="item.sellerUid" :seller-name="item.seller" :seller-avatar-url="item.sellerAvatarUrl || ''"
+      @close="closeContact"/>
 
     <div class="secondary-actions">
       <button
@@ -293,6 +307,7 @@ dd {
 
 .contact-seller {
   display: flex;
+  width: 100%;
   min-height: 44px;
   align-items: center;
   justify-content: center;
@@ -301,6 +316,7 @@ dd {
   padding: 8px 14px;
   border: 1px solid #b7d2c0;
   border-radius: 10px;
+  background: #fff;
   color: var(--reloop-green);
   text-align: center;
   text-decoration: none;
