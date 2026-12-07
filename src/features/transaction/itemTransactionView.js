@@ -25,6 +25,15 @@ export function handoverView(meetingAt, meetingPlace) {
   };
 }
 
+function canViewDetail(uid, permission, listingStatus, transactionStatus) {
+  if (!uid) return false;
+  if (typeof permission === 'boolean') return permission;
+
+  // Older API responses only provide listing and transaction statuses.
+  return listingStatus === 'published'
+    || (['approved', 'completed'].includes(transactionStatus) && ['reserved', 'completed'].includes(listingStatus));
+}
+
 export function itemTransactionView(entry) {
   return {
     id: entry.uid,
@@ -41,7 +50,9 @@ export function itemTransactionView(entry) {
       category: entry.offeredItemCategory,
       condition: entry.offeredItemCondition,
       imageUrl: entry.offeredItemCoverUrl,
-      canViewDetail: entry.offeredItemCanViewDetail,
+      canViewDetail: canViewDetail(
+        entry.offeredItemUid, entry.offeredItemCanViewDetail, entry.offeredItemStatus, entry.status,
+      ),
     } : null,
     applicationMessage: entry.applicationMessage,
     handoverMethod: entry.handoverMethod,
@@ -56,7 +67,7 @@ export function itemTransactionView(entry) {
       area: entry.itemArea,
       type: entry.tradeType,
       imageUrl: entry.coverUrl,
-      canViewDetail: entry.itemCanViewDetail,
+      canViewDetail: canViewDetail(entry.itemUid, entry.itemCanViewDetail, entry.itemStatus, entry.status),
     },
   };
 }
