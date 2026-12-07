@@ -747,7 +747,7 @@ dd { margin: 0; overflow-wrap: anywhere; }
 
 .candidate-date {
   display: flex;
-  align-items: end;
+  align-items: flex-end;
   gap: 8px;
 }
 
