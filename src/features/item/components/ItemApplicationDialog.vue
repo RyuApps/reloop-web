@@ -2,6 +2,8 @@
 import { computed, onMounted, ref } from 'vue';
 import { useStore } from 'vuex';
 
+import FieldRequirement from '../../../components/ui/FieldRequirement.vue';
+import { useFieldErrors } from '../../../components/ui/useFieldErrors';
 import { itemApplicationsApi } from '../../../api/itemApplications';
 
 const props = defineProps({ item: { type: Object, required: true } });
@@ -17,8 +19,9 @@ const message = ref('');
 const shippingAddress = ref('');
 const submitting = ref(false);
 const error = ref('');
-const canSubmit = computed(() => !submitting.value && (!props.item.isShipping || shippingAddress.value.trim()) && (!exchange || (
-  offerStatus.value === 'ready' && offers.value.some(({ uid }) => uid === offeredItemUid.value)
+const { fieldErrors, showFieldErrors, clearFieldError } = useFieldErrors();
+const canSubmit = computed(() => !submitting.value && (!exchange || (
+  offerStatus.value === 'ready' && offers.value.length > 0
 )));
 
 async function loadOffers() {
@@ -31,9 +34,18 @@ async function loadOffers() {
   }
 }
 
-async function submit() {
+async function submit(event) {
   if (!canSubmit.value) return;
   error.value = '';
+  const errors = {};
+  if (exchange && !offers.value.some(({ uid }) => uid === offeredItemUid.value)) {
+    errors.offer = '交換に出すアイテムを選択してください。';
+  }
+  if (props.item.isShipping && !shippingAddress.value.trim()) {
+    errors.address = '配送先の住所を入力してください。';
+  }
+  if (showFieldErrors(errors, event.currentTarget)) return;
+
   submitting.value = true;
   try {
     await itemApplicationsApi.apply(props.item.id, {
@@ -66,9 +78,9 @@ onMounted(() => {
     <h2 id="application-title">{{ exchange ? '交換を申し込む' : '譲渡を申し込む' }}</h2>
     <p class="item-name">{{ item.name }}</p>
 
-    <form @submit.prevent="submit">
+    <form class="validated-form" novalidate @submit.prevent="submit">
       <template v-if="exchange">
-        <label for="application-offer">交換に出すアイテム</label>
+        <label for="application-offer" class="field-label-with-requirement">交換に出すアイテム<FieldRequirement/></label>
         <p v-if="offerStatus === 'loading'" role="status">公開中の出品を読み込み中…</p>
         <p v-else-if="offerStatus === 'error'" role="alert">
           出品を読み込めませんでした。
@@ -78,21 +90,28 @@ onMounted(() => {
           交換に出せるアイテムがありません。
           <RouterLink :to="{ name: 'item-publish' }">アイテムを出品する</RouterLink>
         </p>
-        <select v-else id="application-offer" v-model="offeredItemUid" required :disabled="submitting">
+        <select v-else id="application-offer" v-model="offeredItemUid"
+          :aria-invalid="fieldErrors.offer ? true : undefined"
+          :aria-describedby="fieldErrors.offer ? 'application-offer-error' : undefined"
+          @change="clearFieldError('offer')" required :disabled="submitting">
           <option value="" disabled>アイテムを選択</option>
           <option v-for="offer in offers" :key="offer.uid" :value="offer.uid">{{ offer.title }}</option>
         </select>
+        <p v-if="fieldErrors.offer" id="application-offer-error" class="form-field-error" role="alert">{{ fieldErrors.offer }}</p>
       </template>
 
       <template v-if="item.isShipping">
-        <label for="application-shipping-address">配送先の住所</label>
+        <label for="application-shipping-address" class="field-label-with-requirement">配送先の住所<FieldRequirement/></label>
         <textarea id="application-shipping-address" v-model="shippingAddress" rows="3" maxlength="512"
-                  required :disabled="submitting" aria-describedby="shipping-address-help"
+                  required :disabled="submitting" @input="clearFieldError('address')"
+                  :aria-invalid="fieldErrors.address ? true : undefined"
+                  :aria-describedby="fieldErrors.address ? 'shipping-address-help application-address-error' : 'shipping-address-help'"
                   placeholder="郵便番号、都道府県、市区町村、番地、建物名・部屋番号"/>
+        <p v-if="fieldErrors.address" id="application-address-error" class="form-field-error" role="alert">{{ fieldErrors.address }}</p>
         <p id="shipping-address-help">申請が承認された後に、出品者に共有されます。</p>
       </template>
 
-      <label for="application-message">出品者へのメッセージ（任意）</label>
+      <label for="application-message" class="field-label-with-requirement">出品者へのメッセージ<FieldRequirement optional/></label>
       <textarea id="application-message" v-model="message" rows="4" maxlength="500"
                 :disabled="submitting" placeholder="アイテムについて伝えたいことがあれば入力してください。"/>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -135,7 +154,7 @@ form {
   gap: 10px;
 }
 
-form p {
+form p:not(.form-field-error) {
   margin: 0 0 5px;
   font-size: .9rem;
 }
