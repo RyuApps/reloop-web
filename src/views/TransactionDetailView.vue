@@ -250,34 +250,34 @@ async function confirmStatus() {
 </script>
 
 <template>
-  <div class="transaction-detail">
-    <RouterLink class="back-link" :to="{ name: 'transaction-list', query: backQuery }">
+  <div class="transaction-detail mx-auto">
+    <RouterLink class="back-link d-inline-flex text-decoration-none" :to="{ name: 'transaction-list', query: backQuery }">
       <span aria-hidden="true">←</span> 取引管理
     </RouterLink>
-    <header class="detail-header">
+    <header class="detail-header d-flex flex-wrap align-items-center justify-content-between">
       <div>
-        <h1>取引詳細</h1>
+        <h1 class="m-0">取引詳細</h1>
         <p v-if="transaction">{{ transaction.direction === 'incoming' ? '届いた申請' : '送った申請' }} ・ <time :datetime="transaction.date">{{ dateLabel }}</time></p>
       </div>
       <TransactionStatusBadge v-if="transaction && item" :status="transaction.status" show-dot/>
     </header>
 
     <template v-if="transaction && item">
-      <div class="detail-panels">
-        <div class="detail-column">
-          <section class="detail-card" aria-labelledby="transaction-item">
+      <div class="detail-panels d-grid align-items-start">
+        <div class="detail-column d-grid">
+          <section class="detail-card bg-white" aria-labelledby="transaction-item">
             <div v-for="(entry, index) in transactionItems" :key="entry.key" :class="{ 'exchange-item': index > 0 }">
-              <h2 v-if="index === 0" id="transaction-item">{{ entry.heading }}</h2>
-              <h3 v-else>{{ entry.heading }}</h3>
+              <h2 class="m-0" v-if="index === 0" id="transaction-item">{{ entry.heading }}</h2>
+              <h3 v-else class="m-0">{{ entry.heading }}</h3>
               <component
                 :is="entry.canViewDetail ? 'RouterLink' : 'div'"
-                class="item-link"
+                class="item-link d-grid align-items-center text-decoration-none"
                 :to="entry.canViewDetail ? { name: 'item-detail', params: { id: entry.id }, query: { transaction: transaction.id } } : undefined"
               >
-                <div class="item-cover"><ItemPhoto :item="entry"/></div>
+                <div class="item-cover overflow-hidden"><ItemPhoto :item="entry"/></div>
                 <div>
-                  <span v-if="entry.tradeLabel" class="trade-type">{{ entry.tradeLabel }}</span>
-                  <strong>{{ entry.name }}</strong>
+                  <span v-if="entry.tradeLabel" class="trade-type d-block">{{ entry.tradeLabel }}</span>
+                  <strong class="d-block">{{ entry.name }}</strong>
                   <p v-if="entry.facts">{{ entry.facts }}</p>
                 </div>
                 <span v-if="entry.canViewDetail" class="item-arrow" aria-hidden="true">›</span>
@@ -287,14 +287,14 @@ async function confirmStatus() {
 
           <TransactionHandover
             v-if="transaction.handoverMethod === 'in-person'"
-            class="detail-card"
+            class="detail-card bg-white"
             :transaction="transaction"
             :updating="updating"
             @updated="applyTransaction"
             @refresh="loadTransaction(false)"
           />
-          <section v-else class="detail-card" aria-labelledby="transaction-handover">
-            <h2 id="transaction-handover">受け渡し方法</h2>
+          <section v-else class="detail-card bg-white" aria-labelledby="transaction-handover">
+            <h2 class="m-0" id="transaction-handover">受け渡し方法</h2>
             <dl class="transaction-facts">
               <div><dt>方法</dt><dd>{{ transaction.handoverMethod === 'shipping' ? '配送' : '直接手渡し' }}</dd></div>
               <div v-if="transaction.shippingFeeLabel"><dt>送料の負担</dt><dd>{{ transaction.shippingFeeLabel }}</dd></div>
@@ -313,48 +313,49 @@ async function confirmStatus() {
               </div>
             </dl>
           </section>
-          <section v-if="transaction.applicationMessage" class="detail-card" aria-labelledby="application-message">
-            <h2 id="application-message">
+          <section v-if="transaction.applicationMessage" class="detail-card bg-white" aria-labelledby="application-message">
+            <h2 class="m-0" id="application-message">
               {{ transaction.direction === 'incoming' ? 'メッセージ（申請者より）' : 'メッセージ（自分）' }}
             </h2>
-            <p class="application-message">{{ transaction.applicationMessage }}</p>
+            <p class="application-message mb-0">{{ transaction.applicationMessage }}</p>
           </section>
         </div>
 
-        <div class="detail-column">
+        <div class="detail-column d-grid">
           <TransactionShipment
             v-if="transaction.handoverMethod === 'shipping' && ['approved', 'completed'].includes(transaction.status)"
             :key="transaction.id"
-            class="detail-card"
+            class="detail-card bg-white"
             :transaction="transaction"
             @shipments="shipments = $event"
             @updated="serverTransaction = itemTransactionView($event)"
           />
-          <section v-else-if="actions.length || actionError || nextStep" class="detail-card" aria-labelledby="transaction-actions">
-            <h2 id="transaction-actions" ref="actionsHeading" tabindex="-1">取引の操作</h2>
-            <p v-if="nextStep" class="next-step">{{ nextStep }}</p>
-            <div v-if="actions.length" class="action-row">
+          <section v-else-if="actions.length || actionError || nextStep" class="detail-card bg-white" aria-labelledby="transaction-actions">
+            <h2 class="m-0" id="transaction-actions" ref="actionsHeading" tabindex="-1">取引の操作</h2>
+            <p v-if="nextStep" class="next-step d-inline-block text-decoration-none">{{ nextStep }}</p>
+            <div v-if="actions.length" class="action-row d-flex flex-wrap align-items-center">
               <button
                 v-for="action in actions"
                 :key="action"
                 type="button"
+                class="btn"
                 :class="action === 'approved' || action === 'completed' ? 'primary-button' : 'secondary-button'"
-                :disabled="savingMeeting || updating"
+                :disabled="updating"
                 @click="askToChangeStatus(action)"
               >{{ transactionActions[action].label }}</button>
             </div>
             <p v-if="actionError && !pendingStatus" class="notice action-error" role="alert">{{ actionError }}</p>
           </section>
 
-          <section class="detail-card" aria-labelledby="partner-title">
-            <h2 id="partner-title">取引相手</h2>
-            <div class="transaction-partner">
+          <section class="detail-card bg-white" aria-labelledby="partner-title">
+            <h2 class="m-0" id="partner-title">取引相手</h2>
+            <div class="transaction-partner d-flex flex-wrap align-items-center">
               <SellerAvatar :name="transaction.person" :src="transaction.avatarUrl || ''" decorative/>
               <div>
                 <strong>{{ transaction.person }}さん</strong>
                 <p>{{ transaction.direction === 'incoming' ? '申請者' : '出品者' }}</p>
               </div>
-              <button v-if="transaction.partnerUid" ref="contactButton" type="button" class="transaction-contact"
+              <button v-if="transaction.partnerUid" ref="contactButton" type="button" class="transaction-contact d-inline-flex align-items-center ms-auto"
                 aria-haspopup="dialog" @click="openContact">
                 <ItemFactIcon name="message" :size="18"/>
                 <span>問い合わせる</span>
@@ -371,53 +372,53 @@ async function confirmStatus() {
 
       <dialog ref="confirmation" class="confirmation" aria-labelledby="confirmation-title"
               aria-describedby="confirmation-description" @cancel.prevent="!updating && confirmation.close()" @close="pendingStatus = ''">
-        <h2 id="confirmation-title">{{ pendingAction && pendingAction.title }}</h2>
+        <h2 class="m-0" id="confirmation-title">{{ pendingAction && pendingAction.title }}</h2>
         <p id="confirmation-description">
           {{ requiresCandidates ? '受け渡しの候補を提示します。申請者が日時を一つ選ぶと、予定が確定します。'
             : pendingAction && pendingAction.description }}
         </p>
-        <div v-if="requiresCandidates" class="candidate-form validated-form">
-          <label>
+        <div v-if="requiresCandidates" class="candidate-form validated-form d-grid">
+          <label class="d-grid gap-1">
             <span class="field-label-with-requirement">待ち合わせ場所<FieldRequirement/></span>
-            <input v-model="draftPlace" maxlength="256" required :disabled="updating" placeholder="例：駅の改札前"
+            <input class="w-100" v-model="draftPlace" maxlength="256" required :disabled="updating" placeholder="例：駅の改札前"
               :aria-invalid="fieldErrors.place ? true : undefined"
               :aria-describedby="fieldErrors.place ? 'candidate-place-error' : undefined"
               @input="clearFieldError('place')">
             <span v-if="fieldErrors.place" id="candidate-place-error" class="form-field-error" role="alert">{{ fieldErrors.place }}</span>
           </label>
           <template v-for="(_, index) in draftDates" :key="index">
-            <div class="candidate-date">
-              <label>
+            <div class="candidate-date d-flex align-items-end gap-2">
+              <label class="d-grid gap-1">
                 <span class="field-label-with-requirement">候補{{ index + 1 }}<FieldRequirement/></span>
-                <input v-model="draftDates[index]" type="datetime-local" required :disabled="updating"
+                <input class="w-100" v-model="draftDates[index]" type="datetime-local" required :disabled="updating"
                   :aria-invalid="fieldErrors[index] ? true : undefined"
                   :aria-describedby="fieldErrors[index] ? 'candidate-date-error-' + index : undefined"
                   @input="clearFieldError(index)">
               </label>
-              <button v-if="draftDates.length > 1" class="secondary-button" type="button" :disabled="updating"
+              <button v-if="draftDates.length > 1" class="secondary-button btn" type="button" :disabled="updating"
                       @click="removeCandidate(index)">削除</button>
             </div>
             <p v-if="fieldErrors[index]" :id="'candidate-date-error-' + index" class="form-field-error" role="alert">{{ fieldErrors[index] }}</p>
           </template>
-          <button v-if="draftDates.length < 3" class="secondary-button add-candidate" type="button"
+          <button v-if="draftDates.length < 3" class="secondary-button add-candidate btn" type="button"
                   :disabled="updating" @click="draftDates.push('')">候補日時を追加</button>
         </div>
-        <div v-if="requiresSellerAddress" class="candidate-form validated-form">
-          <label for="seller-shipping-address">
+        <div v-if="requiresSellerAddress" class="candidate-form validated-form d-grid">
+          <label class="d-grid gap-1" for="seller-shipping-address">
             <span class="field-label-with-requirement">受け取り先の住所<FieldRequirement/></span>
-            <textarea id="seller-shipping-address" v-model="draftSellerAddress" rows="3" maxlength="512"
+            <textarea id="seller-shipping-address" class="w-100" v-model="draftSellerAddress" rows="3" maxlength="512"
               required :disabled="updating" placeholder="郵便番号、都道府県、市区町村、番地、建物名・部屋番号"
               :aria-invalid="fieldErrors.sellerAddress ? true : undefined"
               :aria-describedby="fieldErrors.sellerAddress ? 'seller-address-help seller-address-error' : 'seller-address-help'"
               @input="clearFieldError('sellerAddress')"/>
           </label>
           <span v-if="fieldErrors.sellerAddress" id="seller-address-error" class="form-field-error" role="alert">{{ fieldErrors.sellerAddress }}</span>
-          <p id="seller-address-help" class="seller-address-help">承認すると、この住所が申請者に共有されます。</p>
+          <p id="seller-address-help" class="seller-address-help m-0">承認すると、この住所が申請者に共有されます。</p>
         </div>
         <p v-if="actionError" class="action-error" role="alert">{{ actionError }}</p>
-        <div class="action-row">
-          <button class="secondary-button" type="button" autofocus :disabled="updating" @click="confirmation.close()">戻る</button>
-          <button class="primary-button" type="button" :disabled="updating" @click="confirmStatus" :aria-busy="updating">
+        <div class="action-row d-flex flex-wrap align-items-center justify-content-end">
+          <button class="secondary-button btn" type="button" autofocus :disabled="updating" @click="confirmation.close()">戻る</button>
+          <button class="primary-button btn" type="button" :disabled="updating" @click="confirmStatus" :aria-busy="updating">
             <LoadingButtonContent :loading="updating">{{ pendingAction && pendingAction.confirm }}</LoadingButtonContent>
           </button>
         </div>
@@ -426,52 +427,69 @@ async function confirmStatus() {
 
     <template v-else-if="status === 'loading'">
       <span class="visually-hidden" role="status">取引詳細を読み込み中…</span>
-      <div class="detail-panels" aria-hidden="true">
-        <div v-for="panel in 2" :key="panel" class="detail-card detail-skeleton"><span/><span/><span/></div>
+      <div class="detail-panels d-grid align-items-start" aria-hidden="true">
+        <div v-for="panel in 2" :key="panel" class="detail-card detail-skeleton bg-white d-grid"><span/><span/><span/></div>
       </div>
     </template>
-    <section v-else-if="status === 'refresh-error'" class="detail-card">
-      <h2 role="alert">最新の取引状況を確認できませんでした</h2>
+    <section v-else-if="status === 'refresh-error'" class="detail-card bg-white">
+      <h2 class="m-0" role="alert">最新の取引状況を確認できませんでした</h2>
     </section>
-    <section v-else-if="status === 'missing'" class="detail-card">
-      <h2>取引が見つかりません</h2>
+    <section v-else-if="status === 'missing'" class="detail-card bg-white">
+      <h2 class="m-0">取引が見つかりません</h2>
       <p class="notice">取引一覧から項目を選び直してください。</p>
     </section>
   </div>
 </template>
 
 <style scoped>
+.transaction-facts {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+}
+
+.transaction-facts div {
+  display: grid;
+  grid-template-columns: minmax(6.5em, 1fr) minmax(0, 2fr);
+  gap: 10px;
+  font-size: .88rem;
+}
+
+.confirmation {
+  width: min(calc(100% - 32px), 420px);
+  padding: 22px;
+  border: 0;
+  border-radius: 14px;
+}
+
+.confirmation::backdrop { background: #1b332573; }
+
+.confirmation button:disabled {
+  opacity: .55;
+}
+
 .transaction-detail {
   max-width: 1100px;
-  margin-inline: auto;
 }
 
 .back-link {
-  display: inline-flex;
   gap: 7px;
   margin-bottom: 10px;
   color: var(--reloop-green);
   font-size: .87rem;
-  text-decoration: none;
 }
 
 h1 {
-  margin: 0;
   font-size: clamp(1.55rem, 3vw, 2.15rem);
   font-weight: 750;
 }
 
 h2 {
-  margin: 0;
   font-size: 1.08rem;
   font-weight: 700;
 }
 
 .detail-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
   gap: 12px;
   margin-bottom: 18px;
   padding: clamp(15px, 2.5vw, 24px);
@@ -479,12 +497,14 @@ h2 {
   background: #e8f1e5;
 }
 
+.detail-header p {
+  display: inline-block;
+}
+
 .detail-header p,
 .next-step {
-  display: inline-block;
   margin-top: 12px;
   color: var(--reloop-green);
-  text-decoration: none;
 }
 
 .transaction-partner p {
@@ -495,42 +515,29 @@ h2 {
 
 .detail-panels,
 .detail-column {
-  display: grid;
   gap: 14px;
 }
 
 .detail-panels {
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  align-items: start;
 }
 
 .detail-card {
   min-width: 0;
   padding: clamp(15px, 2.5vw, 24px);
   border-radius: 14px;
-  background: #fff;
 }
 
 .action-error {
   color: #983e39;
 }
 
-.confirmation .action-row {
-  justify-content: flex-end;
-}
-
-.confirmation button:disabled {
-  opacity: .55;
-}
-
 .application-message {
-  margin-bottom: 0;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 
 .detail-skeleton {
-  display: grid;
   gap: 14px;
 }
 
@@ -547,26 +554,17 @@ h2 {
 }
 
 .action-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   gap: 9px;
 }
 
 .transaction-partner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   gap: 10px;
   margin-top: 13px;
 }
 
 .transaction-contact {
-  display: inline-flex;
   min-height: 40px;
-  align-items: center;
   gap: 6px;
-  margin-inline-start: auto;
   padding: 6px 10px;
   border: 1px solid #b7d2c0;
   border-radius: 9px;
@@ -583,26 +581,21 @@ h2 {
 }
 
 .item-link {
-  display: grid;
   grid-template-columns: clamp(76px, 10vw, 122px) minmax(0, 1fr) auto;
-  align-items: center;
   gap: 12px;
   margin-top: 12px;
   padding: 9px;
   border-radius: 9px;
   background: #f5f8f3;
   color: var(--reloop-ink);
-  text-decoration: none;
 }
 
 .item-link strong {
-  display: block;
   font-size: clamp(1rem, 1.4vw, 1.2rem);
   overflow-wrap: anywhere;
 }
 
 .trade-type {
-  display: block;
   margin-bottom: 2px;
   color: var(--reloop-green);
   font-size: .75rem;
@@ -614,7 +607,6 @@ h2 {
 }
 
 .item-cover {
-  overflow: hidden;
   border-radius: 7px;
 }
 
@@ -630,19 +622,6 @@ h2 {
   color: var(--reloop-green);
 }
 
-.transaction-facts {
-  display: grid;
-  gap: 6px;
-  margin: 12px 0 0;
-}
-
-.transaction-facts div {
-  display: grid;
-  grid-template-columns: minmax(6.5em, 1fr) minmax(0, 2fr);
-  gap: 10px;
-  font-size: .88rem;
-}
-
 .exchange-item {
   margin-top: 14px;
   padding-top: 12px;
@@ -650,7 +629,6 @@ h2 {
 }
 
 .exchange-item h3 {
-  margin: 0;
   font-size: .94rem;
   font-weight: 700;
 }
@@ -666,31 +644,38 @@ dd { margin: 0; overflow-wrap: anywhere; }
 
 .primary-button,
 .secondary-button {
+  --bs-btn-padding-y: 7px;
+  --bs-btn-padding-x: 11px;
+  --bs-btn-font-size: .85rem;
+  --bs-btn-border-radius: 8px;
+  --bs-btn-disabled-opacity: .55;
+  --bs-btn-hover-color: var(--bs-btn-color);
+  --bs-btn-hover-border-color: var(--bs-btn-border-color);
+  --bs-btn-active-color: var(--bs-btn-hover-color);
+  --bs-btn-active-bg: var(--bs-btn-hover-bg);
+  --bs-btn-active-border-color: var(--bs-btn-hover-border-color);
+  --bs-btn-disabled-color: var(--bs-btn-color);
+  --bs-btn-disabled-bg: var(--bs-btn-bg);
+  --bs-btn-disabled-border-color: var(--bs-btn-border-color);
+  --bs-btn-focus-box-shadow: 0 0 0 3px var(--reloop-control-focus);
   min-height: 41px;
-  padding: 7px 11px;
-  border: 1px solid var(--reloop-control-border);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--reloop-ink);
-  font-size: .85rem;
 }
 
 .primary-button {
-  border-color: var(--reloop-green);
-  background: var(--reloop-green);
-  color: #fff;
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--reloop-green);
+  --bs-btn-border-color: var(--reloop-green);
+  --bs-btn-hover-bg: var(--reloop-green-hover);
 }
 
-.primary-button:hover { background: var(--reloop-green-hover); }
-.secondary-button:hover { background: #f3f6f1; }
+.secondary-button {
+  --bs-btn-color: var(--reloop-ink);
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: var(--reloop-control-border);
+  --bs-btn-hover-bg: #f3f6f1;
+}
+
 .notice { margin-top: 10px; }
-
-.confirmation {
-  width: min(calc(100% - 32px), 420px);
-  padding: 22px;
-  border: 0;
-  border-radius: 14px;
-}
 
 .confirmation p {
   margin: 8px 0 0;
@@ -702,20 +687,8 @@ dd { margin: 0; overflow-wrap: anywhere; }
 }
 
 .candidate-form {
-  display: grid;
   gap: 12px;
   margin-top: 14px;
-}
-
-.candidate-form label {
-  display: grid;
-  gap: 4px;
-}
-
-.candidate-date {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
 }
 
 .candidate-date label {
@@ -725,7 +698,6 @@ dd { margin: 0; overflow-wrap: anywhere; }
 
 .candidate-form input,
 .candidate-form textarea {
-  width: 100%;
   min-height: 41px;
   padding: 8px;
   border: 1px solid var(--reloop-control-border);
@@ -738,7 +710,6 @@ dd { margin: 0; overflow-wrap: anywhere; }
 }
 
 .seller-address-help {
-  margin: 0;
   color: var(--reloop-placeholder);
   font-size: .84rem;
 }
@@ -747,10 +718,7 @@ dd { margin: 0; overflow-wrap: anywhere; }
   justify-self: start;
 }
 
-.confirmation::backdrop { background: #1b332573; }
-
 @media (max-width: 900px) {
   .detail-panels { grid-template-columns: minmax(0, 1fr); }
 }
-
 </style>
