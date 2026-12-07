@@ -81,7 +81,10 @@ onMounted(() => {
     <form class="validated-form" novalidate @submit.prevent="submit">
       <template v-if="exchange">
         <label for="application-offer" class="field-label-with-requirement">交換に出すアイテム<FieldRequirement/></label>
-        <p v-if="offerStatus === 'loading'" role="status">公開中の出品を読み込み中…</p>
+        <template v-if="offerStatus === 'loading'">
+          <span class="visually-hidden" role="status">公開中の出品を読み込み中…</span>
+          <span class="offer-skeleton" aria-hidden="true"/>
+        </template>
         <p v-else-if="offerStatus === 'error'" role="alert">
           出品を読み込めませんでした。
           <button type="button" @click="loadOffers">再読み込み</button>
@@ -173,6 +176,13 @@ textarea {
   background: #fff;
   color: inherit;
   font: inherit;
+}
+
+.offer-skeleton {
+  display: block;
+  min-height: 42px;
+  border-radius: 9px;
+  background: #e8efe7;
 }
 
 textarea {
