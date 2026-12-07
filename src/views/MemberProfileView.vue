@@ -18,8 +18,7 @@ const form = reactive({ ...profile.value });
 const cropFile = ref(null);
 const imagePicker = ref(null);
 const imageError = ref('');
-const notice = ref('');
-const successNotice = ref('');
+const toast = ref(null);
 const { fieldErrors, showFieldErrors, clearFieldError, resetFieldErrors } = useFieldErrors();
 const loading = ref(true);
 const loaded = ref(false);
@@ -30,15 +29,14 @@ const avatarTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
 const changed = computed(() => ['name', 'area', 'bio'].some((field) => form[field] !== profile.value[field]));
 
-watch(successNotice, (message, previousMessage, onCleanup) => {
-  if (!message) return;
-  const timeout = window.setTimeout(() => { successNotice.value = ''; }, 5500);
+watch(toast, (current, previous, onCleanup) => {
+  if (!current) return;
+  const timeout = window.setTimeout(() => { toast.value = null; }, 5500);
   onCleanup(() => window.clearTimeout(timeout));
 });
 
 function clearNotices() {
-  notice.value = '';
-  successNotice.value = '';
+  toast.value = null;
 }
 
 function selectAvatar(event) {
@@ -74,7 +72,7 @@ async function applyAvatar(image) {
   try {
     if (await store.dispatch('user/saveAvatar', image)) {
       form.avatar = profile.value.avatar;
-      successNotice.value = 'プロフィール画像を更新しました。';
+      toast.value = { message: 'プロフィール画像を更新しました。' };
     }
   } catch {
     imageError.value = 'プロフィール画像を更新できませんでした。再度お試しください。';
@@ -123,10 +121,10 @@ async function saveProfile(event) {
     if (await store.dispatch('user/saveProfile', { name, area, bio: form.bio.trim() })) {
       Object.assign(form, profile.value);
       imageError.value = '';
-      successNotice.value = 'プロフィールを更新しました。';
+      toast.value = { message: 'プロフィールを更新しました。' };
     }
   } catch {
-    notice.value = 'プロフィールを更新できませんでした。再度お試しください。';
+    toast.value = { message: 'プロフィールを更新できませんでした。再度お試しください。', error: true };
   } finally {
     saving.value = false;
   }
@@ -207,7 +205,6 @@ async function saveProfile(event) {
       </section>
 
       <div class="profile-actions">
-        <p v-if="notice" class="save-notice" role="status">{{ notice }}</p>
         <button type="button" class="secondary-button" :disabled="!loaded || busy || !changed" @click="resetForm">変更を元に戻す</button>
         <button type="submit" class="primary-button profile-save-button" :disabled="!loaded || busy || !changed"
           :aria-busy="saving" aria-label="変更を保存する">
@@ -218,13 +215,14 @@ async function saveProfile(event) {
     </form>
     <div class="profile-toast-region" role="status" aria-atomic="true">
       <Transition name="profile-toast">
-        <div v-if="successNotice" class="profile-toast">
+        <div v-if="toast" class="profile-toast" :class="{ 'profile-toast-error': toast.error }">
           <span class="profile-toast-icon" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m5 10 3 3 7-7"/>
+              <path v-if="toast.error" d="M10 5v5m0 4h.01"/>
+              <path v-else d="m5 10 3 3 7-7"/>
             </svg>
           </span>
-          <span>{{ successNotice }}</span>
+          <span>{{ toast.message }}</span>
         </div>
       </Transition>
     </div>
@@ -311,8 +309,7 @@ h2 {
 }
 
 .avatar-help,
-.profile-field-help,
-.save-notice {
+.profile-field-help {
   margin: 5px 0 0;
   color: var(--reloop-muted);
   font-size: .8rem;
@@ -467,9 +464,9 @@ h2 {
   color: var(--reloop-green);
 }
 
-.save-notice {
-  margin: 0 auto 0 0;
-  color: var(--reloop-green);
+.profile-toast-error .profile-toast-icon {
+  background: #fce9e9;
+  color: var(--reloop-required);
 }
 
 .primary-button,
