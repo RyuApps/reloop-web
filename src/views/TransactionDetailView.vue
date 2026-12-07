@@ -14,6 +14,7 @@ import ItemFactIcon from '../features/item/components/ItemFactIcon.vue';
 import ItemPhoto from '../features/item/components/ItemPhoto.vue';
 import SellerAvatar from '../features/item/components/SellerAvatar.vue';
 import ContactMemberDialog from '../features/message/components/ContactMemberDialog.vue';
+import { useContactDialog } from '../features/message/useContactDialog';
 import TransactionHandover from '../features/transaction/components/TransactionHandover.vue';
 import TransactionShipment from '../features/transaction/components/TransactionShipment.vue';
 import TransactionProgress from '../features/transaction/components/TransactionProgress.vue';
@@ -168,15 +169,7 @@ const pendingStatus = ref('');
 const pendingAction = computed(() => transactionActions[pendingStatus.value]);
 const confirmation = ref(null);
 const actionsHeading = ref(null);
-const contactOpen = ref(Boolean(retryFilters && retryFilters.dialog === 'contact'));
-const contactDraft = ref('');
-const contactButton = ref(null);
-
-async function closeContact() {
-  contactOpen.value = false;
-  await nextTick();
-  if (contactButton.value) contactButton.value.focus();
-}
+const { contactOpen, contactDraft, contactButton, openContact, closeContact } = useContactDialog(retryFilters);
 
 function askToChangeStatus(nextStatus) {
   actionError.value = '';
@@ -494,7 +487,7 @@ async function selectMeeting() {
                 <p>{{ transaction.direction === 'incoming' ? '申請者' : '出品者' }}</p>
               </div>
               <button v-if="transaction.partnerUid" ref="contactButton" type="button" class="transaction-contact"
-                aria-haspopup="dialog" @click="contactOpen = true">
+                aria-haspopup="dialog" @click="openContact">
                 <ItemFactIcon name="message" :size="18"/>
                 <span>問い合わせる</span>
               </button>

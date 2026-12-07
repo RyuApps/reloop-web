@@ -1,9 +1,10 @@
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 
 import ContactMemberDialog from '../../message/components/ContactMemberDialog.vue';
+import { useContactDialog } from '../../message/useContactDialog';
 import ItemApplicationDialog from './ItemApplicationDialog.vue';
 import ItemFactIcon from './ItemFactIcon.vue';
 import ItemReportDialog from './ItemReportDialog.vue';
@@ -64,15 +65,7 @@ const applicationOpen = ref(Boolean(retryFilters && retryFilters.dialog === 'app
   && props.item.publishedItem && props.item.ownListing === false));
 const canContact = computed(() => props.item.canContactSeller !== false
   && props.item.ownListing === false && Boolean(props.item.sellerUid));
-const contactOpen = ref(Boolean(retryFilters && retryFilters.dialog === 'contact'));
-const contactDraft = ref('');
-const contactButton = ref(null);
-
-async function closeContact() {
-  contactOpen.value = false;
-  await nextTick();
-  if (contactButton.value) contactButton.value.focus();
-}
+const { contactOpen, contactDraft, contactButton, openContact, closeContact } = useContactDialog(retryFilters);
 
 const reportOpen = ref(Boolean(retryFilters && retryFilters.dialog === 'report'));
 const reported = ref(false);
@@ -162,7 +155,7 @@ async function shareItem() {
     />
 
     <button v-if="canContact" ref="contactButton" type="button" class="contact-seller"
-      aria-haspopup="dialog" @click="contactOpen = true">
+      aria-haspopup="dialog" @click="openContact">
       <ItemFactIcon name="message" :size="18"/>
       <span>出品者に問い合わせる</span>
     </button>
