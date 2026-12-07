@@ -431,11 +431,6 @@ async function selectMeeting() {
                 <p>{{ transaction.direction === 'incoming' ? '申請者' : '出品者' }}</p>
               </div>
             </div>
-            <RouterLink
-              v-if="transaction.partnerUid && ['approved', 'completed', 'cancelled'].includes(transaction.status)"
-              class="partner-message-link"
-              :to="{ name: 'messages', query: { conversation: transaction.partnerUid } }"
-            >メッセージを開く</RouterLink>
           </section>
 
           <section v-if="actions.length || notice || actionError || nextStep" class="detail-card" aria-labelledby="transaction-actions">
@@ -574,8 +569,7 @@ h2 {
 }
 
 .detail-header p,
-.next-step,
-.partner-message-link {
+.next-step {
   display: inline-block;
   margin-top: 12px;
   color: var(--reloop-green);
@@ -653,13 +647,6 @@ h2 {
   align-items: center;
   gap: 10px;
   margin-top: 13px;
-}
-
-.partner-message-link {
-  display: inline-block;
-  margin-top: 12px;
-  color: var(--reloop-green);
-  text-decoration: none;
 }
 
 .transaction-partner p {

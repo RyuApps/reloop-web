@@ -11,6 +11,7 @@ const store = useStore();
 const route = useRoute();
 const accountUid = computed(() => store.state.auth.firebaseUid);
 const activeId = ref('');
+const initialPartner = ref(null);
 const mobileThread = ref(false);
 const thread = ref(null);
 const conversationTitle = ref(null);
@@ -44,11 +45,19 @@ function previewTime(sentAt) {
   return dayKey.format(date) === dayKey.format(new Date()) ? timeFormat.format(date) : dateFormat.format(date);
 }
 
+const displayedConversations = computed(() => {
+  const partner = initialPartner.value;
+  if (!partner || conversations.value.some(({ uid }) => uid === partner.uid)) return conversations.value;
+  return [partner, ...conversations.value];
+});
 const activeConversation = computed(() => {
-  const entry = conversations.value.find(({ uid }) => uid === activeId.value);
+  const entry = displayedConversations.value.find(({ uid }) => uid === activeId.value);
   return entry && { id: entry.uid, person: entry.partnerName, avatarUrl: entry.partnerAvatarUrl, messages: messages.value };
 });
-const canSend = computed(() => conversations.value.some(({ uid, canSend }) => uid === activeId.value && canSend));
+const canSend = computed(() => displayedConversations.value.some(({ uid, canSend }) => uid === activeId.value && canSend));
+const requestedConversation = computed(() => typeof route.query.conversation === 'string' ? route.query.conversation : '');
+const requestedConversationUnavailable = computed(() => listStatus.value === 'ready' && requestedConversation.value
+  && !displayedConversations.value.some(({ uid }) => uid === requestedConversation.value));
 
 function toMessage(entry) {
   return { id: entry.uid, text: entry.text, sentAt: entry.sentAt, sender: entry.outgoing ? 'self' : 'partner' };
@@ -68,15 +77,27 @@ async function loadConversations() {
     if (current !== session || uid !== accountUid.value) return;
     if (!Array.isArray(result)) throw new Error('会話一覧の応答形式が不正です。');
     conversations.value = result;
+    const target = requestedConversation.value;
+    if (!activeId.value && target && route.query.contact === '1'
+      && !displayedConversations.value.some(({ uid: id }) => id === target)) {
+      try {
+        const partner = await transactionMessagesApi.getPartner(target, uid);
+        if (current !== session || uid !== accountUid.value) return;
+        if (partner && partner.uid === target) initialPartner.value = partner;
+      } catch {
+        if (current !== session || uid !== accountUid.value) return;
+      }
+    }
     listStatus.value = 'ready';
-    if (activeId.value && !result.some(({ uid: id }) => id === activeId.value)) {
+    if (activeId.value && !displayedConversations.value.some(({ uid: id }) => id === activeId.value)) {
       activeId.value = '';
       mobileThread.value = false;
       threadVersion++;
       threadPending = false;
     }
-    const target = route.query.conversation;
-    if (!activeId.value && target && result.some(({ uid: id }) => id === target)) openConversation(target, null);
+    if (!activeId.value && target && displayedConversations.value.some(({ uid: id }) => id === target)) {
+      openConversation(target, null);
+    }
   } catch {
     if (current === session && uid === accountUid.value && listStatus.value !== 'ready') listStatus.value = 'error';
   } finally {
@@ -180,6 +201,7 @@ watch(accountUid, () => {
   threadPending = false;
   sendingId.value = '';
   conversations.value = [];
+  initialPartner.value = null;
   messages.value = [];
   activeId.value = '';
   mobileThread.value = false;
@@ -210,6 +232,9 @@ onBeforeUnmount(() => {
     <div class="message-layout" :class="{ 'show-thread': mobileThread }">
       <section class="conversation-panel" aria-labelledby="conversation-title">
         <h2 id="conversation-title" ref="conversationTitle" tabindex="-1">会話一覧</h2>
+        <p v-if="requestedConversationUnavailable" class="conversation-state" role="status">
+          会話を開けませんでした。
+        </p>
         <template v-if="listStatus === 'loading'">
           <span class="visually-hidden" role="status">会話を読み込み中…</span>
           <ul class="conversation-skeleton" aria-hidden="true">
@@ -220,9 +245,11 @@ onBeforeUnmount(() => {
           <p role="alert">会話を読み込めませんでした。</p>
           <button type="button" @click="loadConversations">再読み込み</button>
         </div>
-        <p v-else-if="!conversations.length" class="conversation-state">取引が成立すると、ここに会話が表示されます。</p>
-        <ul v-else>
-          <li v-for="conversation in conversations" :key="conversation.uid">
+        <p v-else-if="!displayedConversations.length && !requestedConversationUnavailable" class="conversation-state">
+          メッセージを送受信すると、ここに会話が表示されます。
+        </p>
+        <ul v-else-if="displayedConversations.length">
+          <li v-for="conversation in displayedConversations" :key="conversation.uid">
             <button
               type="button"
               class="conversation"

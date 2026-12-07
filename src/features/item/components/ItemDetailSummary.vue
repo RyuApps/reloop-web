@@ -141,6 +141,12 @@ async function shareItem() {
       @submitted="onApplicationSubmitted"
     />
 
+    <RouterLink v-if="item.publishedItem && item.ownListing === false && item.sellerUid"
+      class="contact-seller"
+      :to="{ name: 'messages', query: { conversation: item.sellerUid, contact: '1' } }">
+      出品者に問い合わせる
+    </RouterLink>
+
     <div class="secondary-actions">
       <button
         type="button"
@@ -275,6 +281,24 @@ dd {
 
 .request-button:hover:not(:disabled) {
   background: var(--reloop-green-hover);
+}
+
+.contact-seller {
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  margin-top: 10px;
+  padding: 8px 14px;
+  border: 1px solid #b7d2c0;
+  border-radius: 10px;
+  color: var(--reloop-green);
+  text-align: center;
+  text-decoration: none;
+}
+
+.contact-seller:hover {
+  background: #edf5eb;
+  color: var(--reloop-green);
 }
 
 .secondary-actions {

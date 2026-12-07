@@ -234,6 +234,7 @@ function goBack() {
               </div>
             </div>
             <span class="skeleton-action"/>
+            <span class="skeleton-action"/>
             <div class="skeleton-secondary"><span/><span/></div>
           </div>
           <div class="detail-seller">

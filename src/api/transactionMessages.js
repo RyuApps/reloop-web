@@ -7,6 +7,10 @@ export const transactionMessagesApi = {
     return request(endpoint, { authenticated: true, expectedUid });
   },
 
+  getPartner(id, expectedUid) {
+    return request(`${endpoint}/${encodeURIComponent(id)}/partner`, { authenticated: true, expectedUid });
+  },
+
   listMessages(id, expectedUid) {
     return request(`${endpoint}/${encodeURIComponent(id)}`, { authenticated: true, expectedUid });
   },
