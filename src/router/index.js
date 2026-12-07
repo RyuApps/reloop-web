@@ -11,6 +11,7 @@ import ListingEditorView from '../views/ListingEditorView.vue';
 import MyListingsView from '../views/MyListingsView.vue';
 import MemberHomeView from '../views/MemberHomeView.vue';
 import MemberProfileView from '../views/MemberProfileView.vue';
+import SellerProfileView from '../views/SellerProfileView.vue';
 import MessageView from '../views/MessageView.vue';
 import NotificationView from '../views/NotificationView.vue';
 import SettingsView from '../views/SettingsView.vue';
@@ -33,6 +34,7 @@ const router = createRouter({
             { path: 'help', name: 'help-center', component: HelpCenterView },
             { path: 'settings', name: 'settings', component: SettingsView },
             { path: 'profile', name: 'member-profile', component: MemberProfileView },
+            { path: 'sellers/:id', name: 'seller-profile', component: SellerProfileView },
             { path: 'notifications', name: 'notifications', component: NotificationView },
             { path: 'messages', name: 'messages', component: MessageView },
             { path: 'transactions', name: 'transaction-list', component: TransactionListView },

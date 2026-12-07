@@ -80,7 +80,7 @@ function selectNavigation(id) {
 <template>
   <div class="member-layout">
     <MemberSidebar :active-menu="activeMenu" @select="selectNavigation"/>
-    <div :key="$route.fullPath" class="member-panel">
+    <div :key="$route.name === 'seller-profile' ? $route.path : $route.fullPath" class="member-panel">
       <div v-if="showFavoriteFeedback && store.state.favorites.status === 'error'" class="favorite-feedback">
         <p role="alert">お気に入りを読み込めませんでした。</p>
         <button type="button" @click="retryFavorites">再読み込み</button>

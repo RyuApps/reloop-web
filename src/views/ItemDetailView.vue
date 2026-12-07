@@ -128,7 +128,12 @@ const backPageLabels = {
   'transaction-list': '取引管理',
   'transaction-detail': '取引詳細',
   'item-detail': 'アイテム詳細',
+  'seller-profile': '出品者プロフィール',
 };
+
+const sellerProfileLink = computed(() => item.value && item.value.sellerUid
+  ? { name: 'seller-profile', params: { id: item.value.sellerUid } }
+  : undefined);
 
 const previousPage = computed(() => {
   const previous = router.options.history.state.back;
@@ -158,15 +163,14 @@ function goBack() {
           <ItemDetailSummary :key="'summary-' + item.id" :item="item"/>
           <section class="detail-seller" aria-labelledby="seller-title">
             <h2 id="seller-title"><ItemFactIcon name="seller"/><span>出品者</span></h2>
-            <component :is="item.ownListing ? 'RouterLink' : 'div'" class="seller-details"
-              :to="item.ownListing ? { name: 'member-profile' } : undefined">
+            <component :is="sellerProfileLink ? 'RouterLink' : 'div'" class="seller-details" :to="sellerProfileLink">
               <SellerAvatar v-if="item.sellerAvatarUrl" class="seller-initial" :name="item.seller" :src="item.sellerAvatarUrl" decorative/>
               <span v-else class="seller-placeholder" aria-hidden="true"><ItemFactIcon name="seller" :size="20"/></span>
               <div class="seller-text">
                 <p class="seller-name">{{ item.seller }}</p>
                 <p v-if="item.sellerArea" class="seller-area">{{ item.sellerArea }}</p>
               </div>
-              <span v-if="item.ownListing" class="seller-arrow" aria-hidden="true">›</span>
+              <span v-if="sellerProfileLink" class="seller-arrow" aria-hidden="true">›</span>
             </component>
             <dl v-if="Number.isSafeInteger(item.sellerCompletedTradeCount)" class="seller-trades">
               <dt>取引完了</dt>
