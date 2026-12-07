@@ -67,10 +67,6 @@ yarn serve
 yarn build
 ```
 
-### 関連リポジトリ
-
-- [バックエンド（reloop-api）](https://github.com/RyuApps/reloop-api)
-
 ## ディレクトリ構成
 
 ルートに対応する画面は `src/views/`、業務ごとのコンポーネントと状態は `src/features/` に置きます。HTTP クライアントと各エンドポイントの呼び出しは `src/api/` にまとめます。機能をまたいで使う UI コンポーネント、Composable、補助関数はそれぞれ `components/`、`composables/`、`utils/` に置きます。
@@ -141,3 +137,7 @@ reloop-web/
 ![無償譲渡・配送の取引フロー](https://pub-34bffbfe0991467ca4ae6cf5fea8989d.r2.dev/review/20261207235038.png)
 
 ![物々交換・配送の取引フロー](https://pub-34bffbfe0991467ca4ae6cf5fea8989d.r2.dev/review/20261207235117.png)
+
+## 関連リポジトリ
+
+- [バックエンド（reloop-api）](https://github.com/RyuApps/reloop-api)
