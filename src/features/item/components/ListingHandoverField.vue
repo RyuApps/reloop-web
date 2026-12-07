@@ -140,6 +140,10 @@ h2 {
   gap: 10px;
 }
 
+.area-inputs {
+  align-items: flex-start;
+}
+
 .method-option {
   display: grid;
   gap: 4px;

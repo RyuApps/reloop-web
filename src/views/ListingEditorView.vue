@@ -597,6 +597,10 @@ fieldset {
   gap: 10px;
 }
 
+.field-row {
+  align-items: flex-start;
+}
+
 .fields .trade-option {
   display: flex;
   align-items: center;
